@@ -1,0 +1,188 @@
+'use client';
+
+import React from 'react';
+import Link from 'next/link';
+import { ArrowDownLeft, ArrowUpRight, History, Lock, PlusCircle, Wallet } from 'lucide-react';
+import { useVaultStore } from '@/store/use-vault-store';
+import { useT } from '@/hooks/use-t';
+import { formatUsd } from '@/lib/marketplace-logic';
+import { Button } from '@/components/ui/button';
+
+export default function WalletOverviewPage() {
+  const { t } = useT();
+  const walletAvailableUsd = useVaultStore((s) => s.walletAvailableUsd);
+  const walletReservedUsd = useVaultStore((s) => s.walletReservedUsd);
+  const deposits = useVaultStore((s) => s.deposits);
+  const transactions = useVaultStore((s) => s.transactions);
+
+  return (
+    <main className="mx-auto w-full max-w-7xl flex-1 space-y-8 px-4 py-8 sm:px-6 lg:px-8">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <h1 className="font-display text-3xl font-bold text-sv-on-surface">
+            {t('wallet_title')}
+          </h1>
+          <p className="mt-1 text-sm text-sv-on-surface-variant">
+            Manage your internal USD balance, crypto deposit submissions, and transaction ledger.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Button asChild>
+            <Link href="/wallet/deposit">
+              <PlusCircle className="h-4 w-4" />
+              Crypto Deposit
+            </Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href="/wallet/deposits">Deposit History</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href="/wallet/transactions">Transactions</Link>
+          </Button>
+        </div>
+      </div>
+
+      {/* KPI Balance Cards */}
+      <section className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-6 space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-sv-on-surface-variant">
+              {t('wallet_available')}
+            </span>
+            <Wallet className="h-5 w-5 text-sv-secondary" />
+          </div>
+          <p className="font-display text-3xl font-bold text-sv-secondary tabular-nums">
+            {formatUsd(walletAvailableUsd)}
+          </p>
+          <p className="text-xs text-sv-on-surface-variant">
+            USD currency only · Ready for instant checkout
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-6 space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-sv-on-surface-variant">
+              {t('wallet_reserved')}
+            </span>
+            <Lock className="h-5 w-5 text-sv-primary" />
+          </div>
+          <p className="font-display text-3xl font-bold text-sv-on-surface tabular-nums">
+            {formatUsd(walletReservedUsd)}
+          </p>
+          <p className="text-xs text-sv-on-surface-variant">
+            Temporarily reserved for orders currently in progress
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-6 space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-sv-on-surface-variant">
+              Pending Deposits
+            </span>
+            <History className="h-5 w-5 text-sv-tertiary" />
+          </div>
+          <p className="font-display text-3xl font-bold text-sv-on-surface tabular-nums">
+            {
+              deposits.filter((d) =>
+                ['Pending', 'Confirming', 'Under Review'].includes(d.status),
+              ).length
+            }
+          </p>
+          <p className="text-xs text-sv-on-surface-variant">
+            Minimum deposit $0.20 USD · Manual owner verification
+          </p>
+        </div>
+      </section>
+
+      {/* Two-Column Recent Activity */}
+      <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        {/* Recent Deposits */}
+        <div className="overflow-hidden rounded-xl border border-sv-outline-variant bg-sv-surface-container">
+          <div className="flex items-center justify-between border-b border-sv-outline-variant px-6 py-4">
+            <h2 className="font-display text-base font-semibold text-sv-on-surface">
+              Recent Crypto Deposits
+            </h2>
+            <Link href="/wallet/deposits" className="text-xs font-semibold text-sv-primary hover:underline">
+              All Deposits
+            </Link>
+          </div>
+          <div className="divide-y divide-sv-outline-variant">
+            {deposits.slice(0, 4).map((dep) => (
+              <div key={dep.id} className="flex items-center justify-between gap-4 px-6 py-4">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-xs font-semibold text-sv-on-surface">
+                      {dep.id}
+                    </span>
+                    <span className="text-xs font-medium text-sv-primary">{dep.status}</span>
+                  </div>
+                  <p className="mt-0.5 truncate text-xs text-sv-on-surface-variant">
+                    {dep.channelLabel}
+                  </p>
+                </div>
+                <div className="text-right shrink-0">
+                  <p className="text-sm font-semibold text-sv-secondary tabular-nums">
+                    +{formatUsd(dep.creditedUsd)}
+                  </p>
+                  <p className="text-[11px] text-sv-on-surface-variant tabular-nums">
+                    Sent {formatUsd(dep.amountUsd)}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Recent Transactions */}
+        <div className="overflow-hidden rounded-xl border border-sv-outline-variant bg-sv-surface-container">
+          <div className="flex items-center justify-between border-b border-sv-outline-variant px-6 py-4">
+            <h2 className="font-display text-base font-semibold text-sv-on-surface">
+              Recent Wallet Transactions
+            </h2>
+            <Link
+              href="/wallet/transactions"
+              className="text-xs font-semibold text-sv-primary hover:underline"
+            >
+              Full Ledger
+            </Link>
+          </div>
+          <div className="divide-y divide-sv-outline-variant">
+            {transactions.slice(0, 4).map((txn) => (
+              <div key={txn.id} className="flex items-center justify-between gap-4 px-6 py-4">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
+                      txn.amountUsd >= 0
+                        ? 'border-sv-secondary/30 bg-sv-secondary/10 text-sv-secondary'
+                        : 'border-sv-outline-variant bg-sv-surface-low text-sv-on-surface-variant'
+                    }`}
+                  >
+                    {txn.amountUsd >= 0 ? (
+                      <ArrowDownLeft className="h-4 w-4" />
+                    ) : (
+                      <ArrowUpRight className="h-4 w-4" />
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-sv-on-surface">{txn.title}</p>
+                    <p className="text-xs text-sv-on-surface-variant">
+                      {txn.method} · {new Date(txn.createdAt).toLocaleDateString()}
+                    </p>
+                  </div>
+                </div>
+                <span
+                  className={`shrink-0 text-sm font-semibold tabular-nums ${
+                    txn.amountUsd >= 0 ? 'text-sv-secondary' : 'text-sv-on-surface'
+                  }`}
+                >
+                  {txn.amountUsd >= 0 ? '+' : ''}
+                  {formatUsd(txn.amountUsd)}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}

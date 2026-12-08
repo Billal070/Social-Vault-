@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Customer Dashboard — Social Vault</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary-container": "#8083ff",
+            "inverse-surface": "#dfe2ee",
+            "outline": "#908fa0",
+            "on-tertiary-fixed-variant": "#703700",
+            "on-tertiary-fixed": "#301400",
+            "on-background": "#dfe2ee",
+            "on-secondary-container": "#00311f",
+            "tertiary-fixed-dim": "#ffb783",
+            "surface-variant": "#31353e",
+            "surface-tint": "#c0c1ff",
+            "secondary": "#4edea3",
+            "surface-container-low": "#181c24",
+            "surface-dim": "#0f131c",
+            "inverse-on-surface": "#2c3039",
+            "surface-container-highest": "#31353e",
+            "on-error-container": "#ffdad6",
+            "on-primary-fixed-variant": "#2f2ebe",
+            "secondary-container": "#00a572",
+            "error": "#ffb4ab",
+            "tertiary-container": "#d97721",
+            "tertiary-fixed": "#ffdcc5",
+            "on-surface-variant": "#c7c4d7",
+            "on-surface": "#dfe2ee",
+            "on-secondary-fixed": "#002113",
+            "on-secondary": "#003824",
+            "surface-bright": "#353942",
+            "outline-variant": "#464554",
+            "on-primary": "#1000a9",
+            "primary-fixed": "#e1e0ff",
+            "surface-container-lowest": "#0a0e16",
+            "secondary-fixed-dim": "#4edea3",
+            "on-primary-container": "#0d0096",
+            "on-tertiary-container": "#452000",
+            "tertiary": "#ffb783",
+            "surface": "#0f131c",
+            "primary": "#c0c1ff",
+            "on-secondary-fixed-variant": "#005236",
+            "on-error": "#690005",
+            "primary-fixed-dim": "#c0c1ff",
+            "background": "#0f131c",
+            "on-primary-fixed": "#07006c",
+            "surface-container-high": "#262a33",
+            "error-container": "#93000a",
+            "secondary-fixed": "#6ffbbe",
+            "on-tertiary": "#4f2500",
+            "surface-container": "#1c2028",
+            "inverse-primary": "#494bd6"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "space-xl": "2.5rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem",
+            "margin": "2rem",
+            "space-md": "1rem",
+            "gutter": "1.5rem"
+          },
+          "fontFamily": {
+            "display-lg": [
+              "Plus Jakarta Sans"
+            ],
+            "display-lg-mobile": [
+              "Plus Jakarta Sans"
+            ],
+            "title-lg": [
+              "Inter"
+            ],
+            "body-lg": [
+              "Inter"
+            ],
+            "headline-md": [
+              "Plus Jakarta Sans"
+            ],
+            "label-sm": [
+              "Inter"
+            ],
+            "headline-lg": [
+              "Plus Jakarta Sans"
+            ],
+            "headline-lg-mobile": [
+              "Plus Jakarta Sans"
+            ],
+            "label-md": [
+              "Inter"
+            ],
+            "body-md": [
+              "Inter"
+            ],
+            "headline-sm": [
+              "Plus Jakarta Sans"
+            ],
+            "title-md": [
+              "Inter"
+            ]
+          },
+          "fontSize": {
+            "display-lg": [
+              "44px",
+              {
+                "lineHeight": "52px",
+                "letterSpacing": "-0.02em",
+                "fontWeight": "700"
+              }
+            ],
+            "display-lg-mobile": [
+              "32px",
+              {
+                "lineHeight": "40px",
+                "letterSpacing": "-0.02em",
+                "fontWeight": "700"
+              }
+            ],
+            "title-lg": [
+              "18px",
+              {
+                "lineHeight": "26px",
+                "fontWeight": "600"
+              }
+            ],
+            "body-lg": [
+              "16px",
+              {
+                "lineHeight": "24px",
+                "fontWeight": "400"
+              }
+            ],
+            "headline-md": [
+              "24px",
+              {
+                "lineHeight": "32px",
+                "letterSpacing": "-0.01em",
+                "fontWeight": "600"
+              }
+            ],
+            "label-sm": [
+              "11px",
+              {
+                "lineHeight": "16px",
+                "letterSpacing": "0.04em",
+                "fontWeight": "600"
+              }
+            ],
+            "headline-lg": [
+              "32px",
+              {
+                "lineHeight": "40px",
+                "letterSpacing": "-0.015em",
+                "fontWeight": "600"
+              }
+            ],
+            "headline-lg-mobile": [
+              "24px",
+              {
+                "lineHeight": "32px",
+                "letterSpacing": "-0.01em",
+                "fontWeight": "600"
+              }
+            ],
+            "label-md": [
+              "12px",
+              {
+                "lineHeight": "16px",
+                "letterSpacing": "0.02em",
+                "fontWeight": "500"
+              }
+            ],
+            "body-md": [
+              "14px",
+              {
+                "lineHeight": "20px",
+                "fontWeight": "400"
+              }
+            ],
+            "headline-sm": [
+              "20px",
+              {
+                "lineHeight": "28px",
+                "letterSpacing": "-0.005em",
+                "fontWeight": "600"
+              }
+            ],
+            "title-md": [
+              "16px",
+              {
+                "lineHeight": "24px",
+                "fontWeight": "600"
+              }
+            ]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md min-h-screen flex flex-col antialiased selection:bg-primary-container selection:text-on-primary-container">
+<!-- Sticky TopNavBar -->
+<header class="docked full-width top-0 sticky z-50 bg-surface-container/80 dark:bg-surface-container/80 backdrop-blur-md">
+<div class="flex justify-between items-center w-full max-w-7xl mx-auto px-4 sm:px-8 py-4 gap-4">
+<!-- Left: Brand & Search Bar -->
+<div class="flex items-center gap-6">
+<a class="flex items-center gap-2.5 shrink-0" href="#">
+<div class="w-8 h-8 rounded-xl bg-primary-container flex items-center justify-center text-on-primary-container">
+<span class="material-symbols-outlined text-[20px]">shield_lock</span>
+</div>
+<span class="font-headline-md text-headline-md font-bold tracking-tight text-on-surface dark:text-on-surface">Social Vault</span>
+</a>
+<div class="hidden md:flex items-center relative w-64 lg:w-72">
+<span class="material-symbols-outlined text-on-surface-variant text-[18px] absolute left-3 pointer-events-none">search</span>
+<input class="w-full bg-surface-container-lowest border border-outline-variant rounded-xl pl-9 pr-3 py-1.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors" placeholder="Search assets, orders, TXIDs..." type="text"/>
+</div>
+</div>
+<!-- Center: Navigation Links (Desktop) -->
+<nav class="hidden lg:flex items-center gap-6">
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface transition-all duration-200" href="#">Marketplace</a>
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface transition-all duration-200" href="#">Categories</a>
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface transition-all duration-200" href="#">Deals</a>
+<a class="font-label-md text-label-md text-primary dark:text-primary font-semibold border-b-2 border-primary pb-1 transition-all duration-200" href="#">My Library</a>
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface transition-all duration-200" href="#">Wallet</a>
+</nav>
+<!-- Right: Primary Action & Icon Actions -->
+<div class="flex items-center gap-3">
+<button class="bg-primary-container hover:bg-primary text-on-primary-container font-label-md text-label-md font-semibold px-4 py-2 rounded-xl transition-all duration-200 active:scale-95 flex items-center gap-1.5" onclick="showToast('Opening Crypto Deposit modal...')">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+<span>Deposit</span>
+</button>
+<button aria-label="Shopping cart" class="relative p-2 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high dark:hover:bg-surface-container-high transition-all duration-200 active:scale-95">
+<span class="material-symbols-outlined text-[22px]">shopping_cart</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-secondary"></span>
+</button>
+<button aria-label="User account avatar" class="p-1.5 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high dark:hover:bg-surface-container-high transition-all duration-200 active:scale-95 flex items-center gap-2">
+<span class="material-symbols-outlined text-[24px]">account_circle</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Workspace -->
+<div class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 py-8 flex flex-col lg:flex-row gap-8">
+<!-- Left Vertical Sidebar Navigation -->
+<aside class="w-full lg:w-64 shrink-0">
+<!-- Mobile Horizontal Nav -->
+<div class="flex lg:hidden overflow-x-auto gap-2 pb-2">
+<a class="shrink-0 px-3.5 py-2 rounded-xl bg-surface-container-high text-primary font-label-md text-label-md font-semibold flex items-center gap-2 border border-outline-variant" href="#">
+<span class="material-symbols-outlined text-[18px]">dashboard</span>
+<span>Overview</span>
+</a>
+<a class="shrink-0 px-3.5 py-2 rounded-xl bg-surface-container text-on-surface-variant font-label-md text-label-md flex items-center gap-2 border border-outline-variant" href="#">
+<span class="material-symbols-outlined text-[18px]">inventory_2</span>
+<span>My Orders &amp; Downloads</span>
+</a>
+<a class="shrink-0 px-3.5 py-2 rounded-xl bg-surface-container text-on-surface-variant font-label-md text-label-md flex items-center gap-2 border border-outline-variant" href="#">
+<span class="material-symbols-outlined text-[18px]">account_balance_wallet</span>
+<span>Wallet &amp; Transactions</span>
+</a>
+<a class="shrink-0 px-3.5 py-2 rounded-xl bg-surface-container text-on-surface-variant font-label-md text-label-md flex items-center gap-2 border border-outline-variant" href="#">
+<span class="material-symbols-outlined text-[18px]">currency_bitcoin</span>
+<span>Deposit History</span>
+</a>
+</div>
+<!-- Desktop Vertical Sidebar -->
+<nav aria-label="Customer Dashboard Navigation" class="hidden lg:flex flex-col gap-1.5 bg-surface-container-low border border-outline-variant rounded-xl p-3 sticky top-24">
+<div class="px-3 py-2 mb-1">
+<p class="font-label-sm text-label-sm uppercase text-on-surface-variant tracking-wider">Customer Portal</p>
+</div>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-surface-container-high text-primary font-label-md text-label-md font-semibold transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span>Overview</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all duration-200 font-label-md text-label-md" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]">inventory_2</span>
+<span>My Orders &amp; Downloads</span>
+</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-highest text-on-surface font-label-sm text-label-sm tabular-nums">14</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all duration-200 font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
+<span>Wallet &amp; Transactions</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all duration-200 font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined text-[20px]">currency_bitcoin</span>
+<span>Deposit History</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all duration-200 font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined text-[20px]">bookmark</span>
+<span>Wishlist</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all duration-200 font-label-md text-label-md" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]">support_agent</span>
+<span>Support Tickets</span>
+</span>
+<span class="px-1.5 py-0.5 rounded bg-tertiary-container/20 text-tertiary font-label-sm text-label-sm tabular-nums">1</span>
+</a>
+<div class="my-2 border-t border-outline-variant"></div>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all duration-200 font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+<span>Account Settings</span>
+</a>
+</nav>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 min-w-0 flex flex-col gap-6">
+<!-- Page Header -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface">Customer Dashboard</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Manage your digital asset deliveries, internal USD balance, and crypto deposits.</p>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm bg-surface-container-low border border-outline-variant px-3 py-1.5 rounded-xl self-start sm:self-auto">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span>Escrow &amp; Instant Delivery Active</span>
+</div>
+</div>
+<!-- Top 3 KPI Cards (Bento Grid) -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- KPI 1: Internal USD Wallet Balance -->
+<div class="bg-surface-container border border-outline-variant rounded-xl p-6 flex flex-col justify-between gap-4">
+<div class="flex items-start justify-between gap-2">
+<div>
+<p class="font-label-sm text-label-sm uppercase text-on-surface-variant">Internal USD Wallet Balance</p>
+<p class="font-headline-md text-headline-md text-secondary tabular-nums mt-2">$248.50</p>
+</div>
+<div class="w-10 h-10 rounded-xl bg-secondary-container/20 border border-secondary/30 flex items-center justify-center text-secondary shrink-0">
+<span class="material-symbols-outlined text-[22px]">account_balance_wallet</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-2 border-t border-outline-variant/60">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Available for instant checkout</span>
+<button class="bg-primary-container hover:bg-primary text-on-primary-container font-label-md text-label-md font-semibold px-3 py-1.5 rounded-lg transition-all duration-200 active:scale-95" onclick="showToast('Opening Deposit Crypto modal...')">
+              Deposit Crypto
+            </button>
+</div>
+</div>
+<!-- KPI 2: Total Orders -->
+<div class="bg-surface-container border border-outline-variant rounded-xl p-6 flex flex-col justify-between gap-4">
+<div class="flex items-start justify-between gap-2">
+<div>
+<p class="font-label-sm text-label-sm uppercase text-on-surface-variant">Total Orders</p>
+<p class="font-headline-md text-headline-md text-on-surface tabular-nums mt-2">14</p>
+</div>
+<div class="w-10 h-10 rounded-xl bg-surface-container-high border border-outline-variant flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[22px]">shopping_bag</span>
+</div>
+</div>
+<div class="flex items-center gap-3 pt-2 border-t border-outline-variant/60 font-label-sm text-label-sm text-on-surface-variant">
+<span class="inline-flex items-center gap-1 text-secondary">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+              13 Delivered
+            </span>
+<span class="inline-flex items-center gap-1 text-primary">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+              1 Allocated
+            </span>
+</div>
+</div>
+<!-- KPI 3: Active Support Tickets -->
+<div class="bg-surface-container border border-outline-variant rounded-xl p-6 flex flex-col justify-between gap-4">
+<div class="flex items-start justify-between gap-2">
+<div>
+<p class="font-label-sm text-label-sm uppercase text-on-surface-variant">Active Support Tickets</p>
+<p class="font-headline-md text-headline-md text-on-surface tabular-nums mt-2">1</p>
+</div>
+<div class="w-10 h-10 rounded-xl bg-tertiary-container/20 border border-tertiary/30 flex items-center justify-center text-tertiary shrink-0">
+<span class="material-symbols-outlined text-[22px]">confirmation_number</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-2 border-t border-outline-variant/60">
+<span class="font-label-sm text-label-sm text-tertiary">Ticket #TK-409 • Awaiting Reply</span>
+<a class="font-label-sm text-label-sm text-primary hover:underline" href="#">View</a>
+</div>
+</div>
+</section>
+<!-- Recent Orders & Delivery Files Table -->
+<section class="bg-surface-container border border-outline-variant rounded-xl overflow-hidden">
+<div class="px-6 py-5 border-b border-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<div>
+<h2 class="font-title-lg text-title-lg text-on-surface">Recent Orders &amp; Delivery Files</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Download encrypted credential spreadsheets (.XLSX) for your completed orders.</p>
+</div>
+<a class="font-label-md text-label-md text-primary hover:underline flex items-center gap-1 self-start sm:self-auto" href="#">
+<span>View all 14 orders</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant">
+<th class="px-6 py-3.5 font-label-sm text-label-sm uppercase text-on-surface-variant">Order ID</th>
+<th class="px-6 py-3.5 font-label-sm text-label-sm uppercase text-on-surface-variant">Product</th>
+<th class="px-6 py-3.5 font-label-sm text-label-sm uppercase text-on-surface-variant">Date</th>
+<th class="px-6 py-3.5 font-label-sm text-label-sm uppercase text-on-surface-variant text-right">Amount</th>
+<th class="px-6 py-3.5 font-label-sm text-label-sm uppercase text-on-surface-variant">Status</th>
+<th class="px-6 py-3.5 font-label-sm text-label-sm uppercase text-on-surface-variant text-right">Delivery File</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<!-- Row 1: #SV-8921 -->
+<tr class="hover:bg-surface-container-high/50 transition-colors">
+<td class="px-6 py-4 font-label-md text-label-md font-semibold text-primary tabular-nums whitespace-nowrap">#SV-8921</td>
+<td class="px-6 py-4">
+<div class="font-body-md text-body-md font-medium text-on-surface">Aged Instagram Business Pack (50x)</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">2FA Enabled • Original Email Included</div>
+</td>
+<td class="px-6 py-4 font-body-md text-body-md text-on-surface-variant whitespace-nowrap">Oct 24, 2025</td>
+<td class="px-6 py-4 font-body-md text-body-md font-semibold text-on-surface text-right tabular-nums whitespace-nowrap">$145.00</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-secondary-container/20 border border-secondary/30 text-secondary font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                    Delivered
+                  </span>
+</td>
+<td class="px-6 py-4 text-right whitespace-nowrap">
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-secondary-container hover:bg-secondary text-on-secondary-container font-label-md text-label-md font-semibold transition-all duration-200 active:scale-95" onclick="showToast('Downloading SV-8921_credentials.xlsx...')">
+<span class="material-symbols-outlined text-[16px]">download</span>
+<span>Download .XLSX</span>
+</button>
+</td>
+</tr>
+<!-- Row 2: #SV-8904 -->
+<tr class="hover:bg-surface-container-high/50 transition-colors">
+<td class="px-6 py-4 font-label-md text-label-md font-semibold text-primary tabular-nums whitespace-nowrap">#SV-8904</td>
+<td class="px-6 py-4">
+<div class="font-body-md text-body-md font-medium text-on-surface">Verified TikTok Ads Agency Account</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">US Region • Unlimited Spend Tier</div>
+</td>
+<td class="px-6 py-4 font-body-md text-body-md text-on-surface-variant whitespace-nowrap">Oct 19, 2025</td>
+<td class="px-6 py-4 font-body-md text-body-md font-semibold text-on-surface text-right tabular-nums whitespace-nowrap">$320.00</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-secondary-container/20 border border-secondary/30 text-secondary font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                    Delivered
+                  </span>
+</td>
+<td class="px-6 py-4 text-right whitespace-nowrap">
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-secondary-container hover:bg-secondary text-on-secondary-container font-label-md text-label-md font-semibold transition-all duration-200 active:scale-95" onclick="showToast('Downloading SV-8904_credentials.xlsx...')">
+<span class="material-symbols-outlined text-[16px]">download</span>
+<span>Download .XLSX</span>
+</button>
+</td>
+</tr>
+<!-- Row 3: #SV-8872 -->
+<tr class="hover:bg-surface-container-high/50 transition-colors">
+<td class="px-6 py-4 font-label-md text-label-md font-semibold text-primary tabular-nums whitespace-nowrap">#SV-8872</td>
+<td class="px-6 py-4">
+<div class="font-body-md text-body-md font-medium text-on-surface">X (Twitter) Legacy Verified Bundle (10x)</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">2012–2016 Creation • Auth Token</div>
+</td>
+<td class="px-6 py-4 font-body-md text-body-md text-on-surface-variant whitespace-nowrap">Oct 12, 2025</td>
+<td class="px-6 py-4 font-body-md text-body-md font-semibold text-on-surface text-right tabular-nums whitespace-nowrap">$89.00</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-primary-container/20 border border-primary/30 text-primary font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                    Allocated
+                  </span>
+</td>
+<td class="px-6 py-4 text-right whitespace-nowrap">
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-secondary-container hover:bg-secondary text-on-secondary-container font-label-md text-label-md font-semibold transition-all duration-200 active:scale-95" onclick="showToast('Downloading SV-8872_credentials.xlsx...')">
+<span class="material-symbols-outlined text-[16px]">download</span>
+<span>Download .XLSX</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- Bottom 2-Column Summary: Recent Wallet Transactions & Crypto Deposit History -->
+<section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+<!-- Recent Wallet Transactions -->
+<div class="bg-surface-container border border-outline-variant rounded-xl overflow-hidden flex flex-col">
+<div class="px-6 py-4 border-b border-outline-variant flex items-center justify-between">
+<h2 class="font-title-md text-title-md text-on-surface">Recent Wallet Transactions</h2>
+<a class="font-label-sm text-label-sm text-primary hover:underline" href="#">Full Ledger</a>
+</div>
+<div class="divide-y divide-outline-variant flex-1">
+<div class="px-6 py-4 flex items-center justify-between gap-4 hover:bg-surface-container-high/40 transition-colors">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-xl bg-surface-container-high border border-outline-variant flex items-center justify-center text-on-surface-variant shrink-0">
+<span class="material-symbols-outlined text-[18px]">shopping_cart_checkout</span>
+</div>
+<div>
+<p class="font-body-md text-body-md font-medium text-on-surface">Order #SV-8921 Payment</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Oct 24, 2025 • Internal USD</p>
+</div>
+</div>
+<span class="font-body-md text-body-md font-semibold text-on-surface tabular-nums">-$145.00</span>
+</div>
+<div class="px-6 py-4 flex items-center justify-between gap-4 hover:bg-surface-container-high/40 transition-colors">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-xl bg-secondary-container/20 border border-secondary/30 flex items-center justify-center text-secondary shrink-0">
+<span class="material-symbols-outlined text-[18px]">south_west</span>
+</div>
+<div>
+<p class="font-body-md text-body-md font-medium text-on-surface">Crypto Deposit Credited</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Oct 22, 2025 • USDT TRC-20</p>
+</div>
+</div>
+<span class="font-body-md text-body-md font-semibold text-secondary tabular-nums">+$200.00</span>
+</div>
+<div class="px-6 py-4 flex items-center justify-between gap-4 hover:bg-surface-container-high/40 transition-colors">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-xl bg-surface-container-high border border-outline-variant flex items-center justify-center text-on-surface-variant shrink-0">
+<span class="material-symbols-outlined text-[18px]">shopping_cart_checkout</span>
+</div>
+<div>
+<p class="font-body-md text-body-md font-medium text-on-surface">Order #SV-8904 Payment</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Oct 19, 2025 • Internal USD</p>
+</div>
+</div>
+<span class="font-body-md text-body-md font-semibold text-on-surface tabular-nums">-$320.00</span>
+</div>
+</div>
+</div>
+<!-- Crypto Deposit History -->
+<div class="bg-surface-container border border-outline-variant rounded-xl overflow-hidden flex flex-col">
+<div class="px-6 py-4 border-b border-outline-variant flex items-center justify-between">
+<h2 class="font-title-md text-title-md text-on-surface">Crypto Deposit History</h2>
+<a class="font-label-sm text-label-sm text-primary hover:underline" href="#">All Deposits</a>
+</div>
+<div class="divide-y divide-outline-variant flex-1">
+<!-- Verified USDT TRC-20 Deposit -->
+<div class="px-6 py-4 flex items-center justify-between gap-4 hover:bg-surface-container-high/40 transition-colors">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-xl bg-secondary-container/20 border border-secondary/30 flex items-center justify-center text-secondary shrink-0">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<p class="font-body-md text-body-md font-medium text-on-surface">USDT (TRC-20)</p>
+<span class="px-2 py-0.5 rounded bg-secondary-container/20 border border-secondary/30 text-secondary font-label-sm text-label-sm">Verified</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">TXID: 8f94...c21a • Oct 22, 2025</p>
+</div>
+</div>
+<div class="text-right">
+<p class="font-body-md text-body-md font-semibold text-secondary tabular-nums">+$200.00</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant tabular-nums">200.00 USDT</p>
+</div>
+</div>
+<!-- Pending BTC Deposit -->
+<div class="px-6 py-4 flex items-center justify-between gap-4 hover:bg-surface-container-high/40 transition-colors">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-xl bg-tertiary-container/20 border border-tertiary/30 flex items-center justify-center text-tertiary shrink-0">
+<span class="material-symbols-outlined text-[18px]">hourglass_top</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<p class="font-body-md text-body-md font-medium text-on-surface">Bitcoin (BTC)</p>
+<span class="px-2 py-0.5 rounded bg-tertiary-container/20 border border-tertiary/30 text-tertiary font-label-sm text-label-sm">Pending (1/3)</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">TXID: 4a12...9e0b • Just now</p>
+</div>
+</div>
+<div class="text-right">
+<p class="font-body-md text-body-md font-semibold text-on-surface tabular-nums">+$150.00</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant tabular-nums">0.0022 BTC</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+</div>
+<!-- Footer -->
+<footer class="docked full-width bottom bg-surface-container-low dark:bg-surface-container-low border-t border-outline-variant dark:border-outline-variant mt-auto">
+<div class="w-full max-w-7xl mx-auto px-8 py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
+<div class="md:col-span-2 flex flex-col gap-3">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface dark:text-on-surface">Social Vault</span>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-sm">Institutional-grade digital asset marketplace with automated escrow and instant credential delivery.</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-2">© 2025 Social Vault. All rights reserved.</p>
+</div>
+<div class="flex flex-col gap-2.5">
+<p class="font-title-md text-title-md text-on-surface">Platform</p>
+<a class="font-body-md text-body-md text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface transition-colors duration-200" href="#">Escrow &amp; Security</a>
+<a class="font-body-md text-body-md text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface transition-colors duration-200" href="#">Supported Networks</a>
+<a class="font-body-md text-body-md text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface transition-colors duration-200" href="#">Help Center</a>
+</div>
+<div class="flex flex-col gap-2.5">
+<p class="font-title-md text-title-md text-on-surface">Legal &amp; Support</p>
+<a class="font-body-md text-body-md text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface transition-colors duration-200" href="#">Terms of Service</a>
+<a class="font-body-md text-body-md text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface transition-colors duration-200" href="#">Privacy Policy</a>
+<a class="font-body-md text-body-md text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface transition-colors duration-200" href="#">Contact Support</a>
+</div>
+</div>
+</footer>
+<!-- Toast Notification -->
+<div class="fixed bottom-6 right-6 z-50 hidden items-center gap-2.5 bg-surface-container-high border border-outline-variant text-on-surface px-4 py-3 rounded-xl font-label-md text-label-md" id="toast">
+<span class="material-symbols-outlined text-secondary text-[18px]">check_circle</span>
+<span id="toast-message">Action completed</span>
+</div>
+<script>
+    let toastTimeout;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toast-message');
+      toastMessage.textContent = message;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3000);
+    }
+  </script>
+</body></html>

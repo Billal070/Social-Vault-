@@ -1,0 +1,6 @@
+{
+  "name": "Social Vault",
+  "description": "Premium digital marketplace for verified Facebook digital assets with internal USD wallet, manual crypto deposits, and instant .xlsx order delivery.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

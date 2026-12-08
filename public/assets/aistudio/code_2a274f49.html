@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Social Vault — Digital Asset Marketplace</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary-container": "#8083ff",
+            "inverse-surface": "#dfe2ee",
+            "outline": "#908fa0",
+            "on-tertiary-fixed-variant": "#703700",
+            "on-tertiary-fixed": "#301400",
+            "on-background": "#dfe2ee",
+            "on-secondary-container": "#00311f",
+            "tertiary-fixed-dim": "#ffb783",
+            "surface-variant": "#31353e",
+            "surface-tint": "#c0c1ff",
+            "secondary": "#4edea3",
+            "surface-container-low": "#181c24",
+            "surface-dim": "#0f131c",
+            "inverse-on-surface": "#2c3039",
+            "surface-container-highest": "#31353e",
+            "on-error-container": "#ffdad6",
+            "on-primary-fixed-variant": "#2f2ebe",
+            "secondary-container": "#00a572",
+            "error": "#ffb4ab",
+            "tertiary-container": "#d97721",
+            "tertiary-fixed": "#ffdcc5",
+            "on-surface-variant": "#c7c4d7",
+            "on-surface": "#dfe2ee",
+            "on-secondary-fixed": "#002113",
+            "on-secondary": "#003824",
+            "surface-bright": "#353942",
+            "outline-variant": "#464554",
+            "on-primary": "#1000a9",
+            "primary-fixed": "#e1e0ff",
+            "surface-container-lowest": "#0a0e16",
+            "secondary-fixed-dim": "#4edea3",
+            "on-primary-container": "#0d0096",
+            "on-tertiary-container": "#452000",
+            "tertiary": "#ffb783",
+            "surface": "#0f131c",
+            "primary": "#c0c1ff",
+            "on-secondary-fixed-variant": "#005236",
+            "on-error": "#690005",
+            "primary-fixed-dim": "#c0c1ff",
+            "background": "#0f131c",
+            "on-primary-fixed": "#07006c",
+            "surface-container-high": "#262a33",
+            "error-container": "#93000a",
+            "secondary-fixed": "#6ffbbe",
+            "on-tertiary": "#4f2500",
+            "surface-container": "#1c2028",
+            "inverse-primary": "#494bd6"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "space-xl": "2.5rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem",
+            "margin": "2rem",
+            "space-md": "1rem",
+            "gutter": "1.5rem"
+          },
+          "fontFamily": {
+            "display-lg": ["Plus Jakarta Sans"],
+            "display-lg-mobile": ["Plus Jakarta Sans"],
+            "title-lg": ["Inter"],
+            "body-lg": ["Inter"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "label-sm": ["Inter"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "headline-lg-mobile": ["Plus Jakarta Sans"],
+            "label-md": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "title-md": ["Inter"]
+          },
+          "fontSize": {
+            "display-lg": ["44px", { "lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "display-lg-mobile": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "title-lg": ["18px", { "lineHeight": "26px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #c0c1ff;
+      cursor: pointer;
+      border: 2px solid #0f131c;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md antialiased min-h-screen flex flex-col">
+<!-- Sticky TopNavBar -->
+<header class="bg-surface-container/80 dark:bg-surface-container/80 docked full-width top-0 sticky z-50 border-b border-outline-variant dark:border-outline-variant backdrop-blur-md">
+<div class="flex justify-between items-center w-full max-w-7xl mx-auto px-8 py-4 gap-6">
+<div class="flex items-center gap-6">
+<a class="font-headline-md text-headline-md font-bold text-on-surface dark:text-on-surface tracking-tight flex items-center gap-2 shrink-0" href="#">
+<span class="w-8 h-8 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">shield_lock</span>
+</span>
+<span>Social Vault</span>
+</a>
+<!-- Search bar on left -->
+<div class="hidden md:flex items-center relative w-64">
+<span class="material-symbols-outlined text-on-surface-variant text-[18px] absolute left-3 pointer-events-none">search</span>
+<input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg pl-9 pr-3 py-1.5 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary transition-colors" id="top-search" placeholder="Search assets, SKUs..." type="text"/>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav class="hidden lg:flex items-center gap-6">
+<a class="font-label-md text-label-md text-primary dark:text-primary font-semibold border-b-2 border-primary pb-1 transition-all duration-200 active:scale-95" href="#">Marketplace</a>
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface hover:bg-surface-container-high dark:hover:bg-surface-container-high px-2 py-1 rounded-lg transition-all duration-200 active:scale-95" href="#">Categories</a>
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface hover:bg-surface-container-high dark:hover:bg-surface-container-high px-2 py-1 rounded-lg transition-all duration-200 active:scale-95" href="#">Deals</a>
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface hover:bg-surface-container-high dark:hover:bg-surface-container-high px-2 py-1 rounded-lg transition-all duration-200 active:scale-95" href="#">My Library</a>
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface hover:bg-surface-container-high dark:hover:bg-surface-container-high px-2 py-1 rounded-lg transition-all duration-200 active:scale-95" href="#">Wallet</a>
+</nav>
+<!-- Trailing Actions -->
+<div class="flex items-center gap-3 shrink-0">
+<button class="bg-primary-container text-on-primary-container font-label-md text-label-md font-semibold px-4 py-2 rounded-lg hover:brightness-110 transition-all duration-200 active:scale-95 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px]">add_card</span>
+<span>Deposit</span>
+</button>
+<button aria-label="Shopping cart" class="relative p-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all duration-200 active:scale-95" id="cart-btn">
+<span class="material-symbols-outlined text-[22px]">shopping_cart</span>
+<span class="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-secondary text-on-secondary font-label-sm text-label-sm flex items-center justify-center tabular-nums" id="cart-badge">2</span>
+</button>
+<button aria-label="User account avatar" class="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all duration-200 active:scale-95">
+<span class="material-symbols-outlined text-[24px]">account_circle</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 py-8">
+<!-- Page Header -->
+<div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+<div>
+<div class="flex items-center gap-2 mb-2">
+<span class="px-2 py-0.5 rounded bg-secondary/10 text-secondary border border-secondary/30 font-label-sm text-label-sm">ESCROW PROTECTED</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">INSTANT DIGITAL DELIVERY</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface">Digital Asset Catalog</h1>
+</div>
+<div class="flex items-center gap-3 bg-surface-container-low border border-outline-variant rounded-xl px-4 py-2.5">
+<span class="material-symbols-outlined text-secondary text-[20px]">account_balance_wallet</span>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Available Balance</p>
+<p class="font-title-md text-title-md text-secondary tabular-nums">$4,280.50</p>
+</div>
+</div>
+</div>
+<!-- Layout: Left Sidebar (260px) + Right Main Area -->
+<div class="flex flex-col lg:flex-row gap-8 items-start">
+<!-- Left Sidebar (260px) -->
+<aside class="w-full lg:w-[260px] shrink-0 bg-surface-container-low border border-outline-variant rounded-xl p-5 space-y-6 lg:sticky lg:top-24">
+<!-- Search Input -->
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-2" for="sidebar-search">FILTER KEYWORDS</label>
+<div class="relative">
+<span class="material-symbols-outlined text-on-surface-variant text-[18px] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+<input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg pl-9 pr-3 py-2 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary transition-colors" id="sidebar-search" placeholder="Keyword or SKU..." type="text"/>
+</div>
+</div>
+<hr class="border-outline-variant"/>
+<!-- Category Checkboxes -->
+<div>
+<h2 class="font-label-sm text-label-sm text-on-surface-variant mb-3">CATEGORIES</h2>
+<div class="space-y-2.5">
+<label class="flex items-center justify-between cursor-pointer group">
+<span class="flex items-center gap-2.5">
+<input checked="" class="rounded bg-surface-container-lowest border-outline-variant text-primary-container focus:ring-0 focus:ring-offset-0" type="checkbox"/>
+<span class="font-body-md text-body-md text-on-surface group-hover:text-primary transition-colors">Social Media</span>
+</span>
+<span class="font-label-sm text-label-sm text-outline tabular-nums">42</span>
+</label>
+<label class="flex items-center justify-between cursor-pointer group">
+<span class="flex items-center gap-2.5">
+<input class="rounded bg-surface-container-lowest border-outline-variant text-primary-container focus:ring-0 focus:ring-offset-0" type="checkbox"/>
+<span class="font-body-md text-body-md text-on-surface group-hover:text-primary transition-colors">SaaS &amp; Software</span>
+</span>
+<span class="font-label-sm text-label-sm text-outline tabular-nums">31</span>
+</label>
+<label class="flex items-center justify-between cursor-pointer group">
+<span class="flex items-center gap-2.5">
+<input class="rounded bg-surface-container-lowest border-outline-variant text-primary-container focus:ring-0 focus:ring-offset-0" type="checkbox"/>
+<span class="font-body-md text-body-md text-on-surface group-hover:text-primary transition-colors">Gift Cards</span>
+</span>
+<span class="font-label-sm text-label-sm text-outline tabular-nums">19</span>
+</label>
+<label class="flex items-center justify-between cursor-pointer group">
+<span class="flex items-center gap-2.5">
+<input class="rounded bg-surface-container-lowest border-outline-variant text-primary-container focus:ring-0 focus:ring-offset-0" type="checkbox"/>
+<span class="font-body-md text-body-md text-on-surface group-hover:text-primary transition-colors">Gaming</span>
+</span>
+<span class="font-label-sm text-label-sm text-outline tabular-nums">24</span>
+</label>
+<label class="flex items-center justify-between cursor-pointer group">
+<span class="flex items-center gap-2.5">
+<input class="rounded bg-surface-container-lowest border-outline-variant text-primary-container focus:ring-0 focus:ring-offset-0" type="checkbox"/>
+<span class="font-body-md text-body-md text-on-surface group-hover:text-primary transition-colors">Proxies</span>
+</span>
+<span class="font-label-sm text-label-sm text-outline tabular-nums">18</span>
+</label>
+<label class="flex items-center justify-between cursor-pointer group">
+<span class="flex items-center gap-2.5">
+<input class="rounded bg-surface-container-lowest border-outline-variant text-primary-container focus:ring-0 focus:ring-offset-0" type="checkbox"/>
+<span class="font-body-md text-body-md text-on-surface group-hover:text-primary transition-colors">Marketing</span>
+</span>
+<span class="font-label-sm text-label-sm text-outline tabular-nums">14</span>
+</label>
+</div>
+</div>
+<hr class="border-outline-variant"/>
+<!-- Price Range Slider ($5 - $500) -->
+<div>
+<div class="flex items-center justify-between mb-2">
+<h2 class="font-label-sm text-label-sm text-on-surface-variant">PRICE RANGE</h2>
+<span class="font-label-md text-label-md text-primary tabular-nums" id="price-readout">$5 – $350</span>
+</div>
+<input class="w-full h-1.5 bg-surface-container-high rounded-lg appearance-none cursor-pointer" id="price-slider" max="500" min="5" type="range" value="350"/>
+<div class="flex justify-between font-label-sm text-label-sm text-outline mt-1.5 tabular-nums">
+<span>$5</span>
+<span>$500</span>
+</div>
+</div>
+<hr class="border-outline-variant"/>
+<!-- Stock Status Toggle -->
+<div class="flex items-center justify-between">
+<div>
+<p class="font-body-md text-body-md text-on-surface font-medium">In Stock Only</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Hide depleted batches</p>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-10 h-5 bg-surface-container-high peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-on-surface after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+<hr class="border-outline-variant"/>
+<!-- Delivery Type -->
+<div>
+<h2 class="font-label-sm text-label-sm text-on-surface-variant mb-2.5">DELIVERY TYPE</h2>
+<label class="flex items-center gap-2.5 cursor-pointer p-2.5 rounded-lg bg-surface-container border border-outline-variant hover:border-primary/50 transition-colors">
+<input checked="" class="rounded bg-surface-container-lowest border-outline-variant text-primary-container focus:ring-0 focus:ring-offset-0" type="checkbox"/>
+<span class="material-symbols-outlined text-secondary text-[18px]">bolt</span>
+<span class="font-body-md text-body-md text-on-surface">Instant XLSX</span>
+</label>
+</div>
+</aside>
+<!-- Right Main Area -->
+<section class="flex-1 min-w-0 w-full">
+<!-- Results & Sort Bar -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 bg-surface-container-low border border-outline-variant rounded-xl px-5 py-3.5">
+<p class="font-body-md text-body-md text-on-surface-variant">
+            Showing <span class="text-on-surface font-semibold tabular-nums">24</span> of <span class="text-on-surface font-semibold tabular-nums">148</span> digital products
+          </p>
+<div class="flex items-center gap-2.5">
+<label class="font-label-sm text-label-sm text-on-surface-variant" for="sort-select">SORT BY</label>
+<select class="bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-1.5 font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary" id="sort-select">
+<option>Featured</option>
+<option>Price: Low to High</option>
+<option>Price: High to Low</option>
+<option>Newest</option>
+</select>
+</div>
+</div>
+<!-- 3-Column Product Grid (9 Products) -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+<!-- Product 1 -->
+<article class="bg-surface-container border border-outline-variant rounded-xl overflow-hidden flex flex-col hover:border-primary/50 transition-all duration-200">
+<div class="relative h-44 bg-surface-container-lowest overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A sleek dark-slate institutional fintech visualization representing verified social media creator accounts, featuring glowing electric indigo geometric network nodes and subtle emerald security badges on a deep matte charcoal background, crisp minimalist 3D render." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAAEzRDLULePy3mEniTsvbEd6rFike5ax39xTdrbj1xpVMRBg7Yu0bnJXG3yfSD5zGPr9lgwVgBMRUkQI6rY323_YZSqE-56b9BUhJBfFVgKXbib9bhv8O9FEuQPSfEwZZHeFMWbra8M7AWSNhHUtlibeAlz3YNmN56d5S6Op0QxpsjdPJO17DCjctko_GrxEtChLCluyKZ7Yrqe4km__G6gPLVEQBH7LfiQvTZ2ZQ"/>
+<span class="absolute top-3 left-3 px-2 py-0.5 rounded bg-surface-container/90 backdrop-blur-sm border border-outline-variant font-label-sm text-label-sm text-on-surface">Social Media</span>
+<span class="absolute top-3 right-3 px-2 py-0.5 rounded bg-secondary/15 border border-secondary/40 font-label-sm text-label-sm text-secondary">-15%</span>
+</div>
+<div class="p-5 flex-1 flex flex-col justify-between gap-4">
+<div>
+<div class="flex items-center justify-between gap-2 mb-1.5">
+<div class="flex items-center gap-1 text-tertiary">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-md text-label-md text-on-surface tabular-nums">4.9</span>
+<span class="font-label-sm text-label-sm text-outline">(128)</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary tabular-nums">42 in stock</span>
+</div>
+<h3 class="font-title-md text-title-md text-on-surface mb-1">Aged Creator Accounts (2019–2021)</h3>
+<p class="font-body-md text-body-md text-on-surface-variant line-clamp-2">Phone-verified, 2FA enabled, delivered with original email credentials in Instant XLSX.</p>
+</div>
+<div class="pt-3 border-t border-outline-variant flex items-center justify-between gap-3">
+<div>
+<span class="font-headline-sm text-headline-sm text-on-surface tabular-nums">$34.00</span>
+<span class="font-label-sm text-label-sm text-outline line-through ml-1 tabular-nums">$40.00</span>
+</div>
+<button class="add-to-cart-btn bg-primary-container text-on-primary-container font-label-md text-label-md font-semibold px-3.5 py-2 rounded-lg hover:brightness-110 transition-all active:scale-95 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">add_shopping_cart</span>
+<span>Add to Cart</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Product 2 -->
+<article class="bg-surface-container border border-outline-variant rounded-xl overflow-hidden flex flex-col hover:border-primary/50 transition-all duration-200">
+<div class="relative h-44 bg-surface-container-lowest overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A minimalist dark-mode enterprise SaaS license key vault illustration, showing glowing indigo cryptographic shards and clean tabular data lines floating over a deep slate obsidian surface with soft rim lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAjEhWb0NV1cbgi_h1wQvCKjqr1CqBbJJ8qtm6isXZT0XQ1SyS867klIvWeo0YKi66hSWuuKENcVLSAONyLuiCWisnzYr7oAO0SO4PmoPYOHy_qdoUL9Xtq8F1hdpVWTe9X65L7RPxB5NpzLFfcQ17viuEtzNJS0EqE_fECHU8LFHBPIDGOg9o1U9I3UrSdEVKx5upM5nw_ast1tFLHw9xpsoVrQpzCkEBl-HN9jCU"/>
+<span class="absolute top-3 left-3 px-2 py-0.5 rounded bg-surface-container/90 backdrop-blur-sm border border-outline-variant font-label-sm text-label-sm text-on-surface">SaaS &amp; Software</span>
+</div>
+<div class="p-5 flex-1 flex flex-col justify-between gap-4">
+<div>
+<div class="flex items-center justify-between gap-2 mb-1.5">
+<div class="flex items-center gap-1 text-tertiary">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-md text-label-md text-on-surface tabular-nums">4.8</span>
+<span class="font-label-sm text-label-sm text-outline">(94)</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary tabular-nums">18 in stock</span>
+</div>
+<h3 class="font-title-md text-title-md text-on-surface mb-1">Cloud Workspace Enterprise Seat (1 Yr)</h3>
+<p class="font-body-md text-body-md text-on-surface-variant line-clamp-2">Instant activation key with full admin console access and 5TB encrypted storage.</p>
+</div>
+<div class="pt-3 border-t border-outline-variant flex items-center justify-between gap-3">
+<div>
+<span class="font-headline-sm text-headline-sm text-on-surface tabular-nums">$119.00</span>
+</div>
+<button class="add-to-cart-btn bg-primary-container text-on-primary-container font-label-md text-label-md font-semibold px-3.5 py-2 rounded-lg hover:brightness-110 transition-all active:scale-95 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">add_shopping_cart</span>
+<span>Add to Cart</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Product 3 -->
+<article class="bg-surface-container border border-outline-variant rounded-xl overflow-hidden flex flex-col hover:border-primary/50 transition-all duration-200">
+<div class="relative h-44 bg-surface-container-lowest overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A high-contrast dark fintech render of residential proxy server racks and global fiber-optic routing arcs in electric indigo and emerald green against a deep midnight slate background, sleek corporate aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDvi0l0mddX7mYJigHid9kQgHbvKbulZRjv_KWSelbvdV1-p9LMSXSwa7XVQsmu9HMhA4fUyRfvq7vq1KtJdjxHEeuQL4bshK0w_vehdWes5HKASN92EqKklgCtF7juHgfBk4SiE8gTJUTlQokaRfejDnO9D3D6FZ39S3jaDHwK2e_9u7jtUd3kliUuqpDov9UjyUsSZEC_w676HeKV2TfK8GnR9B5y43rzm3_tkx4"/>
+<span class="absolute top-3 left-3 px-2 py-0.5 rounded bg-surface-container/90 backdrop-blur-sm border border-outline-variant font-label-sm text-label-sm text-on-surface">Proxies</span>
+<span class="absolute top-3 right-3 px-2 py-0.5 rounded bg-secondary/15 border border-secondary/40 font-label-sm text-label-sm text-secondary">-20%</span>
+</div>
+<div class="p-5 flex-1 flex flex-col justify-between gap-4">
+<div>
+<div class="flex items-center justify-between gap-2 mb-1.5">
+<div class="flex items-center gap-1 text-tertiary">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-md text-label-md text-on-surface tabular-nums">5.0</span>
+<span class="font-label-sm text-label-sm text-outline">(215)</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary tabular-nums">110 in stock</span>
+</div>
+<h3 class="font-title-md text-title-md text-on-surface mb-1">US Residential SOCKS5 Pool (50GB)</h3>
+<p class="font-body-md text-body-md text-on-surface-variant line-clamp-2">Dedicated ISP-grade rotating endpoints with 99.9% uptime SLA and Instant XLSX export.</p>
+</div>
+<div class="pt-3 border-t border-outline-variant flex items-center justify-between gap-3">
+<div>
+<span class="font-headline-sm text-headline-sm text-on-surface tabular-nums">$64.00</span>
+<span class="font-label-sm text-label-sm text-outline line-through ml-1 tabular-nums">$80.00</span>
+</div>
+<button class="add-to-cart-btn bg-primary-container text-on-primary-container font-label-md text-label-md font-semibold px-3.5 py-2 rounded-lg hover:brightness-110 transition-all active:scale-95 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">add_shopping_cart</span>
+<span>Add to Cart</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Product 4 -->
+<article class="bg-surface-container border border-outline-variant rounded-xl overflow-hidden flex flex-col hover:border-primary/50 transition-all duration-200">
+<div class="relative h-44 bg-surface-container-lowest overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A modern dark-slate digital gift card metallic monolith floating in a minimalist studio with subtle indigo and emerald edge reflections, symbolizing instant global USD prepaid voucher liquidity." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCpwv-Nn-4xqY_PkZagkjNjM0bcQmgU6RFs4mmsToMP1XzQOIxJq0gybJtn64eh5FOUIcDXJfm8qqbVPIWd8qDhA_iQ3xUJOoE1ZW80IIR8xUYCmaMgLsRoLEe6vRsJ2tC7weB6Uv2UjutU9X7JYZX0hwEQf66KzvM8cIrC7NyhaY0uS1JJztnj_cqY-cTcww4TX2Dgj5jfOwfI2ssKwMB4DPq3tHXMulw8BGbvle0"/>
+<span class="absolute top-3 left-3 px-2 py-0.5 rounded bg-surface-container/90 backdrop-blur-sm border border-outline-variant font-label-sm text-label-sm text-on-surface">Gift Cards</span>
+</div>
+<div class="p-5 flex-1 flex flex-col justify-between gap-4">
+<div>
+<div class="flex items-center justify-between gap-2 mb-1.5">
+<div class="flex items-center gap-1 text-tertiary">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-md text-label-md text-on-surface tabular-nums">4.9</span>
+<span class="font-label-sm text-label-sm text-outline">(310)</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary tabular-nums">65 in stock</span>
+</div>
+<h3 class="font-title-md text-title-md text-on-surface mb-1">Global USD Prepaid Digital Voucher ($100)</h3>
+<p class="font-body-md text-body-md text-on-surface-variant line-clamp-2">Region-free digital code verified at checkout. Zero expiration and instant delivery.</p>
+</div>
+<div class="pt-3 border-t border-outline-variant flex items-center justify-between gap-3">
+<div>
+<span class="font-headline-sm text-headline-sm text-on-surface tabular-nums">$94.50</span>
+</div>
+<button class="add-to-cart-btn bg-primary-container text-on-primary-container font-label-md text-label-md font-semibold px-3.5 py-2 rounded-lg hover:brightness-110 transition-all active:scale-95 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">add_shopping_cart</span>
+<span>Add to Cart</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Product 5 -->
+<article class="bg-surface-container border border-outline-variant rounded-xl overflow-hidden flex flex-col hover:border-primary/50 transition-all duration-200">
+<div class="relative h-44 bg-surface-container-lowest overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A dark-mode analytics and marketing automation dashboard abstract 3D render, featuring glowing indigo bar charts and emerald conversion funnels on a deep charcoal slate plane." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC2uquQ0ophWFQjnCU7TXQDzrj6pNl3lTUKJQsYJ8z8CvmCmLNzZImxGlhTT3XVLTEslPp4eCKnL7C8EgtUua92isnOU_m9tm84hyh2LdyoZT2h9lWtjQPbykpjifAmuzFlkIoXWvz8t02sHjvJL2lmJ5NTQKPgnRQ5wHiOCG4zjsXrRQBISgzBa7uG9JTJ44h9VdD8CJ_CHIwvr8Xv7Cn6iJiz-hEWqW2wE-TihuY"/>
+<span class="absolute top-3 left-3 px-2 py-0.5 rounded bg-surface-container/90 backdrop-blur-sm border border-outline-variant font-label-sm text-label-sm text-on-surface">Marketing</span>
+<span class="absolute top-3 right-3 px-2 py-0.5 rounded bg-secondary/15 border border-secondary/40 font-label-sm text-label-sm text-secondary">-10%</span>
+</div>
+<div class="p-5 flex-1 flex flex-col justify-between gap-4">
+<div>
+<div class="flex items-center justify-between gap-2 mb-1.5">
+<div class="flex items-center gap-1 text-tertiary">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-md text-label-md text-on-surface tabular-nums">4.7</span>
+<span class="font-label-sm text-label-sm text-outline">(67)</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary tabular-nums">29 in stock</span>
+</div>
+<h3 class="font-title-md text-title-md text-on-surface mb-1">Verified Ad Manager Business Suite</h3>
+<p class="font-body-md text-body-md text-on-surface-variant line-clamp-2">Pre-warmed agency tier with high daily spend limits and clean billing history.</p>
+</div>
+<div class="pt-3 border-t border-outline-variant flex items-center justify-between gap-3">
+<div>
+<span class="font-headline-sm text-headline-sm text-on-surface tabular-nums">$180.00</span>
+<span class="font-label-sm text-label-sm text-outline line-through ml-1 tabular-nums">$200.00</span>
+</div>
+<button class="add-to-cart-btn bg-primary-container text-on-primary-container font-label-md text-label-md font-semibold px-3.5 py-2 rounded-lg hover:brightness-110 transition-all active:scale-95 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">add_shopping_cart</span>
+<span>Add to Cart</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Product 6 -->
+<article class="bg-surface-container border border-outline-variant rounded-xl overflow-hidden flex flex-col hover:border-primary/50 transition-all duration-200">
+<div class="relative h-44 bg-surface-container-lowest overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A sleek dark-slate gaming digital vault artwork featuring a glowing electric indigo geometric controller silhouette and emerald achievement badges on a matte obsidian surface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDwJaWZflDMuSV5a80rJLKTddL2R1RLvDSgzLuetwX-3Mi24e_2IPlqI-AvJnYaFC01ZuIhYggVBU6AvL0djZ5oNv_zN05nkVeKM0mvzJlloYKk4HffKZNxEWY5X3I7hw36SSHLAIw-AkVVnmQ54CXEz02RGbWYMBCvF09q3xNhTsm9fJKzbRtjXPYlyqa0J2lLAfDuAzBAw2N4CII2uS8bexxXKd492MrhKY-KFoU"/>
+<span class="absolute top-3 left-3 px-2 py-0.5 rounded bg-surface-container/90 backdrop-blur-sm border border-outline-variant font-label-sm text-label-sm text-on-surface">Gaming</span>
+</div>
+<div class="p-5 flex-1 flex flex-col justify-between gap-4">
+<div>
+<div class="flex items-center justify-between gap-2 mb-1.5">
+<div class="flex items-center gap-1 text-tertiary">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-md text-label-md text-on-surface tabular-nums">4.9</span>
+<span class="font-label-sm text-label-sm text-outline">(182)</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary tabular-nums">54 in stock</span>
+</div>
+<h3 class="font-title-md text-title-md text-on-surface mb-1">Ranked Ready Esports Account Bundle</h3>
+<p class="font-body-md text-body-md text-on-surface-variant line-clamp-2">Full email access, zero prior bans, instant XLSX credential sheet upon purchase.</p>
+</div>
+<div class="pt-3 border-t border-outline-variant flex items-center justify-between gap-3">
+<div>
+<span class="font-headline-sm text-headline-sm text-on-surface tabular-nums">$28.00</span>
+</div>
+<button class="add-to-cart-btn bg-primary-container text-on-primary-container font-label-md text-label-md font-semibold px-3.5 py-2 rounded-lg hover:brightness-110 transition-all active:scale-95 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">add_shopping_cart</span>
+<span>Add to Cart</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Product 7 -->
+<article class="bg-surface-container border border-outline-variant rounded-xl overflow-hidden flex flex-col hover:border-primary/50 transition-all duration-200">
+<div class="relative h-44 bg-surface-container-lowest overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A dark-mode institutional crypto and social media verification badge 3D render, showing a glowing indigo shield and emerald checkmark floating above a deep slate grid." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAIFuZKOXShkwmlDwnq88EKjTfyquge21kn48N8S46PC1m7Ccj2E29TaD7l4z9uMbRlm2Zb6dx0h_oc6PyxiCU3v8IfKo1P2ogftgKtxr-EJHAQyMRZ5AHQAwDZeZaA3plS28pYD64T06KDAFgdAV_A90wu-uCHmcxlOLzbyibHqhxhx8CpvDj9Qxg6g_oN1dMCmtnQYtEY5KsG_qeViVvQ-_W6SljdsJsOuW2F50g"/>
+<span class="absolute top-3 left-3 px-2 py-0.5 rounded bg-surface-container/90 backdrop-blur-sm border border-outline-variant font-label-sm text-label-sm text-on-surface">Social Media</span>
+</div>
+<div class="p-5 flex-1 flex flex-col justify-between gap-4">
+<div>
+<div class="flex items-center justify-between gap-2 mb-1.5">
+<div class="flex items-center gap-1 text-tertiary">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-md text-label-md text-on-surface tabular-nums">4.8</span>
+<span class="font-label-sm text-label-sm text-outline">(76)</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary tabular-nums">12 in stock</span>
+</div>
+<h3 class="font-title-md text-title-md text-on-surface mb-1">High-Authority Micro-Bloggers (10x Pack)</h3>
+<p class="font-body-md text-body-md text-on-surface-variant line-clamp-2">Bulk pack of 10 aged profiles with organic post history and cookie JSON included.</p>
+</div>
+<div class="pt-3 border-t border-outline-variant flex items-center justify-between gap-3">
+<div>
+<span class="font-headline-sm text-headline-sm text-on-surface tabular-nums">$85.00</span>
+</div>
+<button class="add-to-cart-btn bg-primary-container text-on-primary-container font-label-md text-label-md font-semibold px-3.5 py-2 rounded-lg hover:brightness-110 transition-all active:scale-95 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">add_shopping_cart</span>
+<span>Add to Cart</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Product 8 -->
+<article class="bg-surface-container border border-outline-variant rounded-xl overflow-hidden flex flex-col hover:border-primary/50 transition-all duration-200">
+<div class="relative h-44 bg-surface-container-lowest overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A minimalist dark-slate AI developer API token vault illustration, featuring glowing electric indigo neural nodes and clean tabular code streams on a deep obsidian canvas." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDcbGoE6UMeunDd9vUiXj3ZMQOk93FmlFmwFhumGhvSHlPy_cFdD57tvK-uW0Sf6Nt-_UWBNCYVd9XesqXUd4EATgHU7L22IVhpO-xOQLYu2XScuBk0KNObXeyzk5MrX9DCS4n9MhP6nfxhsd5QkIYQOXIB0cp6uJDWHP3m6Q183f19ozhJ0zNVP15Uq9bBkK-Hlzp2-9dk0D51JzgKBRAp0WwbTH1ZzLW8lQ1eyDw"/>
+<span class="absolute top-3 left-3 px-2 py-0.5 rounded bg-surface-container/90 backdrop-blur-sm border border-outline-variant font-label-sm text-label-sm text-on-surface">SaaS &amp; Software</span>
+<span class="absolute top-3 right-3 px-2 py-0.5 rounded bg-secondary/15 border border-secondary/40 font-label-sm text-label-sm text-secondary">-25%</span>
+</div>
+<div class="p-5 flex-1 flex flex-col justify-between gap-4">
+<div>
+<div class="flex items-center justify-between gap-2 mb-1.5">
+<div class="flex items-center gap-1 text-tertiary">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-md text-label-md text-on-surface tabular-nums">5.0</span>
+<span class="font-label-sm text-label-sm text-outline">(143)</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary tabular-nums">33 in stock</span>
+</div>
+<h3 class="font-title-md text-title-md text-on-surface mb-1">Developer AI Pro API Credit ($250 Tier)</h3>
+<p class="font-body-md text-body-md text-on-surface-variant line-clamp-2">Pre-funded organization API key with Tier-4 rate limits and instant key rotation.</p>
+</div>
+<div class="pt-3 border-t border-outline-variant flex items-center justify-between gap-3">
+<div>
+<span class="font-headline-sm text-headline-sm text-on-surface tabular-nums">$187.50</span>
+<span class="font-label-sm text-label-sm text-outline line-through ml-1 tabular-nums">$250.00</span>
+</div>
+<button class="add-to-cart-btn bg-primary-container text-on-primary-container font-label-md text-label-md font-semibold px-3.5 py-2 rounded-lg hover:brightness-110 transition-all active:scale-95 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">add_shopping_cart</span>
+<span>Add to Cart</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Product 9 -->
+<article class="bg-surface-container border border-outline-variant rounded-xl overflow-hidden flex flex-col hover:border-primary/50 transition-all duration-200">
+<div class="relative h-44 bg-surface-container-lowest overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A dark-slate institutional mobile 4G LTE proxy tower and encrypted tunnel visualization in electric indigo and emerald accents against a deep charcoal background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCfkfE2QrORefdnSlNoHrl9QlE4MoROO7z9AJcB7ovz-JMnrSQgPFfcLkXvEQpnGkPuAddlJapeb6ZV4QG03jIZTQwq_0x87voVw1HZ6ZaJOLyh03FkcxLKqzQLnoWH7AjExsv6LtyrW_DqfqGdaUyXKyleJzilt24HHtzEDR4b8abT5qPpgxAK6AaBlsWHoo7JWRh9QS1XuLBED91t3Ga-I-iaDkGF_w7n2gSa6Ms"/>
+<span class="absolute top-3 left-3 px-2 py-0.5 rounded bg-surface-container/90 backdrop-blur-sm border border-outline-variant font-label-sm text-label-sm text-on-surface">Proxies</span>
+</div>
+<div class="p-5 flex-1 flex flex-col justify-between gap-4">
+<div>
+<div class="flex items-center justify-between gap-2 mb-1.5">
+<div class="flex items-center gap-1 text-tertiary">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-md text-label-md text-on-surface tabular-nums">4.8</span>
+<span class="font-label-sm text-label-sm text-outline">(89)</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary tabular-nums">21 in stock</span>
+</div>
+<h3 class="font-title-md text-title-md text-on-surface mb-1">EU Mobile 4G/LTE Dedicated Port (30d)</h3>
+<p class="font-body-md text-body-md text-on-surface-variant line-clamp-2">Unlimited bandwidth, API IP rotation link, and zero-log institutional privacy.</p>
+</div>
+<div class="pt-3 border-t border-outline-variant flex items-center justify-between gap-3">
+<div>
+<span class="font-headline-sm text-headline-sm text-on-surface tabular-nums">$49.00</span>
+</div>
+<button class="add-to-cart-btn bg-primary-container text-on-primary-container font-label-md text-label-md font-semibold px-3.5 py-2 rounded-lg hover:brightness-110 transition-all active:scale-95 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">add_shopping_cart</span>
+<span>Add to Cart</span>
+</button>
+</div>
+</div>
+</article>
+</div>
+<!-- Pagination Bar -->
+<nav aria-label="Catalog pagination" class="mt-10 flex items-center justify-between bg-surface-container-low border border-outline-variant rounded-xl px-5 py-3.5">
+<button class="flex items-center gap-1.5 font-label-md text-label-md text-on-surface-variant hover:text-on-surface px-3 py-1.5 rounded-lg hover:bg-surface-container-high transition-colors disabled:opacity-40" disabled="">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+<span>Previous</span>
+</button>
+<div class="flex items-center gap-1.5 tabular-nums">
+<button class="w-8 h-8 rounded-lg bg-primary-container text-on-primary-container font-label-md text-label-md font-semibold">1</button>
+<button class="w-8 h-8 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label-md text-label-md transition-colors">2</button>
+<button class="w-8 h-8 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label-md text-label-md transition-colors">3</button>
+<span class="px-1.5 text-outline">...</span>
+<button class="w-8 h-8 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label-md text-label-md transition-colors">7</button>
+</div>
+<button class="flex items-center gap-1.5 font-label-md text-label-md text-on-surface hover:text-primary px-3 py-1.5 rounded-lg hover:bg-surface-container-high transition-colors">
+<span>Next</span>
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</nav>
+</section>
+</div>
+</main>
+<!-- Footer -->
+<footer class="bg-surface-container-low dark:bg-surface-container-low docked full-width bottom border-t border-outline-variant dark:border-outline-variant mt-16">
+<div class="w-full max-w-7xl mx-auto px-8 py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
+<div class="md:col-span-2 space-y-3">
+<div class="font-headline-sm text-headline-sm font-bold text-on-surface dark:text-on-surface flex items-center gap-2">
+<span class="w-6 h-6 rounded bg-primary-container text-on-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px]">shield_lock</span>
+</span>
+<span>Social Vault</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-sm">
+          Institutional-grade digital asset marketplace with automated escrow, instant XLSX delivery, and verified seller liquidity.
+        </p>
+<p class="font-label-sm text-label-sm text-outline pt-2">© 2025 Social Vault. All rights reserved.</p>
+</div>
+<div class="space-y-2.5">
+<h3 class="font-title-md text-title-md text-on-surface">Legal &amp; Security</h3>
+<ul class="space-y-2">
+<li><a class="font-body-md text-body-md text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface transition-colors duration-200" href="#">Terms of Service</a></li>
+<li><a class="font-body-md text-body-md text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface transition-colors duration-200" href="#">Privacy Policy</a></li>
+<li><a class="font-body-md text-body-md text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface transition-colors duration-200" href="#">Escrow &amp; Security</a></li>
+</ul>
+</div>
+<div class="space-y-2.5">
+<h3 class="font-title-md text-title-md text-on-surface">Support &amp; Infrastructure</h3>
+<ul class="space-y-2">
+<li><a class="font-body-md text-body-md text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface transition-colors duration-200" href="#">Help Center</a></li>
+<li><a class="font-body-md text-body-md text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface transition-colors duration-200" href="#">Supported Networks</a></li>
+<li><a class="font-body-md text-body-md text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface transition-colors duration-200" href="#">Contact Support</a></li>
+</ul>
+</div>
+</div>
+</footer>
+<script>
+    const priceSlider = document.getElementById('price-slider');
+    const priceReadout = document.getElementById('price-readout');
+    if (priceSlider && priceReadout) {
+      priceSlider.addEventListener('input', (e) => {
+        priceReadout.textContent = `$5 – $${e.target.value}`;
+      });
+    }
+
+    const cartBadge = document.getElementById('cart-badge');
+    const addButtons = document.querySelectorAll('.add-to-cart-btn');
+    let cartCount = 2;
+
+    addButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        cartCount += 1;
+        cartBadge.textContent = cartCount;
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = '<span class="material-symbols-outlined text-[16px]">check</span><span>Added</span>';
+        btn.classList.remove('bg-primary-container', 'text-on-primary-container');
+        btn.classList.add('bg-secondary', 'text-on-secondary');
+        setTimeout(() => {
+          btn.innerHTML = originalHTML;
+          btn.classList.remove('bg-secondary', 'text-on-secondary');
+          btn.classList.add('bg-primary-container', 'text-on-primary-container');
+        }, 1200);
+      });
+    });
+  </script>
+</body></html>

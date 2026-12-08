@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Social Vault — Sign In &amp; Registration</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary-container": "#8083ff",
+            "inverse-surface": "#dfe2ee",
+            "outline": "#908fa0",
+            "on-tertiary-fixed-variant": "#703700",
+            "on-tertiary-fixed": "#301400",
+            "on-background": "#dfe2ee",
+            "on-secondary-container": "#00311f",
+            "tertiary-fixed-dim": "#ffb783",
+            "surface-variant": "#31353e",
+            "surface-tint": "#c0c1ff",
+            "secondary": "#4edea3",
+            "surface-container-low": "#181c24",
+            "surface-dim": "#0f131c",
+            "inverse-on-surface": "#2c3039",
+            "surface-container-highest": "#31353e",
+            "on-error-container": "#ffdad6",
+            "on-primary-fixed-variant": "#2f2ebe",
+            "secondary-container": "#00a572",
+            "error": "#ffb4ab",
+            "tertiary-container": "#d97721",
+            "tertiary-fixed": "#ffdcc5",
+            "on-surface-variant": "#c7c4d7",
+            "on-surface": "#dfe2ee",
+            "on-secondary-fixed": "#002113",
+            "on-secondary": "#003824",
+            "surface-bright": "#353942",
+            "outline-variant": "#464554",
+            "on-primary": "#1000a9",
+            "primary-fixed": "#e1e0ff",
+            "surface-container-lowest": "#0a0e16",
+            "secondary-fixed-dim": "#4edea3",
+            "on-primary-container": "#0d0096",
+            "on-tertiary-container": "#452000",
+            "tertiary": "#ffb783",
+            "surface": "#0f131c",
+            "primary": "#c0c1ff",
+            "on-secondary-fixed-variant": "#005236",
+            "on-error": "#690005",
+            "primary-fixed-dim": "#c0c1ff",
+            "background": "#0f131c",
+            "on-primary-fixed": "#07006c",
+            "surface-container-high": "#262a33",
+            "error-container": "#93000a",
+            "secondary-fixed": "#6ffbbe",
+            "on-tertiary": "#4f2500",
+            "surface-container": "#1c2028",
+            "inverse-primary": "#494bd6"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "space-xl": "2.5rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem",
+            "margin": "2rem",
+            "space-md": "1rem",
+            "gutter": "1.5rem"
+          },
+          "fontFamily": {
+            "display-lg": [
+              "Plus Jakarta Sans"
+            ],
+            "display-lg-mobile": [
+              "Plus Jakarta Sans"
+            ],
+            "title-lg": [
+              "Inter"
+            ],
+            "body-lg": [
+              "Inter"
+            ],
+            "headline-md": [
+              "Plus Jakarta Sans"
+            ],
+            "label-sm": [
+              "Inter"
+            ],
+            "headline-lg": [
+              "Plus Jakarta Sans"
+            ],
+            "headline-lg-mobile": [
+              "Plus Jakarta Sans"
+            ],
+            "label-md": [
+              "Inter"
+            ],
+            "body-md": [
+              "Inter"
+            ],
+            "headline-sm": [
+              "Plus Jakarta Sans"
+            ],
+            "title-md": [
+              "Inter"
+            ]
+          },
+          "fontSize": {
+            "display-lg": [
+              "44px",
+              {
+                "lineHeight": "52px",
+                "letterSpacing": "-0.02em",
+                "fontWeight": "700"
+              }
+            ],
+            "display-lg-mobile": [
+              "32px",
+              {
+                "lineHeight": "40px",
+                "letterSpacing": "-0.02em",
+                "fontWeight": "700"
+              }
+            ],
+            "title-lg": [
+              "18px",
+              {
+                "lineHeight": "26px",
+                "fontWeight": "600"
+              }
+            ],
+            "body-lg": [
+              "16px",
+              {
+                "lineHeight": "24px",
+                "fontWeight": "400"
+              }
+            ],
+            "headline-md": [
+              "24px",
+              {
+                "lineHeight": "32px",
+                "letterSpacing": "-0.01em",
+                "fontWeight": "600"
+              }
+            ],
+            "label-sm": [
+              "11px",
+              {
+                "lineHeight": "16px",
+                "letterSpacing": "0.04em",
+                "fontWeight": "600"
+              }
+            ],
+            "headline-lg": [
+              "32px",
+              {
+                "lineHeight": "40px",
+                "letterSpacing": "-0.015em",
+                "fontWeight": "600"
+              }
+            ],
+            "headline-lg-mobile": [
+              "24px",
+              {
+                "lineHeight": "32px",
+                "letterSpacing": "-0.01em",
+                "fontWeight": "600"
+              }
+            ],
+            "label-md": [
+              "12px",
+              {
+                "lineHeight": "16px",
+                "letterSpacing": "0.02em",
+                "fontWeight": "500"
+              }
+            ],
+            "body-md": [
+              "14px",
+              {
+                "lineHeight": "20px",
+                "fontWeight": "400"
+              }
+            ],
+            "headline-sm": [
+              "20px",
+              {
+                "lineHeight": "28px",
+                "letterSpacing": "-0.005em",
+                "fontWeight": "600"
+              }
+            ],
+            "title-md": [
+              "16px",
+              {
+                "lineHeight": "24px",
+                "fontWeight": "600"
+              }
+            ]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .vault-grid-pattern {
+      background-image: radial-gradient(rgba(192, 193, 255, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md antialiased selection:bg-primary-container selection:text-on-primary-container">
+<main class="min-h-screen w-full flex flex-col lg:flex-row">
+<section class="w-full lg:w-[45%] bg-surface-container-lowest border-b lg:border-b-0 lg:border-r border-outline-variant relative overflow-hidden flex flex-col justify-between p-8 lg:p-12">
+<div class="vault-grid-pattern absolute inset-0 pointer-events-none"></div>
+<div class="absolute -top-24 -left-24 w-96 h-96 bg-primary-container/10 rounded-full blur-3xl pointer-events-none"></div>
+<div class="absolute -bottom-24 -right-24 w-80 h-80 bg-secondary-container/10 rounded-full blur-3xl pointer-events-none"></div>
+<div class="relative z-10 flex items-center justify-between">
+<a class="flex items-center gap-3 group" href="#">
+<div class="w-10 h-10 rounded-xl bg-surface-container border border-outline-variant flex items-center justify-center group-hover:border-primary transition-colors duration-200">
+<span class="material-symbols-outlined text-primary text-[22px]" style="font-variation-settings: 'FILL' 1;">shield_lock</span>
+</div>
+<span class="font-headline-md text-headline-md text-on-surface tracking-tight">Social Vault</span>
+</a>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-secondary-container/15 border border-secondary/30 text-secondary font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+          ESCROW SECURED
+        </span>
+</div>
+<div class="relative z-10 my-12 lg:my-0 space-y-8">
+<div class="space-y-4">
+<h1 class="font-display-lg-mobile text-display-lg-mobile lg:font-display-lg lg:text-display-lg text-on-surface">
+            Your Vault for Verified Digital Assets
+          </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-md">
+            Institutional-grade marketplace for authenticated digital accounts, creator channels, and verified social properties.
+          </p>
+</div>
+<div class="space-y-4 pt-2">
+<div class="flex items-start gap-4 p-4 rounded-xl bg-surface-container-low/80 border border-outline-variant/70 backdrop-blur-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high border border-outline-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-secondary text-[20px]">account_balance_wallet</span>
+</div>
+<div>
+<h2 class="font-title-md text-title-md text-on-surface">Internal USD Wallet</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">
+                Pre-fund your balance in USD for instant, zero-slippage asset acquisitions.
+              </p>
+</div>
+</div>
+<div class="flex items-start gap-4 p-4 rounded-xl bg-surface-container-low/80 border border-outline-variant/70 backdrop-blur-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high border border-outline-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary text-[20px]">verified_user</span>
+</div>
+<div>
+<h2 class="font-title-md text-title-md text-on-surface">Manual Crypto Verification</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">
+                Every USDT, BTC, and ETH deposit is audited by our treasury team for maximum security.
+              </p>
+</div>
+</div>
+<div class="flex items-start gap-4 p-4 rounded-xl bg-surface-container-low/80 border border-outline-variant/70 backdrop-blur-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high border border-outline-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-tertiary text-[20px]">table_view</span>
+</div>
+<div>
+<h2 class="font-title-md text-title-md text-on-surface">Instant .XLSX Order Delivery</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">
+                Download structured credential manifests and recovery keys immediately upon settlement.
+              </p>
+</div>
+</div>
+</div>
+</div>
+<div class="relative z-10 flex items-center justify-between pt-6 border-t border-outline-variant/50 text-on-surface-variant font-label-md text-label-md">
+<span>256-bit TLS Encrypted Session</span>
+<span>24/7 Escrow Desk</span>
+</div>
+</section>
+<section class="w-full lg:w-[55%] bg-background flex items-center justify-center p-6 sm:p-10 lg:p-16">
+<div class="w-full max-w-md">
+<div class="bg-surface-container-low border border-outline-variant rounded-xl p-6 sm:p-8">
+<div aria-label="Authentication mode" class="grid grid-cols-2 p-1 rounded-lg bg-surface-container-lowest border border-outline-variant mb-8" role="tablist">
+<button aria-controls="panel-signin" aria-selected="true" class="py-2.5 px-4 rounded-lg font-title-md text-title-md bg-surface-container-high text-on-surface border border-outline-variant/60 transition-all duration-200" id="tab-signin" role="tab" type="button">
+              Sign In
+            </button>
+<button aria-controls="panel-register" aria-selected="false" class="py-2.5 px-4 rounded-lg font-title-md text-title-md text-on-surface-variant hover:text-on-surface border border-transparent transition-all duration-200" id="tab-register" role="tab" type="button">
+              Create Account
+            </button>
+</div>
+<div aria-labelledby="tab-signin" id="panel-signin" role="tabpanel">
+<div class="mb-6">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Welcome back</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+                Access your Social Vault wallet and order history.
+              </p>
+</div>
+<form action="#" class="space-y-5" method="POST" onsubmit="event.preventDefault();">
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-2" for="signin-email">
+                  Email Address
+                </label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[18px]">mail</span>
+<input autocomplete="email" class="w-full pl-10 pr-4 py-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface placeholder-outline font-body-md text-body-md focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-colors" id="signin-email" name="email" placeholder="trader@socialvault.io" required="" type="email"/>
+</div>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-2" for="signin-password">
+                  Password
+                </label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[18px]">lock</span>
+<input autocomplete="current-password" class="w-full pl-10 pr-11 py-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface placeholder-outline font-body-md text-body-md focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-colors" id="signin-password" name="password" placeholder="••••••••••••" required="" type="password"/>
+<button aria-label="Toggle password visibility" class="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface transition-colors" data-toggle-password="signin-password" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1">
+<label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+<input class="w-4 h-4 rounded bg-surface-container-lowest border-outline-variant text-primary-container focus:ring-primary-container focus:ring-offset-0" name="remember" type="checkbox"/>
+<span class="font-body-md text-body-md text-on-surface-variant">Remember me</span>
+</label>
+<a class="font-label-md text-label-md text-primary hover:text-primary-fixed transition-colors" href="#">
+                  Forgot password?
+                </a>
+</div>
+<button class="w-full py-3 px-4 rounded-lg bg-primary-container hover:bg-primary text-on-primary-container hover:text-on-primary font-title-md text-title-md transition-all duration-200 active:scale-[0.99] flex items-center justify-center gap-2" type="submit">
+<span>Sign In to Social Vault</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+</form>
+<div class="mt-6 p-3.5 rounded-lg bg-surface-container border border-outline-variant/70 flex items-start gap-3">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0 mt-0.5">info</span>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                Browsing is open to everyone. Sign in to fund your wallet and purchase.
+              </p>
+</div>
+</div>
+<div aria-labelledby="tab-register" class="hidden" id="panel-register" role="tabpanel">
+<div class="mb-6">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Create your account</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+                Open an institutional buyer account in seconds.
+              </p>
+</div>
+<form action="#" class="space-y-4" method="POST" onsubmit="event.preventDefault();">
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-2" for="register-name">
+                  Full Name or Desk Alias
+                </label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[18px]">person</span>
+<input class="w-full pl-10 pr-4 py-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface placeholder-outline font-body-md text-body-md focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-colors" id="register-name" name="name" placeholder="Alex Mercer" required="" type="text"/>
+</div>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-2" for="register-email">
+                  Email Address
+                </label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[18px]">mail</span>
+<input autocomplete="email" class="w-full pl-10 pr-4 py-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface placeholder-outline font-body-md text-body-md focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-colors" id="register-email" name="email" placeholder="trader@socialvault.io" required="" type="email"/>
+</div>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-2" for="register-password">
+                  Password
+                </label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[18px]">lock</span>
+<input autocomplete="new-password" class="w-full pl-10 pr-11 py-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface placeholder-outline font-body-md text-body-md focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-colors" id="register-password" name="password" placeholder="Minimum 12 characters" required="" type="password"/>
+<button aria-label="Toggle password visibility" class="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface transition-colors" data-toggle-password="register-password" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+</div>
+</div>
+<label class="flex items-start gap-2.5 pt-1 cursor-pointer select-none">
+<input class="w-4 h-4 mt-0.5 rounded bg-surface-container-lowest border-outline-variant text-primary-container focus:ring-primary-container focus:ring-offset-0" required="" type="checkbox"/>
+<span class="font-body-md text-body-md text-on-surface-variant">
+                  I agree to the <a class="text-primary hover:underline" href="#">Terms of Service</a> and <a class="text-primary hover:underline" href="#">Escrow Policy</a>.
+                </span>
+</label>
+<button class="w-full py-3 px-4 rounded-lg bg-primary-container hover:bg-primary text-on-primary-container hover:text-on-primary font-title-md text-title-md transition-all duration-200 active:scale-[0.99] flex items-center justify-center gap-2" type="submit">
+<span>Create Social Vault Account</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+</form>
+</div>
+</div>
+<div class="mt-6 text-center">
+<a class="inline-flex items-center gap-1.5 font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-[16px]">arrow_back</span>
+<span>Return to Marketplace</span>
+</a>
+</div>
+</div>
+</section>
+</main>
+<script>
+    (function () {
+      const tabSignIn = document.getElementById('tab-signin');
+      const tabRegister = document.getElementById('tab-register');
+      const panelSignIn = document.getElementById('panel-signin');
+      const panelRegister = document.getElementById('panel-register');
+
+      const activeClasses = ['bg-surface-container-high', 'text-on-surface', 'border-outline-variant/60'];
+      const inactiveClasses = ['text-on-surface-variant', 'hover:text-on-surface', 'border-transparent'];
+
+      function switchTab(mode) {
+        const isSignIn = mode === 'signin';
+
+        tabSignIn.setAttribute('aria-selected', String(isSignIn));
+        tabRegister.setAttribute('aria-selected', String(!isSignIn));
+
+        if (isSignIn) {
+          tabSignIn.classList.add(...activeClasses);
+          tabSignIn.classList.remove(...inactiveClasses);
+          tabRegister.classList.remove(...activeClasses);
+          tabRegister.classList.add(...inactiveClasses);
+          panelSignIn.classList.remove('hidden');
+          panelRegister.classList.add('hidden');
+        } else {
+          tabRegister.classList.add(...activeClasses);
+          tabRegister.classList.remove(...inactiveClasses);
+          tabSignIn.classList.remove(...activeClasses);
+          tabSignIn.classList.add(...inactiveClasses);
+          panelRegister.classList.remove('hidden');
+          panelSignIn.classList.add('hidden');
+        }
+      }
+
+      tabSignIn.addEventListener('click', () => switchTab('signin'));
+      tabRegister.addEventListener('click', () => switchTab('register'));
+
+      document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const inputId = btn.getAttribute('data-toggle-password');
+          const input = document.getElementById(inputId);
+          const icon = btn.querySelector('.material-symbols-outlined');
+          if (!input) return;
+          const isPassword = input.type === 'password';
+          input.type = isPassword ? 'text' : 'password';
+          if (icon) {
+            icon.textContent = isPassword ? 'visibility_off' : 'visibility';
+          }
+        });
+      });
+    })();
+  </script>
+</body></html>
