@@ -63,6 +63,10 @@ export function Header() {
   const addSearchHistory = useVaultStore((s) => s.addSearchHistory);
   const removeSearchHistoryItem = useVaultStore((s) => s.removeSearchHistoryItem);
   const clearSearchHistory = useVaultStore((s) => s.clearSearchHistory);
+  const searchHistory = useVaultStore((s) => s.searchHistory);
+  const addSearchHistory = useVaultStore((s) => s.addSearchHistory);
+  const removeSearchHistoryItem = useVaultStore((s) => s.removeSearchHistoryItem);
+  const clearSearchHistory = useVaultStore((s) => s.clearSearchHistory);
 
   const mounted = useMounted();
   const [searchTerm, setSearchTerm] = useState('');
