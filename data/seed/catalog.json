@@ -1,0 +1,967 @@
+{
+  "products": [
+    {
+      "id": "prod-fb-bm5-verified",
+      "slug": "verified-facebook-business-manager-bm5",
+      "name": "Verified Facebook Business Manager (BM5 · $250 Daily)",
+      "shortDescription": "Business-verified BM5 with 5 ad account slots, clean billing, and instant invite links.",
+      "description": "Owner-verified Facebook Business Manager (BM5) engineered for performance marketers and scaling agencies. Verified via legitimate business documentation with clean Policy Quality status. Delivered inside an individual order .XLSX manifest containing Admin Invite Links, Backup Admin Credentials, and step-by-step onboarding guidance.",
+      "categorySlug": "facebook-business-managers",
+      "categoryName": "Facebook Business Managers",
+      "tags": [
+        "facebook",
+        "bm5",
+        "business manager",
+        "verified",
+        "ads",
+        "agency"
+      ],
+      "price": 118,
+      "regularPrice": 145,
+      "stock": 28,
+      "rating": 4.9,
+      "reviewCount": 128,
+      "salesCount": 642,
+      "featured": true,
+      "popular": true,
+      "region": "Global · US/EU Mix",
+      "deliveryFormat": "Digital File (.xlsx)",
+      "images": [
+        "/images/products/fb-bm-vault.jpg",
+        "/images/products/vault-xlsx-box.jpg",
+        "/images/products/fb-verified-page.jpg",
+        "/images/products/fb-aged-profiles.jpg"
+      ],
+      "specs": [
+        {
+          "label": "Asset Class",
+          "value": "Verified Facebook BM5"
+        },
+        {
+          "label": "Ad Account Slots",
+          "value": "5 Ad Accounts (Up to $250/day)"
+        },
+        {
+          "label": "Verification Status",
+          "value": "Green Business Verified"
+        },
+        {
+          "label": "Delivery Format",
+          "value": "Downloadable Order File (.xlsx)"
+        },
+        {
+          "label": "Support Desk",
+          "value": "Ticket & Telegram Assistance"
+        }
+      ],
+      "variants": [
+        {
+          "id": "var-bm5-std",
+          "name": "BM5 Standard ($250 Limit)",
+          "price": 118,
+          "regularPrice": 145,
+          "stock": 28,
+          "sku": "FB-BM5-250-STD",
+          "specHighlight": "5 slots · $250/day initial spend limit"
+        },
+        {
+          "id": "var-bm5-nolimit",
+          "name": "BM5 High-Limit (No Spend Cap)",
+          "price": 189,
+          "regularPrice": 220,
+          "stock": 9,
+          "sku": "FB-BM5-NOLIM-PRO",
+          "specHighlight": "5 slots · Unlocked agency spend ceiling"
+        }
+      ],
+      "xlsxPreviewColumns": [
+        "Asset_ID",
+        "BM_Invite_Link_1",
+        "BM_Invite_Link_2",
+        "Region",
+        "Daily_Limit",
+        "Notes"
+      ],
+      "xlsxPreviewSampleRow": [
+        "SAMPLE-BM5-9041",
+        "https://business.facebook.com/invite/sample-token-1",
+        "https://business.facebook.com/invite/sample-token-2",
+        "US / USD",
+        "$250/day",
+        "Sample placeholder row only"
+      ],
+      "faqs": [
+        {
+          "question": "How is this Business Manager delivered after checkout?",
+          "answer": "Upon completing checkout with your internal USD wallet, the order enters delivery processing and generates an individual .XLSX file available in Order Details and Dashboard Downloads."
+        },
+        {
+          "question": "Can I bind my own payment method and pixel?",
+          "answer": "Yes. Once you accept the admin invite link on your warmed profile, you have full ownership to attach your billing card, domain, and Meta Pixel."
+        },
+        {
+          "question": "What if an invite link fails to accept?",
+          "answer": "Open a Support Ticket within 48 hours with your Order ID and screenshot for priority review and replacement."
+        }
+      ],
+      "createdAt": "2026-11-18T10:00:00Z"
+    },
+    {
+      "id": "prod-fb-aged-2018-pack",
+      "slug": "aged-facebook-profile-2018-us-2fa",
+      "name": "Aged Facebook Profile (2018 · US · 2FA + Original Mail)",
+      "shortDescription": "2018 creation US profile with 400+ organic friends, 2FA secret, and cookies JSON.",
+      "description": "High-trust aged Facebook personal profile created in 2018 with genuine historical activity, Marketplace enabled, and clean Advertising Access status. Each unit is packaged with Email Login, 2FA Authenticator Secret, User-Agent string, and Cookie JSON inside your downloadable .XLSX workbook.",
+      "categorySlug": "facebook-aged-profiles",
+      "categoryName": "Aged Facebook Profiles",
+      "tags": [
+        "facebook",
+        "aged",
+        "2018",
+        "us",
+        "2fa",
+        "cookies",
+        "via"
+      ],
+      "price": 34,
+      "regularPrice": 42,
+      "stock": 46,
+      "rating": 4.9,
+      "reviewCount": 214,
+      "salesCount": 1120,
+      "featured": true,
+      "popular": true,
+      "region": "United States",
+      "deliveryFormat": "Digital File (.xlsx)",
+      "images": [
+        "/images/products/fb-aged-profiles.jpg",
+        "/images/products/vault-xlsx-box.jpg",
+        "/images/products/fb-bm-vault.jpg",
+        "/images/products/fb-verified-page.jpg"
+      ],
+      "specs": [
+        {
+          "label": "Creation Year",
+          "value": "2017 – 2018"
+        },
+        {
+          "label": "Geo / IP Origin",
+          "value": "United States Residential"
+        },
+        {
+          "label": "Security Package",
+          "value": "2FA Secret + Original Email"
+        },
+        {
+          "label": "Friends Count",
+          "value": "400 – 1,200 Organic"
+        },
+        {
+          "label": "Delivery Format",
+          "value": "Dedicated Order .XLSX File"
+        }
+      ],
+      "variants": [
+        {
+          "id": "var-aged-single",
+          "name": "Single Profile (1x Unit)",
+          "price": 34,
+          "regularPrice": 42,
+          "stock": 46,
+          "sku": "FB-AGED18-US-1X",
+          "specHighlight": "1 warmed US 2018 profile"
+        },
+        {
+          "id": "var-aged-5pack",
+          "name": "Media Buyer Pack (5x Units)",
+          "price": 155,
+          "regularPrice": 195,
+          "stock": 14,
+          "sku": "FB-AGED18-US-5X",
+          "specHighlight": "5 warmed US profiles · $31/unit"
+        }
+      ],
+      "xlsxPreviewColumns": [
+        "Profile_UID",
+        "Login_Email",
+        "2FA_Secret_Key",
+        "Cookie_Status",
+        "Geo",
+        "Notes"
+      ],
+      "xlsxPreviewSampleRow": [
+        "SAMPLE-1000482910",
+        "sample.buyer.asset@example.invalid",
+        "SAMPLE-2FA-XXXX-XXXX",
+        "JSON Included",
+        "US-NY",
+        "Sample placeholder row only"
+      ],
+      "faqs": [
+        {
+          "question": "Does the profile include original email access?",
+          "answer": "Yes, full webmail credentials and backup recovery instructions are included in the generated .XLSX sheet."
+        },
+        {
+          "question": "Should I use a residential proxy before logging in?",
+          "answer": "We strongly recommend matching the profile geo (US) with a clean residential IP and anti-detect browser profile."
+        }
+      ],
+      "createdAt": "2026-11-22T12:00:00Z"
+    },
+    {
+      "id": "prod-fb-reinstated-profile",
+      "slug": "reinstated-facebook-id-verified-profile",
+      "name": "ID-Verified Reinstated Facebook Advertising Profile",
+      "shortDescription": "Identity-confirmed green-shield profile built to hold Business Managers securely.",
+      "description": "Specially prepared Facebook profile that has passed Advertising Access identity review (Reinstated / 3-line green status). Ideal as a primary BM holder or backup admin profile with minimal checkpoint friction.",
+      "categorySlug": "facebook-reinstated-assets",
+      "categoryName": "Reinstated & ID-Verified Assets",
+      "tags": [
+        "facebook",
+        "reinstated",
+        "id verified",
+        "green shield",
+        "bm holder"
+      ],
+      "price": 48,
+      "regularPrice": 60,
+      "stock": 31,
+      "rating": 4.8,
+      "reviewCount": 96,
+      "salesCount": 518,
+      "featured": true,
+      "popular": true,
+      "region": "EU / US Mix",
+      "deliveryFormat": "Digital File (.xlsx)",
+      "images": [
+        "/images/products/fb-verified-page.jpg",
+        "/images/products/fb-aged-profiles.jpg",
+        "/images/products/vault-xlsx-box.jpg",
+        "/images/products/fb-bm-vault.jpg"
+      ],
+      "specs": [
+        {
+          "label": "Review Status",
+          "value": "Reinstated · Identity Confirmed"
+        },
+        {
+          "label": "Best Use Case",
+          "value": "Primary BM Admin / Backup Holder"
+        },
+        {
+          "label": "2FA & Recovery",
+          "value": "Included in .XLSX Manifest"
+        },
+        {
+          "label": "Creation Age",
+          "value": "2019 – 2021"
+        },
+        {
+          "label": "Delivery Format",
+          "value": "Dedicated Order .XLSX File"
+        }
+      ],
+      "variants": [
+        {
+          "id": "var-reinstated-1x",
+          "name": "Single Reinstated Profile",
+          "price": 48,
+          "regularPrice": 60,
+          "stock": 31,
+          "sku": "FB-REIN-ID-1X",
+          "specHighlight": "1x ID-confirmed green shield profile"
+        },
+        {
+          "id": "var-reinstated-3x",
+          "name": "Agency Admin Trio (3x)",
+          "price": 132,
+          "regularPrice": 170,
+          "stock": 11,
+          "sku": "FB-REIN-ID-3X",
+          "specHighlight": "3x profiles for redundant BM security"
+        }
+      ],
+      "xlsxPreviewColumns": [
+        "Profile_UID",
+        "Verification_Badge",
+        "Email_Access",
+        "2FA_Key",
+        "Region"
+      ],
+      "xlsxPreviewSampleRow": [
+        "SAMPLE-1000921844",
+        "Identity Confirmed",
+        "sample.reinstated@example.invalid",
+        "SAMPLE-TOTP-8821",
+        "EU-DE"
+      ],
+      "faqs": [
+        {
+          "question": "Can this profile manage multiple Business Managers?",
+          "answer": "Yes, reinstated profiles are specifically favored for holding admin rights across 2–4 Business Managers."
+        }
+      ],
+      "createdAt": "2026-11-26T09:00:00Z"
+    },
+    {
+      "id": "prod-fb-bm10-agency",
+      "slug": "enterprise-facebook-bm10-agency-suite",
+      "name": "Enterprise Facebook BM10 Verified Agency Suite",
+      "shortDescription": "10 ad account slots, verified business status, multi-currency USD/EUR readiness.",
+      "description": "Flagship Facebook Business Manager BM10 verified structure for established media buyers and e-commerce brands. Features 10 active ad account slots, verified business identity, and clean sharing permissions for pages and pixels.",
+      "categorySlug": "facebook-business-managers",
+      "categoryName": "Facebook Business Managers",
+      "tags": [
+        "facebook",
+        "bm10",
+        "enterprise",
+        "agency",
+        "verified",
+        "high limit"
+      ],
+      "price": 245,
+      "regularPrice": 295,
+      "stock": 8,
+      "rating": 5,
+      "reviewCount": 54,
+      "salesCount": 192,
+      "featured": true,
+      "popular": false,
+      "isNew": true,
+      "region": "Global · USD Ready",
+      "deliveryFormat": "Digital File (.xlsx)",
+      "images": [
+        "/images/products/vault-xlsx-box.jpg",
+        "/images/products/fb-bm-vault.jpg",
+        "/images/products/fb-verified-page.jpg",
+        "/images/products/fb-aged-profiles.jpg"
+      ],
+      "specs": [
+        {
+          "label": "Asset Tier",
+          "value": "Enterprise BM10"
+        },
+        {
+          "label": "Ad Account Capacity",
+          "value": "10 Active Ad Accounts"
+        },
+        {
+          "label": "Currency Support",
+          "value": "USD / EUR / GBP"
+        },
+        {
+          "label": "Admin Invites",
+          "value": "2 Fresh Admin Invite Links"
+        },
+        {
+          "label": "Delivery Format",
+          "value": "Dedicated Order .XLSX File"
+        }
+      ],
+      "variants": [
+        {
+          "id": "var-bm10-base",
+          "name": "BM10 Verified (Standard)",
+          "price": 245,
+          "regularPrice": 295,
+          "stock": 8,
+          "sku": "FB-BM10-ENT-STD",
+          "specHighlight": "10 slots · Verified business profile"
+        },
+        {
+          "id": "var-bm10-bundle",
+          "name": "BM10 + 2 Reinstated Admins",
+          "price": 325,
+          "regularPrice": 390,
+          "stock": 4,
+          "sku": "FB-BM10-ENT-BND",
+          "specHighlight": "Turnkey agency pack with backup admins"
+        }
+      ],
+      "xlsxPreviewColumns": [
+        "Asset_ID",
+        "BM_Tier",
+        "Invite_Link_Primary",
+        "Invite_Link_Backup",
+        "Currency"
+      ],
+      "xlsxPreviewSampleRow": [
+        "SAMPLE-BM10-4410",
+        "BM10 Verified",
+        "https://business.facebook.com/invite/sample-bm10-a",
+        "https://business.facebook.com/invite/sample-bm10-b",
+        "USD"
+      ],
+      "faqs": [
+        {
+          "question": "Is this delivered as a single consolidated .XLSX workbook?",
+          "answer": "Yes, all invite tokens, verification metadata, and onboarding steps are compiled into one structured .XLSX file."
+        }
+      ],
+      "createdAt": "2026-12-02T15:00:00Z"
+    },
+    {
+      "id": "prod-fb-bm1-starter",
+      "slug": "facebook-bm1-verified-starter",
+      "name": "Facebook BM1 Verified Starter ($50–$250 Limit)",
+      "shortDescription": "Clean entry-level verified Business Manager for launching fresh e-commerce campaigns.",
+      "description": "Reliable starter Facebook Business Manager with 1 ready-to-launch ad account and verified business credentials. Built for solo buyers testing offers or warming up new pixel data.",
+      "categorySlug": "facebook-business-managers",
+      "categoryName": "Facebook Business Managers",
+      "tags": [
+        "facebook",
+        "bm1",
+        "starter",
+        "verified",
+        "ecommerce"
+      ],
+      "price": 44,
+      "regularPrice": 55,
+      "stock": 64,
+      "rating": 4.8,
+      "reviewCount": 162,
+      "salesCount": 890,
+      "featured": false,
+      "popular": true,
+      "region": "Global",
+      "deliveryFormat": "Digital File (.xlsx)",
+      "images": [
+        "/images/products/fb-bm-vault.jpg",
+        "/images/products/vault-xlsx-box.jpg"
+      ],
+      "specs": [
+        {
+          "label": "Asset Tier",
+          "value": "Verified BM1"
+        },
+        {
+          "label": "Ad Account Slots",
+          "value": "1 Active Slot"
+        },
+        {
+          "label": "Initial Spend Limit",
+          "value": "$50 – $250/day"
+        },
+        {
+          "label": "Delivery Format",
+          "value": "Dedicated Order .XLSX File"
+        }
+      ],
+      "variants": [
+        {
+          "id": "var-bm1-1x",
+          "name": "Single BM1 Verified",
+          "price": 44,
+          "regularPrice": 55,
+          "stock": 64,
+          "sku": "FB-BM1-VER-1X",
+          "specHighlight": "1 verified BM1 with 2 invite links"
+        },
+        {
+          "id": "var-bm1-3x",
+          "name": "Starter Bundle (3x BM1)",
+          "price": 120,
+          "regularPrice": 155,
+          "stock": 20,
+          "sku": "FB-BM1-VER-3X",
+          "specHighlight": "3 verified BM1 units · $40/unit"
+        }
+      ],
+      "xlsxPreviewColumns": [
+        "Asset_ID",
+        "BM_Invite_Link",
+        "Timezone",
+        "Currency"
+      ],
+      "xlsxPreviewSampleRow": [
+        "SAMPLE-BM1-2088",
+        "https://business.facebook.com/invite/sample-bm1",
+        "America/New_York",
+        "USD"
+      ],
+      "faqs": [
+        {
+          "question": "Can BM1 scale to more ad accounts over time?",
+          "answer": "Yes, after consistent compliant billing cycles, Meta typically unlocks additional ad account creation slots."
+        }
+      ],
+      "createdAt": "2026-11-12T08:00:00Z"
+    },
+    {
+      "id": "prod-fb-ad-nolimit",
+      "slug": "warmed-facebook-ad-account-no-limit",
+      "name": "Warmed Facebook Personal Ad Account ($1,500+ Daily)",
+      "shortDescription": "Pre-warmed ad account with clean spend history and high daily threshold readiness.",
+      "description": "High-trust Facebook personal advertising account with prior compliant white-hat spend history, zero policy strikes, and elevated daily spend threshold. Ideal for immediate scaling without slow warm-up delays.",
+      "categorySlug": "facebook-ad-accounts",
+      "categoryName": "Facebook Ad Accounts",
+      "tags": [
+        "facebook",
+        "ad account",
+        "high limit",
+        "warmed",
+        "scaling"
+      ],
+      "price": 142,
+      "regularPrice": 175,
+      "stock": 15,
+      "rating": 4.9,
+      "reviewCount": 73,
+      "salesCount": 310,
+      "featured": false,
+      "popular": true,
+      "isNew": true,
+      "region": "US / USD Billing",
+      "deliveryFormat": "Digital File (.xlsx)",
+      "images": [
+        "/images/products/vault-xlsx-box.jpg",
+        "/images/products/fb-verified-page.jpg"
+      ],
+      "specs": [
+        {
+          "label": "Daily Spend Tier",
+          "value": "$1,500+ / Uncapped"
+        },
+        {
+          "label": "Billing Currency",
+          "value": "USD ($)"
+        },
+        {
+          "label": "Account Health",
+          "value": "Clean Policy History"
+        },
+        {
+          "label": "Delivery Format",
+          "value": "Dedicated Order .XLSX File"
+        }
+      ],
+      "variants": [
+        {
+          "id": "var-ad-1500",
+          "name": "$1,500 Daily Limit Tier",
+          "price": 142,
+          "regularPrice": 175,
+          "stock": 15,
+          "sku": "FB-AD-1500-USD",
+          "specHighlight": "Pre-warmed USD billing · $1,500/day"
+        },
+        {
+          "id": "var-ad-nolimit",
+          "name": "No-Limit Scaling Tier",
+          "price": 215,
+          "regularPrice": 260,
+          "stock": 6,
+          "sku": "FB-AD-NOLIM-USD",
+          "specHighlight": "Uncapped daily spend ceiling"
+        }
+      ],
+      "xlsxPreviewColumns": [
+        "Ad_Account_ID",
+        "Holder_UID",
+        "Currency",
+        "Spend_Tier",
+        "2FA_Key"
+      ],
+      "xlsxPreviewSampleRow": [
+        "SAMPLE-ACT-8839201",
+        "SAMPLE-UID-33910",
+        "USD",
+        "$1,500/day",
+        "SAMPLE-2FA-KEY"
+      ],
+      "faqs": [
+        {
+          "question": "Can I share this ad account to my existing Business Manager?",
+          "answer": "Yes, you can assign partner access or manage campaigns directly through the included holder profile."
+        }
+      ],
+      "createdAt": "2026-12-01T11:30:00Z"
+    },
+    {
+      "id": "prod-fb-page-10k",
+      "slug": "aged-facebook-page-10k-followers",
+      "name": "Aged Facebook Brand Page (10,000+ Followers · Clean Quality)",
+      "shortDescription": "Established 2019+ Facebook Page with 10K+ followers, name-change eligible, green page quality.",
+      "description": "Ready-to-advertise Facebook Page with over 10,000 organic followers, active engagement history, and clean Page Quality standing. Transfers directly to your Business Manager or personal profile via admin role handoff documented in your order .XLSX.",
+      "categorySlug": "facebook-pages",
+      "categoryName": "Verified Facebook Pages",
+      "tags": [
+        "facebook",
+        "page",
+        "10k followers",
+        "brand page",
+        "aged",
+        "ads ready"
+      ],
+      "price": 76,
+      "regularPrice": 95,
+      "stock": 19,
+      "rating": 4.8,
+      "reviewCount": 84,
+      "salesCount": 405,
+      "featured": false,
+      "popular": true,
+      "region": "Global English Audience",
+      "deliveryFormat": "Digital File (.xlsx)",
+      "images": [
+        "/images/products/fb-verified-page.jpg",
+        "/images/products/fb-bm-vault.jpg"
+      ],
+      "specs": [
+        {
+          "label": "Followers",
+          "value": "10,000 – 15,000+"
+        },
+        {
+          "label": "Page Quality",
+          "value": "Green · Zero Violations"
+        },
+        {
+          "label": "Name Change",
+          "value": "Eligible"
+        },
+        {
+          "label": "Created Year",
+          "value": "2019 – 2021"
+        }
+      ],
+      "variants": [
+        {
+          "id": "var-page-10k",
+          "name": "10K+ Followers Page",
+          "price": 76,
+          "regularPrice": 95,
+          "stock": 19,
+          "sku": "FB-PAGE-10K-EN",
+          "specHighlight": "10K+ followers · Green Page Quality"
+        },
+        {
+          "id": "var-page-25k",
+          "name": "25K+ Followers Authority Page",
+          "price": 149,
+          "regularPrice": 185,
+          "stock": 7,
+          "sku": "FB-PAGE-25K-EN",
+          "specHighlight": "25K+ followers · High feedback score"
+        }
+      ],
+      "xlsxPreviewColumns": [
+        "Page_ID",
+        "Page_URL",
+        "Followers",
+        "Admin_Handoff_Token",
+        "Quality_Status"
+      ],
+      "xlsxPreviewSampleRow": [
+        "SAMPLE-PG-551029",
+        "https://facebook.com/sample-brand-page",
+        "11,420",
+        "SAMPLE-ADMIN-HANDOFF",
+        "Green / Clean"
+      ],
+      "faqs": [
+        {
+          "question": "Can I rename the Facebook Page to match my store?",
+          "answer": "Yes, all pages in this batch are verified eligible for page name and handle updates."
+        }
+      ],
+      "createdAt": "2026-11-15T14:20:00Z"
+    },
+    {
+      "id": "prod-fb-reinstated-page",
+      "slug": "reinstated-facebook-advertising-page",
+      "name": "Reinstated Facebook Advertising Page (Green Shield)",
+      "shortDescription": "Page with completed ad-restriction appeal for resilient high-volume campaign launches.",
+      "description": "Facebook Page that has already passed advertising restriction review, significantly reducing false-positive page lockouts during aggressive campaign scaling.",
+      "categorySlug": "facebook-pages",
+      "categoryName": "Verified Facebook Pages",
+      "tags": [
+        "facebook",
+        "reinstated page",
+        "green shield",
+        "ads"
+      ],
+      "price": 39,
+      "regularPrice": 49,
+      "stock": 37,
+      "rating": 4.7,
+      "reviewCount": 61,
+      "salesCount": 344,
+      "featured": false,
+      "popular": false,
+      "region": "Global",
+      "deliveryFormat": "Digital File (.xlsx)",
+      "images": [
+        "/images/products/fb-verified-page.jpg",
+        "/images/products/vault-xlsx-box.jpg"
+      ],
+      "specs": [
+        {
+          "label": "Appeal Status",
+          "value": "Reinstated Advertising Access"
+        },
+        {
+          "label": "Followers",
+          "value": "1,000 – 3,000"
+        },
+        {
+          "label": "Delivery Format",
+          "value": "Dedicated Order .XLSX File"
+        }
+      ],
+      "variants": [
+        {
+          "id": "var-rpage-1x",
+          "name": "Single Reinstated Page",
+          "price": 39,
+          "regularPrice": 49,
+          "stock": 37,
+          "sku": "FB-RPAGE-1X",
+          "specHighlight": "1x reinstated advertising page"
+        },
+        {
+          "id": "var-rpage-5x",
+          "name": "Scaling Bundle (5x Pages)",
+          "price": 175,
+          "regularPrice": 225,
+          "stock": 9,
+          "sku": "FB-RPAGE-5X",
+          "specHighlight": "5x reinstated pages · $35/page"
+        }
+      ],
+      "xlsxPreviewColumns": [
+        "Page_ID",
+        "Appeal_Status",
+        "Transfer_Method",
+        "Notes"
+      ],
+      "xlsxPreviewSampleRow": [
+        "SAMPLE-RPG-7731",
+        "Reinstated",
+        "BM Partner / Admin Invite",
+        "Sample placeholder row only"
+      ],
+      "faqs": [
+        {
+          "question": "Does it work with any BM currency?",
+          "answer": "Yes, Facebook Pages are currency-agnostic and can be linked to any Business Manager."
+        }
+      ],
+      "createdAt": "2026-11-08T10:15:00Z"
+    },
+    {
+      "id": "prod-fb-aged-eu-2016",
+      "slug": "aged-facebook-profile-2016-eu-premium",
+      "name": "Legacy Aged Facebook Profile (2016 · EU · Full Activity)",
+      "shortDescription": "Ultra-aged 2016 European profile with 8+ years of organic timeline history and 2FA.",
+      "description": "Scarce 2016 legacy Facebook profile with rich multi-year timeline activity, verified email ownership, and clean ad access history. Built for buyers who require maximum longevity and trust score.",
+      "categorySlug": "facebook-aged-profiles",
+      "categoryName": "Aged Facebook Profiles",
+      "tags": [
+        "facebook",
+        "2016",
+        "legacy",
+        "eu",
+        "aged profile"
+      ],
+      "price": 58,
+      "regularPrice": 72,
+      "stock": 11,
+      "rating": 5,
+      "reviewCount": 41,
+      "salesCount": 165,
+      "featured": false,
+      "popular": false,
+      "isNew": true,
+      "region": "Europe (UK/DE/FR)",
+      "deliveryFormat": "Digital File (.xlsx)",
+      "images": [
+        "/images/products/fb-aged-profiles.jpg",
+        "/images/products/fb-bm-vault.jpg"
+      ],
+      "specs": [
+        {
+          "label": "Creation Year",
+          "value": "2015 – 2016"
+        },
+        {
+          "label": "Region",
+          "value": "Western Europe"
+        },
+        {
+          "label": "Original Email",
+          "value": "Included"
+        },
+        {
+          "label": "Delivery Format",
+          "value": "Dedicated Order .XLSX File"
+        }
+      ],
+      "variants": [
+        {
+          "id": "var-eu16-1x",
+          "name": "Single Legacy 2016 Profile",
+          "price": 58,
+          "regularPrice": 72,
+          "stock": 11,
+          "sku": "FB-AGED16-EU-1X",
+          "specHighlight": "2016 EU legacy profile + 2FA + Cookies"
+        }
+      ],
+      "xlsxPreviewColumns": [
+        "Profile_UID",
+        "Creation_Year",
+        "Email_Login",
+        "2FA_Secret",
+        "Geo"
+      ],
+      "xlsxPreviewSampleRow": [
+        "SAMPLE-1000102938",
+        "2016",
+        "sample.eu2016@example.invalid",
+        "SAMPLE-TOTP-16EU",
+        "EU-UK"
+      ],
+      "faqs": [
+        {
+          "question": "Are cookies included for anti-detect browsers?",
+          "answer": "Yes, Netscape/JSON cookies and matching User-Agent strings are included in the order .XLSX."
+        }
+      ],
+      "createdAt": "2026-12-04T09:00:00Z"
+    },
+    {
+      "id": "prod-fb-bm-verified-eu-out",
+      "slug": "facebook-bm3-verified-eu-vat",
+      "name": "Facebook BM3 Verified (EU Business · Batch Restocking)",
+      "shortDescription": "EU-registered Business Manager with 3 ad account slots — currently out of stock.",
+      "description": "European-registered verified Business Manager with 3 ad account slots and clean billing readiness. Currently depleted while the next verified batch undergoes owner quality inspection.",
+      "categorySlug": "facebook-business-managers",
+      "categoryName": "Facebook Business Managers",
+      "tags": [
+        "facebook",
+        "bm3",
+        "eu",
+        "business manager"
+      ],
+      "price": 88,
+      "regularPrice": 105,
+      "stock": 0,
+      "rating": 4.8,
+      "reviewCount": 39,
+      "salesCount": 204,
+      "featured": false,
+      "popular": false,
+      "region": "European Union",
+      "deliveryFormat": "Digital File (.xlsx)",
+      "images": [
+        "/images/products/fb-bm-vault.jpg",
+        "/images/products/fb-aged-profiles.jpg"
+      ],
+      "specs": [
+        {
+          "label": "Asset Tier",
+          "value": "Verified BM3 (EU)"
+        },
+        {
+          "label": "Stock Status",
+          "value": "Restocking Soon"
+        },
+        {
+          "label": "Delivery Format",
+          "value": "Dedicated Order .XLSX File"
+        }
+      ],
+      "variants": [
+        {
+          "id": "var-bm3-eu",
+          "name": "BM3 EU Standard",
+          "price": 88,
+          "regularPrice": 105,
+          "stock": 0,
+          "sku": "FB-BM3-EU-001",
+          "specHighlight": "Currently out of stock"
+        }
+      ],
+      "xlsxPreviewColumns": [
+        "Asset_ID",
+        "BM_Invite_Link",
+        "Region"
+      ],
+      "xlsxPreviewSampleRow": [
+        "SAMPLE-BM3-EU",
+        "https://business.facebook.com/invite/sample-eu",
+        "EU"
+      ],
+      "faqs": [
+        {
+          "question": "When will this batch restock?",
+          "answer": "Save it to your Wishlist to track restock announcements from the owner."
+        }
+      ],
+      "createdAt": "2026-10-20T09:00:00Z"
+    }
+  ],
+  "coupons": [
+    {
+      "code": "VAULT10",
+      "discountType": "percentage",
+      "value": 10,
+      "minOrder": 20,
+      "description": "10% vault member discount on orders $20+",
+      "active": true
+    },
+    {
+      "code": "FBPRO15",
+      "discountType": "percentage",
+      "value": 15,
+      "minOrder": 100,
+      "description": "15% off Facebook agency orders $100+",
+      "active": true
+    },
+    {
+      "code": "WELCOME5",
+      "discountType": "fixed",
+      "value": 5,
+      "minOrder": 15,
+      "description": "$5.00 instant discount on orders $15+",
+      "active": true
+    }
+  ],
+  "channels": [
+    {
+      "id": "channel-placeholder-a",
+      "label": "Placeholder Stablecoin Channel A (Demo)",
+      "networkLabel": "Owner-Configured Network A (Placeholder)",
+      "placeholderAddress": "[PLACEHOLDER-WALLET-ADDRESS-CHANNEL-A-DEMO-ONLY]",
+      "feePercent": 0,
+      "estimatedMinutes": "15–30 minutes (Manual Owner Verification)",
+      "warningNote": "Placeholder Demo Channel: Do NOT send real cryptocurrency. Real owner-configured payment channels and addresses will be connected during backend integration."
+    },
+    {
+      "id": "channel-placeholder-b",
+      "label": "Placeholder Stablecoin Channel B (Demo)",
+      "networkLabel": "Owner-Configured Network B (Placeholder)",
+      "placeholderAddress": "[PLACEHOLDER-WALLET-ADDRESS-CHANNEL-B-DEMO-ONLY]",
+      "feePercent": 0.5,
+      "estimatedMinutes": "15–30 minutes (Manual Owner Verification)",
+      "warningNote": "Placeholder Demo Channel: Includes simulated 0.5% network handling fee preview. No real funds are transferred in this frontend phase."
+    },
+    {
+      "id": "channel-placeholder-c",
+      "label": "Placeholder Crypto Asset Channel C (Demo)",
+      "networkLabel": "Owner-Configured Network C (Placeholder)",
+      "placeholderAddress": "[PLACEHOLDER-WALLET-ADDRESS-CHANNEL-C-DEMO-ONLY]",
+      "feePercent": 1,
+      "estimatedMinutes": "20–45 minutes (Manual Owner Verification)",
+      "warningNote": "Placeholder Demo Channel: Simulated 1.0% conversion & network fee preview. Strictly for UI testing and workflow preview."
+    }
+  ],
+  "images": {
+    "bmVault": "/images/products/fb-bm-vault.jpg",
+    "agedProfiles": "/images/products/fb-aged-profiles.jpg",
+    "verifiedPage": "/images/products/fb-verified-page.jpg",
+    "xlsxBox": "/images/products/vault-xlsx-box.jpg"
+  }
+}

@@ -16,6 +16,21 @@ import type {
   UserProfile,
   WalletTransaction,
 } from '@/types';
+import catalogJson from './seed/catalog.json';
+
+/**
+ * Seed catalog lives in `data/seed/catalog.json` so the exact same dataset can be
+ * loaded into Supabase (or any other backend) without duplicating product content.
+ * Replace this import with a data-layer call once the backend is wired.
+ */
+const seed = catalogJson as unknown as {
+  products: Product[];
+  coupons: Coupon[];
+  channels: PlaceholderCryptoChannel[];
+};
+
+const countInCategory = (slug: string): number =>
+  seed.products.filter((product) => product.categorySlug === slug).length;
 
 export const PRODUCT_IMAGES = {
   bmVault: '/images/products/fb-bm-vault.jpg',
@@ -30,7 +45,7 @@ export const CATEGORIES: Category[] = [
     name: 'Facebook Business Managers',
     shortLabel: 'Business Managers',
     description: 'Verified BM1, BM5, and BM10 structures with clean domain verification history.',
-    itemCount: 0,
+    itemCount: countInCategory('facebook-business-managers'),
     iconName: 'shield',
   },
   {
@@ -38,7 +53,7 @@ export const CATEGORIES: Category[] = [
     name: 'Aged Facebook Profiles',
     shortLabel: 'Aged Profiles',
     description: 'Established profiles with recovery details, 2FA setup support, and clean history.',
-    itemCount: 0,
+    itemCount: countInCategory('facebook-aged-profiles'),
     iconName: 'users',
   },
   {
@@ -46,7 +61,7 @@ export const CATEGORIES: Category[] = [
     name: 'Facebook Ad Accounts',
     shortLabel: 'Ad Accounts',
     description: 'Advertising accounts configured for media buying and agency operations.',
-    itemCount: 0,
+    itemCount: countInCategory('facebook-ad-accounts'),
     iconName: 'megaphone',
   },
   {
@@ -54,7 +69,7 @@ export const CATEGORIES: Category[] = [
     name: 'Verified Facebook Pages',
     shortLabel: 'Facebook Pages',
     description: 'Established brand and community pages with clean page quality.',
-    itemCount: 0,
+    itemCount: countInCategory('facebook-pages'),
     iconName: 'badge-check',
   },
   {
@@ -62,7 +77,7 @@ export const CATEGORIES: Category[] = [
     name: 'Reinstated & ID-Verified Assets',
     shortLabel: 'ID-Verified Assets',
     description: 'Identity-confirmed profiles and reinstated ad access assets.',
-    itemCount: 0,
+    itemCount: countInCategory('facebook-reinstated-assets'),
     iconName: 'globe',
   },
   {
@@ -77,11 +92,11 @@ export const CATEGORIES: Category[] = [
   },
 ];
 
-export const PRODUCTS: Product[] = [];
+export const PRODUCTS: Product[] = seed.products;
 
-export const COUPONS: Coupon[] = [];
+export const COUPONS: Coupon[] = seed.coupons;
 
-export const PLACEHOLDER_CRYPTO_CHANNELS: PlaceholderCryptoChannel[] = [];
+export const PLACEHOLDER_CRYPTO_CHANNELS: PlaceholderCryptoChannel[] = seed.channels;
 
 export const INITIAL_DEPOSITS: DepositRecord[] = [];
 

@@ -189,8 +189,8 @@ const TEST_CHANNELS: PlaceholderCryptoChannel[] = [
     networkLabel: 'Network A',
     placeholderAddress: 'ADDR-A',
     feePercent: 0,
-    estimatedReviewTime: '15 min',
-    notice: 'Test notice A',
+    estimatedMinutes: '15 min',
+    warningNote: 'Test notice A',
   },
   {
     id: 'ch-b',
@@ -198,8 +198,8 @@ const TEST_CHANNELS: PlaceholderCryptoChannel[] = [
     networkLabel: 'Network B',
     placeholderAddress: 'ADDR-B',
     feePercent: 0.5,
-    estimatedReviewTime: '15 min',
-    notice: 'Test notice B',
+    estimatedMinutes: '15 min',
+    warningNote: 'Test notice B',
   },
 ];
 
