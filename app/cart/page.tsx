@@ -21,6 +21,7 @@ import {
 import { toast } from 'sonner';
 import { COUPONS, PRODUCTS } from '@/data/mock-data';
 import { useVaultStore } from '@/store/use-vault-store';
+import { useMounted } from '@/hooks/use-mounted';
 import { useT } from '@/hooks/use-t';
 import {
   calculateCartSummary,
@@ -35,10 +36,13 @@ export default function CartPage() {
   const { t } = useT();
   const router = useRouter();
 
+  const mounted = useMounted();
+  const isAuthenticated = useVaultStore((s) => s.isAuthenticated);
   const cart = useVaultStore((s) => s.cart);
   const savedForLater = useVaultStore((s) => s.savedForLater);
   const couponCode = useVaultStore((s) => s.couponCode);
   const walletAvailableUsd = useVaultStore((s) => s.walletAvailableUsd);
+  const signedIn = mounted && isAuthenticated;
   const updateCartQuantity = useVaultStore((s) => s.updateCartQuantity);
   const removeFromCart = useVaultStore((s) => s.removeFromCart);
   const saveItemForLater = useVaultStore((s) => s.saveItemForLater);
@@ -250,7 +254,7 @@ export default function CartPage() {
                     <p className="text-xs text-sv-on-surface-variant">
                       {summary.appliedCoupon
                         ? `${summary.appliedCoupon.code}: ${summary.appliedCoupon.description}`
-                        : 'Try VAULT10 (10% off $20+), FBPRO15 (15% off $100+), or WELCOME5 ($5 off)'}
+                        : 'Enter an eligible coupon code if you have one.'}
                     </p>
                   </div>
                 </div>
@@ -260,7 +264,7 @@ export default function CartPage() {
                     aria-label="Coupon code"
                     value={promoInput}
                     onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
-                    placeholder="Enter code (e.g. VAULT10)"
+                    placeholder="Enter coupon code"
                     className="h-9 w-full sm:w-44 font-mono text-xs uppercase"
                   />
                   {summary.appliedCoupon ? (
@@ -340,12 +344,14 @@ export default function CartPage() {
                   </Link>
                 </div>
                 <div className="text-sm font-bold text-sv-secondary tabular-nums">
-                  {t('cart_available_balance')}: {formatUsd(walletAvailableUsd)}
+                  {t('cart_available_balance')}: {signedIn ? formatUsd(walletAvailableUsd) : '—'}
                 </div>
                 <div className="text-xs text-sv-on-surface-variant tabular-nums">
-                  {summary.canAffordWithWallet
-                    ? `${t('cart_remaining_balance')}: ${formatUsd(summary.estimatedRemainingBalance)}`
-                    : `Shortfall: ${formatUsd(summary.shortfallAmount)}`}
+                  {!signedIn
+                    ? 'Sign in once account services are enabled to view your balance.'
+                    : summary.canAffordWithWallet
+                      ? `${t('cart_remaining_balance')}: ${formatUsd(summary.estimatedRemainingBalance)}`
+                      : `Shortfall: ${formatUsd(summary.shortfallAmount)}`}
                 </div>
               </div>
 

@@ -50,7 +50,7 @@ export function DashboardShell({
       href: '/dashboard/orders',
       label: 'Orders',
       icon: Package,
-      badge: mounted ? ordersCount : undefined,
+      badge: mounted && ordersCount > 0 ? ordersCount : undefined,
     },
     { href: '/dashboard/downloads', label: 'Downloads', icon: Download },
     { href: '/dashboard/wallet', label: 'Wallet', icon: Wallet },

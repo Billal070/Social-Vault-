@@ -69,6 +69,7 @@ export default function ProductDetailPage() {
     enabled: Boolean(product),
   });
 
+  const isAuthenticated = useVaultStore((s) => s.isAuthenticated);
   const addToCart = useVaultStore((s) => s.addToCart);
   const toggleWishlist = useVaultStore((s) => s.toggleWishlist);
   const wishlist = useVaultStore((s) => s.wishlist);
@@ -154,6 +155,10 @@ export default function ProductDetailPage() {
   };
 
   const onSubmitReview = (data: ReviewFormValues) => {
+    if (!isAuthenticated) {
+      toast.info('Please sign in to submit a product review.');
+      return;
+    }
     addReview({
       productId: product.id,
       productSlug: product.slug,
@@ -168,6 +173,10 @@ export default function ProductDetailPage() {
 
   const handleAskQuestion = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isAuthenticated) {
+      toast.info('Please sign in to ask a product question.');
+      return;
+    }
     if (questionInput.trim().length < 6) {
       toast.error('Please write a question of at least 6 characters.');
       return;
@@ -415,9 +424,8 @@ export default function ProductDetailPage() {
           <div className="mt-6 flex items-start gap-3 rounded-xl border border-sv-outline-variant bg-sv-surface-low p-4">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-sv-primary" />
             <p className="text-xs leading-relaxed text-sv-on-surface-variant">
-              Browsing is open to everyone. After completing an order with your USD wallet, your
-              downloadable sample .XLSX order file is available in Order Details and Dashboard
-              Downloads.
+              After completing an order with your USD wallet, your downloadable .XLSX order file
+              is available in Order Details and Dashboard Downloads.
             </p>
           </div>
         </div>
@@ -455,7 +463,7 @@ export default function ProductDetailPage() {
                   </li>
                   <li className="flex items-center gap-2.5">
                     <CheckCircle2 className="h-4 w-4 text-sv-secondary shrink-0" />
-                    <span>Support tickets and Telegram assistance for setup questions</span>
+                    <span>Dedicated support tickets for order and setup assistance</span>
                   </li>
                 </ul>
               </div>
@@ -481,15 +489,14 @@ export default function ProductDetailPage() {
             <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
               <div>
                 <h2 className="font-display text-xl font-semibold text-sv-on-surface">
-                  Individual Order .XLSX Structure Preview (Sample Data)
+                  Order .XLSX Delivery Structure
                 </h2>
                 <p className="text-sm text-sv-on-surface-variant">
-                  Example columns delivered in your order workbook. Values shown below are sample
-                  placeholders only.
+                  Columns included in your downloadable order workbook after purchase.
                 </p>
               </div>
               <span className="self-start rounded-lg border border-sv-outline-variant bg-sv-surface-low px-3 py-1 font-mono text-xs text-sv-primary">
-                SV_Order_Sample.xlsx
+                Order_Delivery.xlsx
               </span>
             </div>
 
@@ -523,7 +530,7 @@ export default function ProductDetailPage() {
               <div className="space-y-4 lg:col-span-7">
                 {productReviews.length === 0 ? (
                   <p className="text-sm text-sv-on-surface-variant">
-                    No written reviews for this listing yet. Be the first to share your experience.
+                    No reviews yet.
                   </p>
                 ) : (
                   productReviews.map((rev) => (
@@ -601,7 +608,7 @@ export default function ProductDetailPage() {
                           disabled={rev.reported}
                           onClick={() => {
                             reportReview(rev.id);
-                            toast.info('Review flagged for moderation (Simulated).');
+                            toast.info('Review flagged for moderation.');
                           }}
                           className="ml-auto inline-flex items-center gap-1 text-sv-on-surface-variant hover:text-sv-error disabled:opacity-50 cursor-pointer"
                         >
@@ -717,7 +724,7 @@ export default function ProductDetailPage() {
                       </div>
                     ) : (
                       <p className="text-xs text-sv-tertiary">
-                        Awaiting response from Social Vault Support (Simulated).
+                        Awaiting response from Social Vault Support.
                       </p>
                     )}
                   </div>

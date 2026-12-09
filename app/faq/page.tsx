@@ -41,8 +41,8 @@ const FAQ_SECTIONS = [
         a: 'All prices, wallet balances, deposit amounts, and transaction logs are displayed in United States Dollars (USD).',
       },
       {
-        q: 'What is the minimum wallet deposit amount?',
-        a: 'The minimum deposit amount is $0.20 USD. You can choose a preset amount or enter any custom amount of $0.20 or higher on the Wallet Deposit page.',
+        q: 'How do USD wallet deposits work?',
+        a: 'Once payment channels are configured for your account, you can add funds to your USD wallet on the Wallet Deposit page and track every deposit request in Deposit History.',
       },
       {
         q: 'How do I check the status of my deposit?',
@@ -76,7 +76,7 @@ const FAQ_SECTIONS = [
       },
       {
         q: 'How can I contact customer support?',
-        a: 'You can open a support ticket from your Buyer Dashboard (with optional order linking and file attachments), use our Contact Us form, or message our Telegram support desk.',
+        a: 'You can open a support ticket from your Buyer Dashboard (with optional order linking and file attachments) or reach out via our Contact Us page.',
       },
     ],
   },

@@ -22,10 +22,10 @@ export default function DashboardWishlistPage() {
         <div className="flex flex-col items-center justify-center rounded-xl border border-sv-outline-variant bg-sv-surface-container py-16 text-center">
           <Heart className="h-10 w-10 text-sv-on-surface-variant" />
           <p className="mt-3 font-display text-lg font-semibold text-sv-on-surface">
-            Your wishlist is empty
+            Your wishlist is empty.
           </p>
           <p className="mt-1 text-sm text-sv-on-surface-variant">
-            Click the heart icon on any product card to save it here.
+            Save products from the catalog to keep track of items you plan to purchase.
           </p>
           <Button asChild className="mt-5">
             <Link href="/catalog">Explore Catalog</Link>

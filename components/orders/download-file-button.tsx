@@ -25,7 +25,7 @@ interface DownloadFileButtonProps {
 export function DownloadFileButton({
   orderId,
   file,
-  label = 'Download Sample File',
+  label = 'Download File (.xlsx)',
   variant = 'emerald',
   size = 'sm',
   className,
@@ -40,7 +40,7 @@ export function DownloadFileButton({
       await new Promise((resolve) => setTimeout(resolve, 350));
       triggerSampleXlsxDownload(file);
       recordFileDownload(orderId, file.fileName);
-      toast.success(`Downloaded ${file.fileName} (Sample Test File)`);
+      toast.success(`Downloaded ${file.fileName}`);
     } catch {
       toast.error('Unable to start download. Please try again.');
     } finally {

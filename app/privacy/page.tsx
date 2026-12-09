@@ -11,19 +11,19 @@ export const metadata: Metadata = {
 const SECTIONS = [
   {
     title: '1. Information You Provide',
-    body: 'When using Social Vault, you may provide account details such as your display name, email address, region, language preference, order history selections, and support ticket messages. In this frontend preview environment, these preferences and simulated records are stored locally in your browser so you can explore the full interface without transmitting personal data to an external server.',
+    body: 'When using Social Vault, you may provide account details such as your display name, email address, region, language preference, order selections, and support ticket messages to use marketplace features and receive assistance.',
   },
   {
     title: '2. How Information Is Used',
-    body: 'Account information is used solely to display your saved preferences, maintain your shopping cart and wishlist, show your USD wallet and order history, and provide customer support responses.',
+    body: 'Account information is used solely to maintain your saved preferences, manage your shopping cart and wishlist, provide access to your USD wallet and order history, and respond to customer support requests.',
   },
   {
-    title: '3. Local Browser Storage',
-    body: 'To provide a responsive experience across sessions, your theme choice (Dark, Light, or System), language selection (English, Chinese, or Vietnamese), search history, wishlist, and cart items are persisted in local browser storage. You can clear this data at any time through your browser settings.',
+    title: '3. Local Browser Preferences',
+    body: 'To provide a responsive experience across visits, interface preferences such as your theme choice (Dark, Light, or System) and language selection (English, Chinese, or Vietnamese) may be stored in your browser. You can clear browser storage at any time through your browser settings.',
   },
   {
     title: '4. Security & Privacy Controls',
-    body: 'Inside Account Settings and Security & Login, customers can review active sessions, toggle balance masking in the navigation bar, and manage notification preferences. Please avoid entering sensitive real-world financial credentials or live private keys in this frontend preview.',
+    body: 'Inside Account Settings and Security & Login, customers can review active sessions, toggle balance masking in the navigation bar, and manage notification preferences.',
   },
   {
     title: '5. Contacting Us About Privacy',

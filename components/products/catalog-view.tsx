@@ -41,7 +41,9 @@ export function CatalogView({
 }: CatalogViewProps) {
   const { t } = useT();
   const mounted = useMounted();
+  const isAuthenticated = useVaultStore((s) => s.isAuthenticated);
   const walletAvailableUsd = useVaultStore((s) => s.walletAvailableUsd);
+  const signedIn = mounted && isAuthenticated;
   const searchHistory = useVaultStore((s) => s.searchHistory);
   const addSearchHistory = useVaultStore((s) => s.addSearchHistory);
   const removeSearchHistoryItem = useVaultStore((s) => s.removeSearchHistoryItem);
@@ -128,7 +130,7 @@ export function CatalogView({
               {t('wallet_available')}
             </p>
             <p className="text-sm font-bold text-sv-secondary tabular-nums">
-              {formatUsd(walletAvailableUsd)}
+              {signedIn ? formatUsd(walletAvailableUsd) : '—'}
             </p>
           </div>
         </Link>
@@ -378,14 +380,20 @@ export function CatalogView({
           ) : paginatedProducts.length === 0 ? (
             <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-12 text-center">
               <p className="font-display text-lg font-semibold text-sv-on-surface">
-                No digital assets match your current filters
+                {hasActiveFilters
+                  ? 'No products match your current filters.'
+                  : 'No products available yet.'}
               </p>
               <p className="mt-1.5 text-sm text-sv-on-surface-variant">
-                Try clearing your keyword, raising the maximum price, or turning off In Stock Only.
+                {hasActiveFilters
+                  ? 'Try clearing your keyword, raising the maximum price, or turning off In Stock Only.'
+                  : 'Products will appear here as soon as listings are added to the catalog.'}
               </p>
-              <Button className="mt-5" onClick={clearFilters}>
-                {t('catalog_clear_filters')}
-              </Button>
+              {hasActiveFilters && (
+                <Button className="mt-5" onClick={clearFilters}>
+                  {t('catalog_clear_filters')}
+                </Button>
+              )}
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">

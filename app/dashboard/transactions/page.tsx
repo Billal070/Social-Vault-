@@ -56,50 +56,63 @@ export default function DashboardTransactionsPage() {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-sv-outline-variant bg-sv-surface-container">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-sv-outline-variant bg-sv-surface-low font-mono text-[11px] uppercase tracking-wider text-sv-on-surface-variant">
-              <tr>
-                <th className="px-6 py-3">Transaction ID</th>
-                <th className="px-6 py-3">Description</th>
-                <th className="px-6 py-3">Date</th>
-                <th className="px-6 py-3 text-right">Amount</th>
-                <th className="px-6 py-3 text-right">Balance After</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-sv-outline-variant">
-              {filtered.map((txn) => (
-                <tr key={txn.id} className="hover:bg-sv-surface-low/50">
-                  <td className="px-6 py-3.5 font-mono text-xs font-semibold text-sv-primary">
-                    {txn.id}
-                  </td>
-                  <td className="px-6 py-3.5">
-                    <p className="font-medium text-sv-on-surface">{txn.title}</p>
-                    <p className="text-xs text-sv-on-surface-variant">
-                      {txn.method} · Ref {txn.referenceId}
-                    </p>
-                  </td>
-                  <td className="px-6 py-3.5 text-xs text-sv-on-surface-variant tabular-nums">
-                    {new Date(txn.createdAt).toLocaleString()}
-                  </td>
-                  <td
-                    className={`px-6 py-3.5 text-right font-mono font-semibold tabular-nums ${
-                      txn.amountUsd >= 0 ? 'text-sv-secondary' : 'text-sv-on-surface'
-                    }`}
-                  >
-                    {txn.amountUsd >= 0 ? '+' : '-'}
-                    {formatUsd(Math.abs(txn.amountUsd))}
-                  </td>
-                  <td className="px-6 py-3.5 text-right font-mono text-xs text-sv-on-surface-variant tabular-nums">
-                    {formatUsd(txn.balanceAfterUsd)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {filtered.length === 0 ? (
+        <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-12 text-center">
+          <p className="font-display text-lg font-semibold text-sv-on-surface">
+            {transactions.length === 0 ? 'No transactions yet.' : 'No matching transactions.'}
+          </p>
+          <p className="mt-1 text-sm text-sv-on-surface-variant">
+            {transactions.length === 0
+              ? 'Wallet deposits, order purchases, and account refunds will appear here.'
+              : 'Try adjusting your filter or search query.'}
+          </p>
         </div>
-      </div>
+      ) : (
+        <div className="overflow-hidden rounded-xl border border-sv-outline-variant bg-sv-surface-container">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-sv-outline-variant bg-sv-surface-low font-mono text-[11px] uppercase tracking-wider text-sv-on-surface-variant">
+                <tr>
+                  <th className="px-6 py-3">Transaction ID</th>
+                  <th className="px-6 py-3">Description</th>
+                  <th className="px-6 py-3">Date</th>
+                  <th className="px-6 py-3 text-right">Amount</th>
+                  <th className="px-6 py-3 text-right">Balance After</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-sv-outline-variant">
+                {filtered.map((txn) => (
+                  <tr key={txn.id} className="hover:bg-sv-surface-low/50">
+                    <td className="px-6 py-3.5 font-mono text-xs font-semibold text-sv-primary">
+                      {txn.id}
+                    </td>
+                    <td className="px-6 py-3.5">
+                      <p className="font-medium text-sv-on-surface">{txn.title}</p>
+                      <p className="text-xs text-sv-on-surface-variant">
+                        {txn.method} · Ref {txn.referenceId}
+                      </p>
+                    </td>
+                    <td className="px-6 py-3.5 text-xs text-sv-on-surface-variant tabular-nums">
+                      {new Date(txn.createdAt).toLocaleString()}
+                    </td>
+                    <td
+                      className={`px-6 py-3.5 text-right font-mono font-semibold tabular-nums ${
+                        txn.amountUsd >= 0 ? 'text-sv-secondary' : 'text-sv-on-surface'
+                      }`}
+                    >
+                      {txn.amountUsd >= 0 ? '+' : '-'}
+                      {formatUsd(Math.abs(txn.amountUsd))}
+                    </td>
+                    <td className="px-6 py-3.5 text-right font-mono text-xs text-sv-on-surface-variant tabular-nums">
+                      {formatUsd(txn.balanceAfterUsd)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </DashboardShell>
   );
 }

@@ -48,7 +48,7 @@ export default function AboutPage() {
               icon: Wallet,
               step: '01',
               title: 'Fund Your USD Wallet',
-              desc: 'Add funds to your Social Vault account in USD starting from $0.20, and track every deposit request status directly inside your dashboard.',
+              desc: 'Add funds to your Social Vault account in USD and track every deposit request status directly inside your dashboard.',
             },
             {
               icon: ShoppingBag,
@@ -111,7 +111,7 @@ export default function AboutPage() {
           </div>
           <p className="text-sm leading-relaxed text-sv-on-surface-variant">
             Open a support ticket directly from your Buyer Dashboard for order, deposit, or account
-            questions, or reach out through our official Telegram support channels.
+            questions, or reach out through our Contact Us page.
           </p>
         </div>
       </section>

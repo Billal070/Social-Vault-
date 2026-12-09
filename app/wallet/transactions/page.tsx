@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ChevronRight, Search } from 'lucide-react';
+import { ChevronRight, Receipt, Search } from 'lucide-react';
 import { useVaultStore } from '@/store/use-vault-store';
 import { formatUsd } from '@/lib/marketplace-logic';
 import type { TransactionType } from '@/types';
@@ -73,52 +73,66 @@ export default function WalletTransactionsPage() {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-sv-outline-variant bg-sv-surface-container">
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left text-sm">
-            <thead>
-              <tr className="border-b border-sv-outline-variant bg-sv-surface-low text-xs text-sv-on-surface-variant">
-                <th className="px-6 py-3.5 font-semibold">Transaction ID</th>
-                <th className="px-6 py-3.5 font-semibold">Description</th>
-                <th className="px-6 py-3.5 font-semibold">Method</th>
-                <th className="px-6 py-3.5 font-semibold">Date</th>
-                <th className="px-6 py-3.5 font-semibold text-right">Amount</th>
-                <th className="px-6 py-3.5 font-semibold text-right">Balance After</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-sv-outline-variant">
-              {filtered.map((txn) => (
-                <tr key={txn.id} className="hover:bg-sv-surface-high/40 transition-colors">
-                  <td className="px-6 py-4 font-mono text-xs font-semibold text-sv-primary whitespace-nowrap">
-                    {txn.id}
-                  </td>
-                  <td className="px-6 py-4">
-                    <p className="font-medium text-sv-on-surface">{txn.title}</p>
-                    <p className="font-mono text-[11px] text-sv-on-surface-variant">
-                      Ref: {txn.referenceId}
-                    </p>
-                  </td>
-                  <td className="px-6 py-4 text-xs text-sv-on-surface-variant">{txn.method}</td>
-                  <td className="px-6 py-4 text-xs text-sv-on-surface-variant tabular-nums whitespace-nowrap">
-                    {new Date(txn.createdAt).toLocaleString()}
-                  </td>
-                  <td
-                    className={`px-6 py-4 text-right font-semibold tabular-nums whitespace-nowrap ${
-                      txn.amountUsd >= 0 ? 'text-sv-secondary' : 'text-sv-on-surface'
-                    }`}
-                  >
-                    {txn.amountUsd >= 0 ? '+' : ''}
-                    {formatUsd(txn.amountUsd)}
-                  </td>
-                  <td className="px-6 py-4 text-right text-xs text-sv-on-surface-variant tabular-nums whitespace-nowrap">
-                    {formatUsd(txn.balanceAfterUsd)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {filtered.length === 0 ? (
+        <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-12 text-center">
+          <Receipt className="mx-auto h-9 w-9 text-sv-on-surface-variant" />
+          <h2 className="mt-3 font-display text-lg font-semibold text-sv-on-surface">
+            {transactions.length === 0 ? 'No transactions yet.' : 'No matching transactions.'}
+          </h2>
+          <p className="mt-1 text-sm text-sv-on-surface-variant">
+            {transactions.length === 0
+              ? 'Approved deposits, purchases, and refunds will appear here once account activity begins.'
+              : 'Try adjusting your filter or search query.'}
+          </p>
         </div>
-      </div>
+      ) : (
+        <div className="overflow-hidden rounded-xl border border-sv-outline-variant bg-sv-surface-container">
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-sv-outline-variant bg-sv-surface-low text-xs text-sv-on-surface-variant">
+                  <th className="px-6 py-3.5 font-semibold">Transaction ID</th>
+                  <th className="px-6 py-3.5 font-semibold">Description</th>
+                  <th className="px-6 py-3.5 font-semibold">Method</th>
+                  <th className="px-6 py-3.5 font-semibold">Date</th>
+                  <th className="px-6 py-3.5 font-semibold text-right">Amount</th>
+                  <th className="px-6 py-3.5 font-semibold text-right">Balance After</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-sv-outline-variant">
+                {filtered.map((txn) => (
+                  <tr key={txn.id} className="hover:bg-sv-surface-high/40 transition-colors">
+                    <td className="px-6 py-4 font-mono text-xs font-semibold text-sv-primary whitespace-nowrap">
+                      {txn.id}
+                    </td>
+                    <td className="px-6 py-4">
+                      <p className="font-medium text-sv-on-surface">{txn.title}</p>
+                      <p className="font-mono text-[11px] text-sv-on-surface-variant">
+                        Ref: {txn.referenceId}
+                      </p>
+                    </td>
+                    <td className="px-6 py-4 text-xs text-sv-on-surface-variant">{txn.method}</td>
+                    <td className="px-6 py-4 text-xs text-sv-on-surface-variant tabular-nums whitespace-nowrap">
+                      {new Date(txn.createdAt).toLocaleString()}
+                    </td>
+                    <td
+                      className={`px-6 py-4 text-right font-semibold tabular-nums whitespace-nowrap ${
+                        txn.amountUsd >= 0 ? 'text-sv-secondary' : 'text-sv-on-surface'
+                      }`}
+                    >
+                      {txn.amountUsd >= 0 ? '+' : ''}
+                      {formatUsd(txn.amountUsd)}
+                    </td>
+                    <td className="px-6 py-4 text-right text-xs text-sv-on-surface-variant tabular-nums whitespace-nowrap">
+                      {formatUsd(txn.balanceAfterUsd)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

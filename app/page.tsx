@@ -45,9 +45,11 @@ function CategoryIcon({ name }: { name: Category['iconName'] }) {
 
 export default function HomePage() {
   const { t } = useT();
+  const isAuthenticated = useVaultStore((s) => s.isAuthenticated);
   const walletAvailableUsd = useVaultStore((s) => s.walletAvailableUsd);
   const recentlyViewedIds = useVaultStore((s) => s.recentlyViewed);
   const mounted = useMounted();
+  const signedIn = mounted && isAuthenticated;
 
   const { data: categories = [] } = useQuery({
     queryKey: ['categories'],
@@ -114,11 +116,11 @@ export default function HomePage() {
                   {t('wallet_card_label')}
                 </p>
                 <p className="mt-1 font-display text-2xl font-bold text-sv-secondary tabular-nums">
-                  {mounted ? formatUsd(walletAvailableUsd) : '$248.50'}
+                  {signedIn ? formatUsd(walletAvailableUsd) : '—'}
                 </p>
               </div>
               <span className="rounded-lg border border-sv-secondary/35 bg-sv-secondary/10 px-2.5 py-1 text-xs font-semibold text-sv-secondary">
-                {t('wallet_card_ready')}
+                {signedIn ? t('wallet_card_ready') : 'Sign In Required'}
               </span>
             </div>
 
@@ -163,7 +165,7 @@ export default function HomePage() {
                   </div>
                 </div>
                 <span className="text-xs font-semibold text-sv-secondary tabular-nums">
-                  $0.20+
+                  USD
                 </span>
               </Link>
             </div>
@@ -209,7 +211,9 @@ export default function HomePage() {
                   <p className="mt-0.5 text-xs text-sv-on-surface-variant tabular-nums">
                     {cat.isUpcoming
                       ? 'Planned for upcoming releases'
-                      : `${cat.itemCount} verified listings`}
+                      : cat.itemCount > 0
+                        ? `${cat.itemCount} verified listings`
+                        : 'Browse category'}
                   </p>
                 </div>
               </div>
@@ -239,11 +243,22 @@ export default function HomePage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {featured.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        {featured.length === 0 ? (
+          <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container px-6 py-12 text-center">
+            <p className="font-display text-base font-semibold text-sv-on-surface">
+              No products available yet.
+            </p>
+            <p className="mt-1 text-xs text-sv-on-surface-variant">
+              New listings will appear here as soon as they are published to the marketplace.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {featured.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Promotional Banner */}
@@ -266,30 +281,32 @@ export default function HomePage() {
       </section>
 
       {/* Popular Products */}
-      <section className="space-y-6">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <h2 className="font-display text-2xl font-bold tracking-tight text-sv-on-surface sm:text-3xl">
-              {t('home_popular_title')}
-            </h2>
-            <p className="mt-1 text-sm text-sv-on-surface-variant">
-              {t('home_popular_sub')}
-            </p>
+      {popular.length > 0 && (
+        <section className="space-y-6">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <h2 className="font-display text-2xl font-bold tracking-tight text-sv-on-surface sm:text-3xl">
+                {t('home_popular_title')}
+              </h2>
+              <p className="mt-1 text-sm text-sv-on-surface-variant">
+                {t('home_popular_sub')}
+              </p>
+            </div>
+            <Link
+              href="/catalog"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-sv-primary hover:underline"
+            >
+              <span>{t('view_all')}</span>
+              <ChevronRight className="h-4 w-4" />
+            </Link>
           </div>
-          <Link
-            href="/catalog"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-sv-primary hover:underline"
-          >
-            <span>{t('view_all')}</span>
-            <ChevronRight className="h-4 w-4" />
-          </Link>
-        </div>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {popular.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
-      </section>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {popular.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Recently Viewed Strip */}
       {recentlyViewedProducts.length > 0 && (

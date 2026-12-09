@@ -4,17 +4,10 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import {
-  CheckCircle2,
-  ExternalLink,
-  MessageSquare,
-  Paperclip,
-  Plus,
-  Send,
-} from 'lucide-react';
+import { CheckCircle2, Info, MessageSquare, Paperclip, Plus, Send } from 'lucide-react';
 import { toast } from 'sonner';
-import { TELEGRAM_LINKS } from '@/data/mock-data';
 import { useVaultStore } from '@/store/use-vault-store';
+import { useMounted } from '@/hooks/use-mounted';
 import type { TicketCategory, TicketPriority } from '@/types';
 import { DashboardShell } from '@/components/dashboard/dashboard-shell';
 import { Button } from '@/components/ui/button';
@@ -46,11 +39,15 @@ const ticketSchema = z.object({
 type TicketFormValues = z.infer<typeof ticketSchema>;
 
 export default function DashboardSupportPage() {
+  const mounted = useMounted();
+  const isAuthenticated = useVaultStore((s) => s.isAuthenticated);
   const tickets = useVaultStore((s) => s.tickets);
   const orders = useVaultStore((s) => s.orders);
   const createSupportTicket = useVaultStore((s) => s.createSupportTicket);
   const replySupportTicket = useVaultStore((s) => s.replySupportTicket);
   const closeSupportTicket = useVaultStore((s) => s.closeSupportTicket);
+
+  const signedIn = mounted && isAuthenticated;
 
   const [selectedId, setSelectedId] = useState<string>(tickets[0]?.id ?? '');
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -80,6 +77,10 @@ export default function DashboardSupportPage() {
       message: values.message,
       attachmentName: newAttachment,
     });
+    if (!created) {
+      toast.error('Support ticket submission is currently unavailable.');
+      return;
+    }
     setSelectedId(created.id);
     setNewAttachment(undefined);
     form.reset();
@@ -99,11 +100,11 @@ export default function DashboardSupportPage() {
   return (
     <DashboardShell
       title="Support Tickets"
-      subtitle="Open a ticket for deposits, order replacements, or delivery questions — or reach our Telegram desk."
+      subtitle="Create and track customer support tickets for deposits, orders, and account assistance."
       headerRight={
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
-            <Button>
+            <Button disabled={!signedIn}>
               <Plus className="h-4 w-4" />
               New Support Ticket
             </Button>
@@ -112,7 +113,7 @@ export default function DashboardSupportPage() {
             <DialogHeader>
               <DialogTitle>Create Support Ticket</DialogTitle>
               <DialogDescription>
-                Provide details for our simulated buyer support queue.
+                Provide details about your order, deposit, or account question.
               </DialogDescription>
             </DialogHeader>
             <form onSubmit={form.handleSubmit(onCreate)} className="mt-2 space-y-4">
@@ -120,7 +121,7 @@ export default function DashboardSupportPage() {
                 <Label htmlFor="tk-subject">Subject</Label>
                 <Input
                   id="tk-subject"
-                  placeholder="e.g., Request verification update for DEP-2026-8410"
+                  placeholder="Summarize your support request"
                   {...form.register('subject')}
                 />
                 {form.formState.errors.subject && (
@@ -181,7 +182,7 @@ export default function DashboardSupportPage() {
                 <textarea
                   id="tk-msg"
                   rows={4}
-                  placeholder="Describe your question, TxID, or order reference..."
+                  placeholder="Describe your question, transaction reference, or order ID..."
                   {...form.register('message')}
                   className="w-full rounded-lg border border-sv-outline-variant bg-sv-surface-lowest p-3 text-sm text-sv-on-surface placeholder:text-sv-outline focus:border-sv-primary focus:outline-none"
                 />
@@ -213,174 +214,164 @@ export default function DashboardSupportPage() {
         </Dialog>
       }
     >
-      {/* Telegram Quick Support Strip */}
-      <div className="flex flex-col justify-between gap-3 rounded-xl border border-sv-outline-variant bg-sv-surface-container p-4 sm:flex-row sm:items-center">
-        <div>
-          <p className="text-sm font-semibold text-sv-on-surface">
-            Telegram Support &amp; Restock Channel (Demo Placeholders)
-          </p>
-          <p className="text-xs text-sv-on-surface-variant">
-            Direct concierge desk for urgent deposit reviews and Facebook BM stock alerts.
+      {!signedIn && (
+        <div className="flex items-start gap-3 rounded-xl border border-sv-outline-variant bg-sv-surface-container p-4 text-sm">
+          <Info className="mt-0.5 h-5 w-5 shrink-0 text-sv-primary" />
+          <p className="text-sv-on-surface-variant">
+            Support ticket creation requires an active customer account. Sign in once account
+            services are connected to open and track tickets.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <a
-            href={TELEGRAM_LINKS.supportUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-sv-primary/35 bg-sv-primary-container/15 px-3 py-1.5 text-xs font-semibold text-sv-primary hover:bg-sv-primary-container/25"
-          >
-            {TELEGRAM_LINKS.supportHandle}
-            <ExternalLink className="h-3.5 w-3.5" />
-          </a>
-          <a
-            href={TELEGRAM_LINKS.channelUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-sv-outline-variant bg-sv-surface-low px-3 py-1.5 text-xs font-semibold text-sv-on-surface hover:border-sv-primary/40"
-          >
-            {TELEGRAM_LINKS.channelHandle}
-            <ExternalLink className="h-3.5 w-3.5" />
-          </a>
-        </div>
-      </div>
+      )}
 
-      {/* Split Ticket List + Conversation */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="space-y-2.5 lg:col-span-4">
-          {tickets.map((t) => {
-            const selected = activeTicket?.id === t.id;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setSelectedId(t.id)}
-                className={`w-full rounded-xl border p-4 text-left transition-colors cursor-pointer ${
-                  selected
-                    ? 'border-sv-primary bg-sv-surface-high'
-                    : 'border-sv-outline-variant bg-sv-surface-container hover:bg-sv-surface-low'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-semibold text-sv-primary">#{t.id}</span>
-                  <span
-                    className={`rounded border px-2 py-0.5 text-[10px] font-semibold ${
-                      t.status === 'Resolved' || t.status === 'Closed'
-                        ? 'border-sv-secondary/35 bg-sv-secondary/10 text-sv-secondary'
-                        : 'border-sv-tertiary/35 bg-sv-tertiary/10 text-sv-tertiary'
-                    }`}
-                  >
-                    {t.status}
-                  </span>
-                </div>
-                <p className="mt-1.5 line-clamp-1 text-sm font-semibold text-sv-on-surface">
-                  {t.subject}
-                </p>
-                <p className="mt-1 text-xs text-sv-on-surface-variant">
-                  {t.category} · {t.priority}
-                </p>
-              </button>
-            );
-          })}
+      {tickets.length === 0 ? (
+        <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-12 text-center">
+          <MessageSquare className="mx-auto h-9 w-9 text-sv-on-surface-variant" />
+          <h2 className="mt-3 font-display text-lg font-semibold text-sv-on-surface">
+            You haven&apos;t created any support tickets yet.
+          </h2>
+          <p className="mt-1 text-sm text-sv-on-surface-variant">
+            Your support conversations and replies will appear here once you open a ticket.
+          </p>
         </div>
-
-        <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container lg:col-span-8">
-          {activeTicket ? (
-            <div className="flex h-full flex-col">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sv-outline-variant p-5">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-semibold text-sv-primary">
-                      #{activeTicket.id}
-                    </span>
-                    <span className="text-xs text-sv-on-surface-variant">
-                      {activeTicket.category} · Priority: {activeTicket.priority}
+      ) : (
+        /* Split Ticket List + Conversation */
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="space-y-2.5 lg:col-span-4">
+            {tickets.map((t) => {
+              const selected = activeTicket?.id === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setSelectedId(t.id)}
+                  className={`w-full rounded-xl border p-4 text-left transition-colors cursor-pointer ${
+                    selected
+                      ? 'border-sv-primary bg-sv-surface-high'
+                      : 'border-sv-outline-variant bg-sv-surface-container hover:bg-sv-surface-low'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-xs font-semibold text-sv-primary">#{t.id}</span>
+                    <span
+                      className={`rounded border px-2 py-0.5 text-[10px] font-semibold ${
+                        t.status === 'Resolved' || t.status === 'Closed'
+                          ? 'border-sv-secondary/35 bg-sv-secondary/10 text-sv-secondary'
+                          : 'border-sv-tertiary/35 bg-sv-tertiary/10 text-sv-tertiary'
+                      }`}
+                    >
+                      {t.status}
                     </span>
                   </div>
-                  <h2 className="mt-1 font-display text-lg font-semibold text-sv-on-surface">
-                    {activeTicket.subject}
-                  </h2>
-                </div>
-                {activeTicket.status !== 'Closed' && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      closeSupportTicket(activeTicket.id);
-                      toast.info(`Ticket #${activeTicket.id} closed`);
-                    }}
-                  >
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                    Close Ticket
-                  </Button>
-                )}
-              </div>
+                  <p className="mt-1.5 line-clamp-1 text-sm font-semibold text-sv-on-surface">
+                    {t.subject}
+                  </p>
+                  <p className="mt-1 text-xs text-sv-on-surface-variant">
+                    {t.category} · {t.priority}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
 
-              <div className="flex-1 space-y-4 p-5 max-h-[420px] overflow-y-auto">
-                {activeTicket.messages.map((msg) => (
-                  <div
-                    key={msg.id}
-                    className={`rounded-xl border p-4 text-sm ${
-                      msg.sender === 'buyer'
-                        ? 'ml-6 border-sv-primary/30 bg-sv-primary-container/10'
-                        : 'mr-6 border-sv-outline-variant bg-sv-surface-low'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="font-semibold text-sv-on-surface">{msg.senderName}</span>
-                      <span className="text-sv-on-surface-variant tabular-nums">
-                        {new Date(msg.createdAt).toLocaleString()}
+          <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container lg:col-span-8">
+            {activeTicket ? (
+              <div className="flex h-full flex-col">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sv-outline-variant p-5">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-xs font-semibold text-sv-primary">
+                        #{activeTicket.id}
+                      </span>
+                      <span className="text-xs text-sv-on-surface-variant">
+                        {activeTicket.category} · Priority: {activeTicket.priority}
                       </span>
                     </div>
-                    <p className="mt-2 leading-relaxed text-sv-on-surface">{msg.body}</p>
-                    {msg.attachmentName && (
-                      <p className="mt-2 inline-flex items-center gap-1 font-mono text-[11px] text-sv-primary">
-                        <Paperclip className="h-3 w-3" />
-                        {msg.attachmentName}
-                      </p>
-                    )}
+                    <h2 className="mt-1 font-display text-lg font-semibold text-sv-on-surface">
+                      {activeTicket.subject}
+                    </h2>
                   </div>
-                ))}
-              </div>
-
-              <form
-                onSubmit={handleReply}
-                className="border-t border-sv-outline-variant p-4 space-y-3"
-              >
-                <textarea
-                  rows={2}
-                  value={replyBody}
-                  onChange={(e) => setReplyBody(e.target.value)}
-                  placeholder="Write a reply to Social Vault Support..."
-                  className="w-full rounded-lg border border-sv-outline-variant bg-sv-surface-lowest p-3 text-sm text-sv-on-surface placeholder:text-sv-outline focus:border-sv-primary focus:outline-none"
-                />
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label className="inline-flex items-center gap-1.5 text-xs text-sv-on-surface-variant cursor-pointer hover:text-sv-on-surface">
-                    <Paperclip className="h-3.5 w-3.5" />
-                    <span>{replyAttachment ?? 'Attach screenshot/file'}</span>
-                    <input
-                      type="file"
-                      className="sr-only"
-                      onChange={(e) => setReplyAttachment(e.target.files?.[0]?.name)}
-                    />
-                  </label>
-                  <Button type="submit" size="sm" disabled={!replyBody.trim()}>
-                    <Send className="h-3.5 w-3.5" />
-                    Send Reply
-                  </Button>
+                  {activeTicket.status !== 'Closed' && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        closeSupportTicket(activeTicket.id);
+                        toast.info(`Ticket #${activeTicket.id} closed`);
+                      }}
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      Close Ticket
+                    </Button>
+                  )}
                 </div>
-              </form>
-            </div>
-          ) : (
-            <div className="flex flex-col items-center justify-center py-16 text-center">
-              <MessageSquare className="h-8 w-8 text-sv-on-surface-variant" />
-              <p className="mt-2 text-sm text-sv-on-surface-variant">
-                Select a ticket or create a new one.
-              </p>
-            </div>
-          )}
+
+                <div className="flex-1 space-y-4 p-5 max-h-[420px] overflow-y-auto">
+                  {activeTicket.messages.map((msg) => (
+                    <div
+                      key={msg.id}
+                      className={`rounded-xl border p-4 text-sm ${
+                        msg.sender === 'buyer'
+                          ? 'ml-6 border-sv-primary/30 bg-sv-primary-container/10'
+                          : 'mr-6 border-sv-outline-variant bg-sv-surface-low'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="font-semibold text-sv-on-surface">{msg.senderName}</span>
+                        <span className="text-sv-on-surface-variant tabular-nums">
+                          {new Date(msg.createdAt).toLocaleString()}
+                        </span>
+                      </div>
+                      <p className="mt-2 leading-relaxed text-sv-on-surface">{msg.body}</p>
+                      {msg.attachmentName && (
+                        <p className="mt-2 inline-flex items-center gap-1 font-mono text-[11px] text-sv-primary">
+                          <Paperclip className="h-3 w-3" />
+                          {msg.attachmentName}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+
+                <form
+                  onSubmit={handleReply}
+                  className="border-t border-sv-outline-variant p-4 space-y-3"
+                >
+                  <textarea
+                    rows={2}
+                    value={replyBody}
+                    onChange={(e) => setReplyBody(e.target.value)}
+                    placeholder="Write a reply to Social Vault Support..."
+                    className="w-full rounded-lg border border-sv-outline-variant bg-sv-surface-lowest p-3 text-sm text-sv-on-surface placeholder:text-sv-outline focus:border-sv-primary focus:outline-none"
+                  />
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label className="inline-flex items-center gap-1.5 text-xs text-sv-on-surface-variant cursor-pointer hover:text-sv-on-surface">
+                      <Paperclip className="h-3.5 w-3.5" />
+                      <span>{replyAttachment ?? 'Attach screenshot/file'}</span>
+                      <input
+                        type="file"
+                        className="sr-only"
+                        onChange={(e) => setReplyAttachment(e.target.files?.[0]?.name)}
+                      />
+                    </label>
+                    <Button type="submit" size="sm" disabled={!replyBody.trim()}>
+                      <Send className="h-3.5 w-3.5" />
+                      Send Reply
+                    </Button>
+                  </div>
+                </form>
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center py-16 text-center">
+                <MessageSquare className="h-8 w-8 text-sv-on-surface-variant" />
+                <p className="mt-2 text-sm text-sv-on-surface-variant">
+                  Select a ticket to view the conversation.
+                </p>
+              </div>
+            )}
+          </div>
         </div>
-      </div>
+      )}
     </DashboardShell>
   );
 }

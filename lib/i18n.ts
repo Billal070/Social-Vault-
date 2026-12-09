@@ -33,23 +33,23 @@ const en: TranslationDict = {
   hero_cta_explore: 'Explore Catalog',
   hero_cta_deposit: 'Deposit Funds',
   wallet_card_label: 'USD Wallet Balance',
-  wallet_card_ready: 'Available',
+  wallet_card_ready: 'Account Wallet',
   wallet_card_xlsx_title: 'Digital Order Downloads',
   wallet_card_xlsx_sub: 'Access your purchased files anytime from your order page',
   wallet_card_deposit_title: 'Crypto Wallet Deposits',
-  wallet_card_deposit_sub: 'Minimum $0.20 USD · Track deposit status in your dashboard',
+  wallet_card_deposit_sub: 'Fund your USD wallet and track deposit status in your dashboard',
   home_categories_title: 'Browse Categories',
   home_categories_sub:
     'Explore our Facebook digital asset collection, with new categories planned for upcoming releases.',
   home_featured_title: 'Featured Products',
-  home_featured_sub: 'Popular listings with clear specifications, transparent pricing, and fast account access.',
+  home_featured_sub: 'Curated listings with clear specifications, transparent pricing, and organized delivery.',
   home_popular_title: 'Popular This Week',
-  home_popular_sub: 'Most ordered items among returning Social Vault customers.',
+  home_popular_sub: 'Frequently requested listings on Social Vault.',
   home_recent_title: 'Recently Viewed',
   home_promo_kicker: 'Simple USD Wallet Funding',
   home_promo_title: 'Top Up Your USD Wallet for Faster Checkout',
   home_promo_desc:
-    'Add funds starting from $0.20 USD, monitor every deposit status clearly, and download your order files whenever you are ready.',
+    'Add funds to your account wallet, monitor every deposit status clearly, and download your order files whenever you are ready.',
   home_promo_cta: 'Go to Wallet Deposit',
   view_all: 'View all',
 
@@ -101,7 +101,7 @@ const en: TranslationDict = {
   checkout_title: 'Checkout',
   checkout_confirm_btn: 'Confirm & Pay with Wallet',
   checkout_terms_label:
-    'I accept the Social Vault Terms and Conditions and Privacy Policy, and understand this is a simulated frontend checkout.',
+    'I accept the Social Vault Terms and Conditions and Privacy Policy.',
 
   // Wallet & Deposit
   wallet_title: 'USD Wallet',
@@ -109,8 +109,8 @@ const en: TranslationDict = {
   wallet_reserved: 'Reserved Balance',
   wallet_deposit_title: 'Deposit Cryptocurrency',
   wallet_deposit_sub:
-    'Add USD funds to your Social Vault wallet using the placeholder deposit instructions below.',
-  wallet_min_notice: 'Minimum deposit: $0.20 USD',
+    'Fund your Social Vault USD wallet and track deposit confirmations directly in your dashboard.',
+  wallet_min_notice: 'USD Wallet Funding',
   wallet_submit_deposit: 'Submit Deposit Request',
   wallet_history_title: 'Deposit History',
   wallet_transactions_title: 'Transaction History',
@@ -130,7 +130,7 @@ const en: TranslationDict = {
   dash_profile: 'Profile',
   dash_settings: 'Account Settings',
   dash_security: 'Security & Login',
-  download_xlsx: 'Download Sample File',
+  download_xlsx: 'Download File (.xlsx)',
   order_confirmed_banner: 'Order Confirmed — View Details & Downloads Below',
   mark_all_read: 'Mark all as read',
 
@@ -143,7 +143,7 @@ const en: TranslationDict = {
   auth_return_marketplace: 'Return to Marketplace',
 
   // Footer
-  demo_notice_badge: 'Frontend Preview Mode',
+  demo_notice_badge: 'Social Vault Marketplace',
   footer_tagline:
     'Digital marketplace for Facebook business assets with USD wallet checkout, clear order tracking, and dedicated customer support.',
 };
@@ -171,21 +171,21 @@ const zh: TranslationDict = {
   hero_cta_explore: '浏览商品目录',
   hero_cta_deposit: '钱包充值',
   wallet_card_label: 'USD 钱包余额',
-  wallet_card_ready: '可用余额',
+  wallet_card_ready: '账户钱包',
   wallet_card_xlsx_title: '订单文件下载',
   wallet_card_xlsx_sub: '订单完成后可随时在订单页点击下载',
   wallet_card_deposit_title: '加密货币充值',
-  wallet_card_deposit_sub: '最低 $0.20 USD · 在买家中心查看入账状态',
+  wallet_card_deposit_sub: '充值 USD 钱包并在买家中心查看入账状态',
   home_categories_title: '商品分类',
   home_categories_sub: '当前精选 Facebook 数字商品，更多品类将持续上新。',
   home_featured_title: '精选商品',
   home_featured_sub: '规格清晰、价格透明的热门数字商品。',
   home_popular_title: '本周热门',
-  home_popular_sub: '回头客选购最多的数字商品。',
+  home_popular_sub: 'Social Vault 备受关注的数字商品。',
   home_recent_title: '最近浏览',
   home_promo_kicker: '便捷 USD 钱包充值',
   home_promo_title: '提前充值 USD 钱包，结算更快捷',
-  home_promo_desc: '最低 $0.20 USD 起充，清晰查看每笔充值状态，随时访问您的已购订单下载文件。',
+  home_promo_desc: '为您的账户钱包充值，清晰查看每笔充值状态，随时访问您的已购订单下载文件。',
   home_promo_cta: '前往钱包充值',
   view_all: '查看全部',
 
@@ -234,14 +234,14 @@ const zh: TranslationDict = {
   cart_deposit_now: '立即充值',
   checkout_title: '订单结算',
   checkout_confirm_btn: '确认使用钱包支付',
-  checkout_terms_label: '我同意 Social Vault 服务条款和隐私政策，并了解当前为前端模拟结算。',
+  checkout_terms_label: '我同意 Social Vault 服务条款和隐私政策。',
 
   wallet_title: 'USD 钱包',
   wallet_available: '可用余额',
   wallet_reserved: '预留余额',
   wallet_deposit_title: '加密货币充值',
-  wallet_deposit_sub: '使用下方演示占位充值渠道提交充值请求。',
-  wallet_min_notice: '最低充值金额：$0.20 USD',
+  wallet_deposit_sub: '为您的 Social Vault USD 钱包充值并在控制台跟踪入账状态。',
+  wallet_min_notice: 'USD 钱包充值',
   wallet_submit_deposit: '提交充值请求',
   wallet_history_title: '充值记录',
   wallet_transactions_title: '交易记录',
@@ -260,7 +260,7 @@ const zh: TranslationDict = {
   dash_profile: '个人资料',
   dash_settings: '账户设置',
   dash_security: '安全与登录',
-  download_xlsx: '下载示例文件',
+  download_xlsx: '下载文件 (.xlsx)',
   order_confirmed_banner: '订单已确认 — 可在下方查看详情与下载文件',
   mark_all_read: '全部标为已读',
 
@@ -271,7 +271,7 @@ const zh: TranslationDict = {
   auth_forgot_password: '忘记密码？',
   auth_return_marketplace: '返回首页',
 
-  demo_notice_badge: '前端演示模式',
+  demo_notice_badge: 'Social Vault 数字市场',
   footer_tagline: '专注 Facebook 商业数字商品的线上市场，支持 USD 钱包结算、清晰订单查询与客服支持。',
 };
 
@@ -298,22 +298,22 @@ const vi: TranslationDict = {
   hero_cta_explore: 'Khám phá danh mục',
   hero_cta_deposit: 'Nạp tiền vào Ví',
   wallet_card_label: 'Số Dư Ví USD',
-  wallet_card_ready: 'Khả dụng',
+  wallet_card_ready: 'Ví tài khoản',
   wallet_card_xlsx_title: 'Tải Tệp Đơn Hàng',
   wallet_card_xlsx_sub: 'Tải xuống tệp sản phẩm bất cứ lúc nào trong chi tiết đơn hàng',
   wallet_card_deposit_title: 'Nạp Tiền Bằng Crypto',
-  wallet_card_deposit_sub: 'Tối thiểu $0.20 USD · Theo dõi trạng thái rõ ràng',
+  wallet_card_deposit_sub: 'Nạp tiền vào ví USD và theo dõi trạng thái trong bảng điều khiển',
   home_categories_title: 'Danh Mục Sản Phẩm',
   home_categories_sub: 'Khám phá bộ sưu tập sản phẩm số Facebook, nhiều danh mục mới sẽ sớm ra mắt.',
   home_featured_title: 'Sản Phẩm Nổi Bật',
   home_featured_sub: 'Thông số rõ ràng, giá minh bạch và hỗ trợ khách hàng tận tâm.',
   home_popular_title: 'Phổ Biến Tuần Này',
-  home_popular_sub: 'Các sản phẩm được khách hàng Social Vault đặt mua nhiều nhất.',
+  home_popular_sub: 'Các sản phẩm được quan tâm trên Social Vault.',
   home_recent_title: 'Đã Xem Gần Đây',
   home_promo_kicker: 'Nạp Ví USD Dễ Dàng',
   home_promo_title: 'Nạp Số Dư Ví USD Để Thanh Toán Nhanh Chóng',
   home_promo_desc:
-    'Nạp tiền từ $0.20 USD, theo dõi trạng thái từng giao dịch rõ ràng và tải tệp đơn hàng bất cứ khi nào bạn cần.',
+    'Nạp tiền vào ví tài khoản, theo dõi trạng thái từng giao dịch rõ ràng và tải tệp đơn hàng bất cứ khi nào bạn cần.',
   home_promo_cta: 'Đến Trang Nạp Ví',
   view_all: 'Xem tất cả',
 
@@ -363,14 +363,14 @@ const vi: TranslationDict = {
   checkout_title: 'Thanh Toán',
   checkout_confirm_btn: 'Xác nhận thanh toán bằng Ví',
   checkout_terms_label:
-    'Tôi đồng ý với Điều khoản & Điều kiện và Chính sách Bảo mật của Social Vault, và hiểu đây là giao dịch mô phỏng trên giao diện.',
+    'Tôi đồng ý với Điều khoản & Điều kiện và Chính sách Bảo mật của Social Vault.',
 
   wallet_title: 'Ví USD',
   wallet_available: 'Số dư khả dụng',
   wallet_reserved: 'Số dư tạm giữ',
   wallet_deposit_title: 'Nạp Tiền Điện Tử',
-  wallet_deposit_sub: 'Nạp USD vào ví Social Vault bằng các kênh hướng dẫn mẫu bên dưới.',
-  wallet_min_notice: 'Mức nạp tối thiểu: $0.20 USD',
+  wallet_deposit_sub: 'Nạp tiền vào ví USD Social Vault và theo dõi xác nhận trong bảng điều khiển.',
+  wallet_min_notice: 'Nạp Ví USD',
   wallet_submit_deposit: 'Gửi yêu cầu nạp tiền',
   wallet_history_title: 'Lịch Sử Nạp Tiền',
   wallet_transactions_title: 'Lịch Sử Giao Dịch',
@@ -389,7 +389,7 @@ const vi: TranslationDict = {
   dash_profile: 'Hồ sơ',
   dash_settings: 'Cài đặt',
   dash_security: 'Bảo mật & Đăng nhập',
-  download_xlsx: 'Tải tệp mẫu',
+  download_xlsx: 'Tải Tệp (.xlsx)',
   order_confirmed_banner: 'Đơn Hàng Đã Xác Nhận — Xem Chi Tiết & Tải Xuống Bên Dưới',
   mark_all_read: 'Đánh dấu tất cả đã đọc',
 
@@ -400,7 +400,7 @@ const vi: TranslationDict = {
   auth_forgot_password: 'Quên mật khẩu?',
   auth_return_marketplace: 'Quay lại trang chủ',
 
-  demo_notice_badge: 'Chế Độ Xem Trước',
+  demo_notice_badge: 'Social Vault Marketplace',
   footer_tagline:
     'Chợ sản phẩm số cho doanh nghiệp trên Facebook với ví USD tiện lợi, theo dõi đơn hàng rõ ràng và đội ngũ hỗ trợ tận tâm.',
 };

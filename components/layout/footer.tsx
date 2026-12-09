@@ -2,9 +2,8 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ExternalLink, MessageCircle, Shield } from 'lucide-react';
+import { Shield } from 'lucide-react';
 import { useT } from '@/hooks/use-t';
-import { TELEGRAM_LINKS } from '@/data/mock-data';
 
 export function Footer() {
   const { t } = useT();
@@ -21,9 +20,6 @@ export function Footer() {
           </Link>
           <p className="max-w-md text-sm text-sv-on-surface-variant leading-relaxed">
             {t('footer_tagline')}
-          </p>
-          <p className="text-xs text-sv-on-surface-variant pt-1">
-            Frontend Preview Environment · Wallet balances, deposits, and sample order files are simulated locally in your browser.
           </p>
         </div>
 
@@ -99,36 +95,24 @@ export function Footer() {
           <h3 className="text-sm font-semibold text-sv-on-surface">Wallet &amp; Support</h3>
           <ul className="space-y-2 text-sm text-sv-on-surface-variant">
             <li>
+              <Link href="/wallet" className="hover:text-sv-on-surface transition-colors">
+                USD Wallet
+              </Link>
+            </li>
+            <li>
               <Link href="/wallet/deposit" className="hover:text-sv-on-surface transition-colors">
-                Crypto Deposit (Min $0.20)
+                Deposit Funds
+              </Link>
+            </li>
+            <li>
+              <Link href="/orders" className="hover:text-sv-on-surface transition-colors">
+                Orders &amp; Downloads
               </Link>
             </li>
             <li>
               <Link href="/dashboard/support" className="hover:text-sv-on-surface transition-colors">
                 Support Tickets
               </Link>
-            </li>
-            <li>
-              <a
-                href={TELEGRAM_LINKS.supportUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-sv-primary hover:underline"
-              >
-                <MessageCircle className="h-3.5 w-3.5" />
-                Telegram Support
-              </a>
-            </li>
-            <li>
-              <a
-                href={TELEGRAM_LINKS.channelUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 hover:text-sv-on-surface transition-colors"
-              >
-                <ExternalLink className="h-3.5 w-3.5" />
-                Official Telegram Channel
-              </a>
             </li>
           </ul>
         </div>

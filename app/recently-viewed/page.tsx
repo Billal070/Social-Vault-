@@ -29,10 +29,10 @@ export default function RecentlyViewedPage() {
         <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-12 text-center">
           <Clock className="mx-auto h-8 w-8 text-sv-on-surface-variant" />
           <h2 className="mt-3 font-display text-lg font-semibold text-sv-on-surface">
-            No recently viewed assets yet
+            No recently viewed products.
           </h2>
           <p className="mt-1 text-sm text-sv-on-surface-variant">
-            Browse the catalog and open any listing to save it here automatically.
+            Products you view in the catalog will appear here for quick access.
           </p>
           <Button asChild className="mt-5">
             <Link href="/catalog">Browse Catalog</Link>

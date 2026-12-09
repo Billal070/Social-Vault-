@@ -5,9 +5,10 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { AlertTriangle, KeyRound, Mail, ShieldAlert } from 'lucide-react';
+import { AlertTriangle, Info, KeyRound, Mail, ShieldAlert } from 'lucide-react';
 import { toast } from 'sonner';
 import { useVaultStore } from '@/store/use-vault-store';
+import { useMounted } from '@/hooks/use-mounted';
 import { DashboardShell } from '@/components/dashboard/dashboard-shell';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -39,11 +40,15 @@ const passwordSchema = z
 
 export default function DashboardSettingsPage() {
   const router = useRouter();
+  const mounted = useMounted();
+  const isAuthenticated = useVaultStore((s) => s.isAuthenticated);
   const profile = useVaultStore((s) => s.profile);
   const privacy = useVaultStore((s) => s.privacy);
   const updateProfile = useVaultStore((s) => s.updateProfile);
   const updatePrivacy = useVaultStore((s) => s.updatePrivacy);
   const signOutDemo = useVaultStore((s) => s.signOutDemo);
+
+  const signedIn = mounted && isAuthenticated;
 
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
@@ -62,28 +67,40 @@ export default function DashboardSettingsPage() {
   });
 
   const onSaveEmail = (values: { email: string }) => {
+    if (!signedIn) return;
     updateProfile({ email: values.email });
-    toast.success('Email address updated (Simulated)');
+    toast.success('Email address updated');
   };
 
   const onSavePassword = () => {
+    if (!signedIn) return;
     passwordForm.reset();
-    toast.success('Password changed (Simulated)');
+    toast.success('Password updated');
   };
 
-  const handleSimulatedDeletion = () => {
-    if (deleteConfirmText !== 'DELETE') return;
+  const handleAccountDeletion = () => {
+    if (!signedIn || deleteConfirmText !== 'DELETE') return;
     setDeleteDialogOpen(false);
     signOutDemo();
-    toast.info('Simulated account deletion completed — signed out of demo session.');
+    toast.info('Account session closed.');
     router.push('/');
   };
 
   return (
     <DashboardShell
       title="Account Settings"
-      subtitle="Manage email credentials, password security, privacy toggles, and account lifecycle."
+      subtitle="Manage email credentials, password security, privacy preferences, and account controls."
     >
+      {!signedIn && (
+        <div className="flex items-start gap-3 rounded-xl border border-sv-outline-variant bg-sv-surface-container p-4 text-sm">
+          <Info className="mt-0.5 h-5 w-5 shrink-0 text-sv-primary" />
+          <p className="text-sv-on-surface-variant">
+            Account credential management is currently unavailable while customer authentication is
+            not connected.
+          </p>
+        </div>
+      )}
+
       {/* Email Management */}
       <form
         onSubmit={emailForm.handleSubmit(onSaveEmail)}
@@ -98,14 +115,22 @@ export default function DashboardSettingsPage() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="flex-1 space-y-1.5">
             <Label htmlFor="settings-email">Primary Email Address</Label>
-            <Input id="settings-email" type="email" {...emailForm.register('email')} />
+            <Input
+              id="settings-email"
+              type="email"
+              placeholder="you@example.com"
+              disabled={!signedIn}
+              {...emailForm.register('email')}
+            />
             {emailForm.formState.errors.email && (
               <p className="text-xs text-sv-error">
                 {emailForm.formState.errors.email.message}
               </p>
             )}
           </div>
-          <Button type="submit">Update Email</Button>
+          <Button type="submit" disabled={!signedIn}>
+            Update Email
+          </Button>
         </div>
       </form>
 
@@ -127,6 +152,7 @@ export default function DashboardSettingsPage() {
               id="pwd-current"
               type="password"
               placeholder="••••••••"
+              disabled={!signedIn}
               {...passwordForm.register('currentPassword')}
             />
             {passwordForm.formState.errors.currentPassword && (
@@ -141,6 +167,7 @@ export default function DashboardSettingsPage() {
               id="pwd-new"
               type="password"
               placeholder="Min 8 chars"
+              disabled={!signedIn}
               {...passwordForm.register('newPassword')}
             />
             {passwordForm.formState.errors.newPassword && (
@@ -155,6 +182,7 @@ export default function DashboardSettingsPage() {
               id="pwd-confirm"
               type="password"
               placeholder="Repeat password"
+              disabled={!signedIn}
               {...passwordForm.register('confirmPassword')}
             />
             {passwordForm.formState.errors.confirmPassword && (
@@ -164,7 +192,9 @@ export default function DashboardSettingsPage() {
             )}
           </div>
         </div>
-        <Button type="submit">Update Password</Button>
+        <Button type="submit" disabled={!signedIn}>
+          Update Password
+        </Button>
       </form>
 
       {/* Privacy & Alert Preferences */}
@@ -181,26 +211,31 @@ export default function DashboardSettingsPage() {
               key: 'maskBalanceInHeader' as const,
               title: 'Mask USD Wallet Balance in Header',
               desc: 'Hide your exact dollar balance behind •••••• in the top navigation bar.',
+              alwaysEnabled: true,
             },
             {
               key: 'showActivityStatus' as const,
               title: 'Show Active Session Status',
               desc: 'Display active session indicator in your buyer portal.',
+              alwaysEnabled: false,
             },
             {
               key: 'emailOrderAlerts' as const,
               title: 'Order & Download Alerts',
               desc: 'Receive notifications when your order status changes or downloads become ready.',
+              alwaysEnabled: false,
             },
             {
               key: 'emailDepositAlerts' as const,
               title: 'Crypto Deposit Verification Alerts',
-              desc: 'Notify when manual deposit reviews transition to Approved or Rejected.',
+              desc: 'Notify when deposit requests transition to Approved or Rejected.',
+              alwaysEnabled: false,
             },
             {
               key: 'emailSecurityAlerts' as const,
               title: 'Security & Login Alerts',
               desc: 'Alert when new devices sign in or sessions are revoked.',
+              alwaysEnabled: false,
             },
           ].map((item) => (
             <div key={item.key} className="flex items-center justify-between gap-4 py-3.5">
@@ -211,6 +246,7 @@ export default function DashboardSettingsPage() {
               <Switch
                 aria-label={item.title}
                 checked={privacy[item.key]}
+                disabled={!item.alwaysEnabled && !signedIn}
                 onCheckedChange={(checked) => {
                   updatePrivacy({ [item.key]: checked });
                   toast.success('Privacy setting updated');
@@ -228,20 +264,20 @@ export default function DashboardSettingsPage() {
           <h2 className="font-display text-base font-semibold">Danger Zone — Account Deletion</h2>
         </div>
         <p className="text-xs leading-relaxed text-sv-on-surface-variant">
-          Permanently close your Social Vault buyer account. Please withdraw or spend remaining USD
-          wallet funds and download all .XLSX delivery files before requesting deletion.
+          Permanently close your Social Vault buyer account. Please withdraw or use remaining USD
+          wallet funds and download your order files before requesting deletion.
         </p>
         <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
           <DialogTrigger asChild>
-            <Button variant="destructive" size="sm">
+            <Button variant="destructive" size="sm" disabled={!signedIn}>
               Delete Buyer Account
             </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Confirm Account Deletion (Simulated)</DialogTitle>
+              <DialogTitle>Confirm Account Deletion</DialogTitle>
               <DialogDescription>
-                Type <strong>DELETE</strong> below to confirm closing this simulated buyer session.
+                Type <strong>DELETE</strong> below to confirm closing your account.
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 pt-2">
@@ -256,8 +292,8 @@ export default function DashboardSettingsPage() {
                 </Button>
                 <Button
                   variant="destructive"
-                  disabled={deleteConfirmText !== 'DELETE'}
-                  onClick={handleSimulatedDeletion}
+                  disabled={!signedIn || deleteConfirmText !== 'DELETE'}
+                  onClick={handleAccountDeletion}
                 >
                   Confirm Deletion
                 </Button>

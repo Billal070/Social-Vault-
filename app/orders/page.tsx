@@ -31,8 +31,11 @@ export default function OrdersHistoryPage() {
         <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-12 text-center">
           <Package className="mx-auto h-9 w-9 text-sv-on-surface-variant" />
           <h2 className="mt-3 font-display text-lg font-semibold text-sv-on-surface">
-            No orders yet
+            No orders yet.
           </h2>
+          <p className="mt-1 text-sm text-sv-on-surface-variant">
+            Completed and in-progress orders will appear here once you make a purchase.
+          </p>
           <Button asChild className="mt-5">
             <Link href="/catalog">Browse Marketplace</Link>
           </Button>

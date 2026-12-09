@@ -32,10 +32,10 @@ export default function WishlistPage() {
         <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-12 text-center">
           <Heart className="mx-auto h-8 w-8 text-sv-on-surface-variant" />
           <h2 className="mt-3 font-display text-lg font-semibold text-sv-on-surface">
-            Your wishlist is empty
+            Your wishlist is empty.
           </h2>
           <p className="mt-1 text-sm text-sv-on-surface-variant">
-            Tap the heart icon on any digital product card to save it here.
+            Save products you want to track and they will appear here.
           </p>
           <Button asChild className="mt-5">
             <Link href="/catalog">Browse Catalog</Link>

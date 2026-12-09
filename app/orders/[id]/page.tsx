@@ -11,10 +11,8 @@ import {
   LifeBuoy,
   XCircle,
 } from 'lucide-react';
-import { toast } from 'sonner';
 import { useVaultStore } from '@/store/use-vault-store';
-import { formatUsd, ORDER_TIMELINE_STAGES } from '@/lib/marketplace-logic';
-import type { OrderTimelineStage } from '@/types';
+import { formatUsd } from '@/lib/marketplace-logic';
 import { DownloadFileButton } from '@/components/orders/download-file-button';
 import { Button } from '@/components/ui/button';
 
@@ -39,7 +37,6 @@ function OrderDetailContent() {
 
   const orders = useVaultStore((s) => s.orders);
   const downloadLogs = useVaultStore((s) => s.downloadLogs);
-  const advanceSimulatedOrderStage = useVaultStore((s) => s.advanceSimulatedOrderStage);
 
   const order = orders.find((o) => o.id === params?.id);
 
@@ -76,8 +73,8 @@ function OrderDetailContent() {
                 Order #{order.id} Confirmed
               </h2>
               <p className="mt-0.5 text-xs text-sv-on-surface">
-                Simulated USD wallet payment recorded ({formatUsd(order.total)}). Your order
-                summary and optional sample download are ready below.
+                USD wallet payment recorded ({formatUsd(order.total)}). Your order summary and
+                available download are shown below.
               </p>
             </div>
           </div>
@@ -85,7 +82,7 @@ function OrderDetailContent() {
             <DownloadFileButton
               orderId={order.id}
               file={order.deliveryFile}
-              label="Download Sample File"
+              label="Download File"
             />
           )}
         </div>
@@ -167,34 +164,6 @@ function OrderDetailContent() {
                 );
               })}
             </ol>
-
-            {/* Simulated State Preview Bar */}
-            <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-low p-4 space-y-2.5">
-              <p className="text-xs font-semibold text-sv-primary">
-                Simulated Status Preview (Frontend Demo Control)
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {[...ORDER_TIMELINE_STAGES, 'Failed' as OrderTimelineStage, 'Cancelled' as OrderTimelineStage].map(
-                  (stage) => (
-                    <button
-                      key={stage}
-                      type="button"
-                      onClick={() => {
-                        advanceSimulatedOrderStage(order.id, stage);
-                        toast.info(`Simulated order status set to: ${stage}`);
-                      }}
-                      className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
-                        order.status === stage
-                          ? 'border-sv-primary bg-sv-primary-container/20 text-sv-primary'
-                          : 'border-sv-outline-variant bg-sv-surface-container text-sv-on-surface-variant hover:text-sv-on-surface'
-                      }`}
-                    >
-                      {stage}
-                    </button>
-                  ),
-                )}
-              </div>
-            </div>
           </div>
 
           {/* Items Ordered */}
@@ -239,8 +208,8 @@ function OrderDetailContent() {
                 <h2 className="font-display text-base font-semibold text-sv-on-surface">
                   Order Download (.xlsx)
                 </h2>
-                <p className="text-xs text-sv-tertiary">
-                  Sample Data Only — Click Download to Save Locally
+                <p className="text-xs text-sv-on-surface-variant">
+                  Click Download to save your order file locally
                 </p>
               </div>
             </div>
@@ -266,15 +235,13 @@ function OrderDetailContent() {
                 <DownloadFileButton
                   orderId={order.id}
                   file={order.deliveryFile}
-                  label="Download Sample File (.xlsx)"
+                  label="Download File (.xlsx)"
                   className="w-full"
                 />
               </>
             ) : (
               <p className="rounded-xl border border-sv-outline-variant bg-sv-surface-low p-4 text-xs text-sv-on-surface-variant">
-                Your download file is not available yet for status &ldquo;{order.status}&rdquo;.
-                Use the status preview control to switch to &ldquo;Delivered&rdquo; and test the
-                download button.
+                Your download file is not yet available for status &ldquo;{order.status}&rdquo;.
               </p>
             )}
           </div>

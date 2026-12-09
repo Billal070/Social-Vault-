@@ -2,8 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ChevronRight, PlusCircle } from 'lucide-react';
-import { toast } from 'sonner';
+import { ChevronRight, History, PlusCircle } from 'lucide-react';
 import { useVaultStore } from '@/store/use-vault-store';
 import { formatUsd } from '@/lib/marketplace-logic';
 import type { DepositRecord, DepositStatus } from '@/types';
@@ -43,13 +42,11 @@ function statusStyle(status: DepositStatus): string {
 
 export default function DepositHistoryPage() {
   const deposits = useVaultStore((s) => s.deposits);
-  const simulateDepositStatusChange = useVaultStore((s) => s.simulateDepositStatusChange);
 
   const [filter, setFilter] = useState<'All' | DepositStatus>('All');
   const [selected, setSelected] = useState<DepositRecord | null>(null);
 
-  const filtered =
-    filter === 'All' ? deposits : deposits.filter((d) => d.status === filter);
+  const filtered = filter === 'All' ? deposits : deposits.filter((d) => d.status === filter);
 
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-8 sm:px-6 lg:px-8">
@@ -66,8 +63,7 @@ export default function DepositHistoryPage() {
             Crypto Deposit History
           </h1>
           <p className="mt-1 text-sm text-sv-on-surface-variant">
-            Track manual verification statuses. Click any deposit to inspect details or simulate a
-            demo status transition.
+            Track the status and details of your submitted USD wallet deposits.
           </p>
         </div>
         <Button asChild>
@@ -96,58 +92,72 @@ export default function DepositHistoryPage() {
         ))}
       </div>
 
-      {/* Table */}
-      <div className="overflow-hidden rounded-xl border border-sv-outline-variant bg-sv-surface-container">
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left text-sm">
-            <thead>
-              <tr className="border-b border-sv-outline-variant bg-sv-surface-low text-xs text-sv-on-surface-variant">
-                <th className="px-5 py-3.5 font-semibold">Deposit ID</th>
-                <th className="px-5 py-3.5 font-semibold">Channel</th>
-                <th className="px-5 py-3.5 font-semibold">TxID / Hash</th>
-                <th className="px-5 py-3.5 font-semibold text-right">Amount</th>
-                <th className="px-5 py-3.5 font-semibold text-right">Credited</th>
-                <th className="px-5 py-3.5 font-semibold">Status</th>
-                <th className="px-5 py-3.5 font-semibold text-right">Details</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-sv-outline-variant">
-              {filtered.map((dep) => (
-                <tr key={dep.id} className="hover:bg-sv-surface-high/40 transition-colors">
-                  <td className="px-5 py-4 font-mono text-xs font-semibold text-sv-primary whitespace-nowrap">
-                    {dep.id}
-                  </td>
-                  <td className="px-5 py-4 text-xs text-sv-on-surface">{dep.channelLabel}</td>
-                  <td className="px-5 py-4 font-mono text-xs text-sv-on-surface-variant">
-                    {dep.txHash.slice(0, 22)}
-                    {dep.txHash.length > 22 ? '…' : ''}
-                  </td>
-                  <td className="px-5 py-4 text-right tabular-nums whitespace-nowrap">
-                    {formatUsd(dep.amountUsd)}
-                  </td>
-                  <td className="px-5 py-4 text-right font-semibold text-sv-secondary tabular-nums whitespace-nowrap">
-                    {formatUsd(dep.creditedUsd)}
-                  </td>
-                  <td className="px-5 py-4 whitespace-nowrap">
-                    <span
-                      className={`inline-flex rounded-md border px-2.5 py-0.5 text-xs font-semibold ${statusStyle(dep.status)}`}
-                    >
-                      {dep.status}
-                    </span>
-                  </td>
-                  <td className="px-5 py-4 text-right whitespace-nowrap">
-                    <Button size="sm" variant="outline" onClick={() => setSelected(dep)}>
-                      Inspect
-                    </Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {/* Table / Empty State */}
+      {filtered.length === 0 ? (
+        <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-12 text-center">
+          <History className="mx-auto h-9 w-9 text-sv-on-surface-variant" />
+          <h2 className="mt-3 font-display text-lg font-semibold text-sv-on-surface">
+            {deposits.length === 0 ? 'No deposits yet.' : `No ${filter.toLowerCase()} deposits.`}
+          </h2>
+          <p className="mt-1 text-sm text-sv-on-surface-variant">
+            {deposits.length === 0
+              ? 'Your deposit requests and confirmation statuses will appear here once payment channels are active.'
+              : 'Select another status filter to view your deposit records.'}
+          </p>
         </div>
-      </div>
+      ) : (
+        <div className="overflow-hidden rounded-xl border border-sv-outline-variant bg-sv-surface-container">
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-sv-outline-variant bg-sv-surface-low text-xs text-sv-on-surface-variant">
+                  <th className="px-5 py-3.5 font-semibold">Deposit ID</th>
+                  <th className="px-5 py-3.5 font-semibold">Channel</th>
+                  <th className="px-5 py-3.5 font-semibold">TxID / Hash</th>
+                  <th className="px-5 py-3.5 font-semibold text-right">Amount</th>
+                  <th className="px-5 py-3.5 font-semibold text-right">Credited</th>
+                  <th className="px-5 py-3.5 font-semibold">Status</th>
+                  <th className="px-5 py-3.5 font-semibold text-right">Details</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-sv-outline-variant">
+                {filtered.map((dep) => (
+                  <tr key={dep.id} className="hover:bg-sv-surface-high/40 transition-colors">
+                    <td className="px-5 py-4 font-mono text-xs font-semibold text-sv-primary whitespace-nowrap">
+                      {dep.id}
+                    </td>
+                    <td className="px-5 py-4 text-xs text-sv-on-surface">{dep.channelLabel}</td>
+                    <td className="px-5 py-4 font-mono text-xs text-sv-on-surface-variant">
+                      {dep.txHash.slice(0, 22)}
+                      {dep.txHash.length > 22 ? '…' : ''}
+                    </td>
+                    <td className="px-5 py-4 text-right tabular-nums whitespace-nowrap">
+                      {formatUsd(dep.amountUsd)}
+                    </td>
+                    <td className="px-5 py-4 text-right font-semibold text-sv-secondary tabular-nums whitespace-nowrap">
+                      {formatUsd(dep.creditedUsd)}
+                    </td>
+                    <td className="px-5 py-4 whitespace-nowrap">
+                      <span
+                        className={`inline-flex rounded-md border px-2.5 py-0.5 text-xs font-semibold ${statusStyle(dep.status)}`}
+                      >
+                        {dep.status}
+                      </span>
+                    </td>
+                    <td className="px-5 py-4 text-right whitespace-nowrap">
+                      <Button size="sm" variant="outline" onClick={() => setSelected(dep)}>
+                        Inspect
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
-      {/* Deposit Detail & Demo Status Dialog */}
+      {/* Deposit Detail Dialog */}
       <Dialog open={Boolean(selected)} onOpenChange={(open) => !open && setSelected(null)}>
         <DialogContent>
           {selected && (
@@ -192,46 +202,6 @@ export default function DepositHistoryPage() {
                       <p className="text-sv-on-surface">{selected.reviewerNote}</p>
                     </div>
                   )}
-                </div>
-
-                {/* Simulated Demo Control */}
-                <div className="space-y-2 rounded-xl border border-sv-outline-variant bg-sv-surface-lowest p-4">
-                  <p className="text-xs font-semibold text-sv-primary">
-                    Simulate Owner Review Status (Frontend Demo Only)
-                  </p>
-                  <p className="text-[11px] text-sv-on-surface-variant">
-                    Selecting &ldquo;Approved&rdquo; credits {formatUsd(selected.creditedUsd)} to
-                    your simulated USD wallet balance.
-                  </p>
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {(
-                      [
-                        'Pending',
-                        'Confirming',
-                        'Under Review',
-                        'Approved',
-                        'Rejected',
-                        'Expired',
-                      ] as DepositStatus[]
-                    ).map((st) => (
-                      <button
-                        key={st}
-                        type="button"
-                        onClick={() => {
-                          simulateDepositStatusChange(selected.id, st);
-                          setSelected({ ...selected, status: st });
-                          toast.success(`Simulated status updated to ${st}`);
-                        }}
-                        className={`rounded-lg border px-2.5 py-1 text-xs font-medium cursor-pointer ${
-                          selected.status === st
-                            ? 'border-sv-primary bg-sv-primary-container/20 text-sv-primary'
-                            : 'border-sv-outline-variant bg-sv-surface-container text-sv-on-surface-variant hover:text-sv-on-surface'
-                        }`}
-                      >
-                        {st}
-                      </button>
-                    ))}
-                  </div>
                 </div>
               </div>
             </>

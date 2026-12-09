@@ -4,9 +4,10 @@ import React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Camera, Check, Monitor, Moon, Sun } from 'lucide-react';
+import { Camera, Check, Info, Monitor, Moon, Sun, User } from 'lucide-react';
 import { toast } from 'sonner';
 import { useVaultStore } from '@/store/use-vault-store';
+import { useMounted } from '@/hooks/use-mounted';
 import type { Locale, ThemeMode } from '@/types';
 import { DashboardShell } from '@/components/dashboard/dashboard-shell';
 import { Button } from '@/components/ui/button';
@@ -26,12 +27,16 @@ const profileSchema = z.object({
 type ProfileFormValues = z.infer<typeof profileSchema>;
 
 export default function DashboardProfilePage() {
+  const mounted = useMounted();
+  const isAuthenticated = useVaultStore((s) => s.isAuthenticated);
   const profile = useVaultStore((s) => s.profile);
   const locale = useVaultStore((s) => s.locale);
   const theme = useVaultStore((s) => s.theme);
   const updateProfile = useVaultStore((s) => s.updateProfile);
   const setLocale = useVaultStore((s) => s.setLocale);
   const setTheme = useVaultStore((s) => s.setTheme);
+
+  const signedIn = mounted && isAuthenticated;
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
@@ -44,6 +49,7 @@ export default function DashboardProfilePage() {
   });
 
   const onSave = (values: ProfileFormValues) => {
+    if (!signedIn) return;
     const initials = values.fullName
       .trim()
       .split(/\s+/)
@@ -58,6 +64,7 @@ export default function DashboardProfilePage() {
   };
 
   const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!signedIn) return;
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
@@ -73,8 +80,18 @@ export default function DashboardProfilePage() {
   return (
     <DashboardShell
       title="Buyer Profile"
-      subtitle="Manage your identity, profile picture, region, language, and display theme."
+      subtitle="Manage your profile details, region, language, and display theme."
     >
+      {!signedIn && (
+        <div className="flex items-start gap-3 rounded-xl border border-sv-outline-variant bg-sv-surface-container p-4 text-sm">
+          <Info className="mt-0.5 h-5 w-5 shrink-0 text-sv-primary" />
+          <p className="text-sv-on-surface-variant">
+            You are not signed in. Account profile fields are disabled until customer authentication
+            is connected. Language and theme preferences remain available below.
+          </p>
+        </div>
+      )}
+
       <form
         onSubmit={form.handleSubmit(onSave)}
         className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-6 space-y-6"
@@ -82,28 +99,41 @@ export default function DashboardProfilePage() {
         {/* Profile Picture */}
         <div className="flex flex-wrap items-center gap-5 border-b border-sv-outline-variant pb-6">
           <div className="relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border border-sv-primary/40 bg-sv-primary-container/20 font-display text-xl font-bold text-sv-primary">
-            {profile.avatarUrl ? (
+            {signedIn && profile.avatarUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={profile.avatarUrl}
                 alt={profile.fullName}
                 className="h-full w-full object-cover"
               />
-            ) : (
+            ) : signedIn && profile.avatarInitials ? (
               profile.avatarInitials
+            ) : (
+              <User className="h-7 w-7" />
             )}
           </div>
           <div className="space-y-1.5">
-            <p className="text-sm font-semibold text-sv-on-surface">{profile.fullName}</p>
-            <p className="text-xs text-sv-on-surface-variant">
-              Member since {profile.memberSince} · @{profile.username}
+            <p className="text-sm font-semibold text-sv-on-surface">
+              {signedIn && profile.fullName ? profile.fullName : 'Guest'}
             </p>
-            <label className="inline-flex items-center gap-1.5 rounded-lg border border-sv-outline-variant bg-sv-surface-low px-3 py-1.5 text-xs font-medium text-sv-on-surface hover:border-sv-primary/40 cursor-pointer">
+            <p className="text-xs text-sv-on-surface-variant">
+              {signedIn && profile.username
+                ? `Member since ${profile.memberSince} · @${profile.username}`
+                : 'Not signed in'}
+            </p>
+            <label
+              className={`inline-flex items-center gap-1.5 rounded-lg border border-sv-outline-variant bg-sv-surface-low px-3 py-1.5 text-xs font-medium text-sv-on-surface ${
+                signedIn
+                  ? 'hover:border-sv-primary/40 cursor-pointer'
+                  : 'opacity-50 cursor-not-allowed'
+              }`}
+            >
               <Camera className="h-3.5 w-3.5" />
               Upload Profile Picture
               <input
                 type="file"
                 accept="image/*"
+                disabled={!signedIn}
                 className="sr-only"
                 onChange={handleAvatarUpload}
               />
@@ -115,7 +145,12 @@ export default function DashboardProfilePage() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="prof-name">Full Name</Label>
-            <Input id="prof-name" {...form.register('fullName')} />
+            <Input
+              id="prof-name"
+              placeholder="Your full name"
+              disabled={!signedIn}
+              {...form.register('fullName')}
+            />
             {form.formState.errors.fullName && (
               <p className="text-xs text-sv-error">{form.formState.errors.fullName.message}</p>
             )}
@@ -123,7 +158,12 @@ export default function DashboardProfilePage() {
 
           <div className="space-y-1.5">
             <Label htmlFor="prof-user">Username</Label>
-            <Input id="prof-user" {...form.register('username')} />
+            <Input
+              id="prof-user"
+              placeholder="username"
+              disabled={!signedIn}
+              {...form.register('username')}
+            />
             {form.formState.errors.username && (
               <p className="text-xs text-sv-error">{form.formState.errors.username.message}</p>
             )}
@@ -133,8 +173,9 @@ export default function DashboardProfilePage() {
             <Label htmlFor="prof-country">Country</Label>
             <select
               id="prof-country"
+              disabled={!signedIn}
               {...form.register('country')}
-              className="flex h-10 w-full rounded-lg border border-sv-outline-variant bg-sv-surface-lowest px-3 text-sm text-sv-on-surface"
+              className="flex h-10 w-full rounded-lg border border-sv-outline-variant bg-sv-surface-lowest px-3 text-sm text-sv-on-surface disabled:opacity-60"
             >
               <option value="United States">United States</option>
               <option value="Singapore">Singapore</option>
@@ -149,8 +190,9 @@ export default function DashboardProfilePage() {
             <Label htmlFor="prof-tz">Time Zone</Label>
             <select
               id="prof-tz"
+              disabled={!signedIn}
               {...form.register('timezone')}
-              className="flex h-10 w-full rounded-lg border border-sv-outline-variant bg-sv-surface-lowest px-3 text-sm text-sv-on-surface"
+              className="flex h-10 w-full rounded-lg border border-sv-outline-variant bg-sv-surface-lowest px-3 text-sm text-sv-on-surface disabled:opacity-60"
             >
               <option value="America/New_York (UTC-5)">America/New_York (UTC-5)</option>
               <option value="America/Los_Angeles (UTC-8)">America/Los_Angeles (UTC-8)</option>
@@ -197,34 +239,36 @@ export default function DashboardProfilePage() {
                 { id: 'dark', label: 'Dark', icon: Moon },
                 { id: 'light', label: 'Light', icon: Sun },
                 { id: 'system', label: 'System', icon: Monitor },
-              ] as { id: ThemeMode; label: string; icon: React.ComponentType<{ className?: string }> }[]).map(
-                (t) => {
-                  const Icon = t.icon;
-                  return (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => {
-                        setTheme(t.id);
-                        toast.success(`Theme set to ${t.label}`);
-                      }}
-                      className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold cursor-pointer ${
-                        theme === t.id
-                          ? 'border-sv-primary bg-sv-primary-container/20 text-sv-primary'
-                          : 'border-sv-outline-variant bg-sv-surface-lowest text-sv-on-surface-variant'
-                      }`}
-                    >
-                      <Icon className="h-3.5 w-3.5" />
-                      {t.label}
-                    </button>
-                  );
-                },
-              )}
+              ] as {
+                id: ThemeMode;
+                label: string;
+                icon: React.ComponentType<{ className?: string }>;
+              }[]).map((t) => {
+                const Icon = t.icon;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => {
+                      setTheme(t.id);
+                      toast.success(`Theme set to ${t.label}`);
+                    }}
+                    className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold cursor-pointer ${
+                      theme === t.id
+                        ? 'border-sv-primary bg-sv-primary-container/20 text-sv-primary'
+                        : 'border-sv-outline-variant bg-sv-surface-lowest text-sv-on-surface-variant'
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                    {t.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
 
-        <Button type="submit">
+        <Button type="submit" disabled={!signedIn}>
           <Check className="h-4 w-4" />
           Save Profile Changes
         </Button>

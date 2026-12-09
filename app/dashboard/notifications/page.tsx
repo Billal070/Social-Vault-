@@ -68,8 +68,13 @@ export default function DashboardNotificationsPage() {
         {visible.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-14 text-center">
             <Bell className="h-8 w-8 text-sv-on-surface-variant" />
-            <p className="mt-2 text-sm text-sv-on-surface-variant">
-              No notifications in this category.
+            <p className="mt-3 font-display text-base font-semibold text-sv-on-surface">
+              {notifications.length === 0
+                ? "You're all caught up."
+                : 'No notifications in this category.'}
+            </p>
+            <p className="mt-1 text-xs text-sv-on-surface-variant">
+              Order updates, deposit confirmations, and support replies will appear here.
             </p>
           </div>
         ) : (

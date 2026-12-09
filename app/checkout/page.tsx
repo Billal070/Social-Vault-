@@ -15,6 +15,7 @@ import {
 import { toast } from 'sonner';
 import { COUPONS, PRODUCTS } from '@/data/mock-data';
 import { useVaultStore } from '@/store/use-vault-store';
+import { useMounted } from '@/hooks/use-mounted';
 import { useT } from '@/hooks/use-t';
 import {
   calculateCartSummary,
@@ -29,11 +30,14 @@ export default function CheckoutPage() {
   const { t } = useT();
   const router = useRouter();
 
+  const mounted = useMounted();
+  const isAuthenticated = useVaultStore((s) => s.isAuthenticated);
   const cart = useVaultStore((s) => s.cart);
   const couponCode = useVaultStore((s) => s.couponCode);
   const walletAvailableUsd = useVaultStore((s) => s.walletAvailableUsd);
   const setCouponCode = useVaultStore((s) => s.setCouponCode);
   const completeSimulatedCheckout = useVaultStore((s) => s.completeSimulatedCheckout);
+  const signedIn = mounted && isAuthenticated;
 
   const [promoInput, setPromoInput] = useState(couponCode ?? '');
   const [termsAccepted, setTermsAccepted] = useState(false);
@@ -62,8 +66,12 @@ export default function CheckoutPage() {
   };
 
   const handleConfirmPurchase = () => {
+    if (!signedIn) {
+      toast.error('Checkout is currently unavailable while account and payment services are not connected.');
+      return;
+    }
     if (!termsAccepted) {
-      toast.error('Please accept the Terms of Service and simulated checkout notice.');
+      toast.error('Please accept the Terms of Service before confirming.');
       return;
     }
     setSubmitting(true);
@@ -117,7 +125,7 @@ export default function CheckoutPage() {
         </div>
         <span className="inline-flex items-center gap-1.5 self-start rounded-lg border border-sv-primary/35 bg-sv-primary-container/10 px-3 py-1 text-xs font-semibold text-sv-primary sm:self-auto">
           <Lock className="h-3.5 w-3.5" />
-          Simulated Wallet Checkout
+          USD Wallet Checkout
         </span>
       </div>
 
@@ -192,7 +200,7 @@ export default function CheckoutPage() {
             <Input
               value={promoInput}
               onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
-              placeholder="Coupon code (VAULT10, FBPRO15, WELCOME5)"
+              placeholder="Enter coupon code"
               className="flex-1 font-mono text-xs uppercase"
             />
             <Button type="submit" variant="secondary">
@@ -245,15 +253,17 @@ export default function CheckoutPage() {
               <div className="flex items-center justify-between">
                 <span className="text-sv-on-surface-variant">Current Wallet Balance</span>
                 <span className="font-bold text-sv-secondary tabular-nums">
-                  {formatUsd(walletAvailableUsd)}
+                  {signedIn ? formatUsd(walletAvailableUsd) : '—'}
                 </span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-sv-on-surface-variant">Estimated Remaining Balance</span>
                 <span className="font-semibold text-sv-on-surface tabular-nums">
-                  {summary.canAffordWithWallet
-                    ? formatUsd(summary.estimatedRemainingBalance)
-                    : '$0.00 (Insufficient)'}
+                  {!signedIn
+                    ? '—'
+                    : summary.canAffordWithWallet
+                      ? formatUsd(summary.estimatedRemainingBalance)
+                      : '$0.00 (Insufficient)'}
                 </span>
               </div>
             </div>
@@ -283,14 +293,18 @@ export default function CheckoutPage() {
               <Button
                 size="lg"
                 className="w-full"
-                disabled={!termsAccepted || !stockChecked || summary.hasStockIssue || submitting}
+                disabled={
+                  !signedIn || !termsAccepted || !stockChecked || summary.hasStockIssue || submitting
+                }
                 onClick={handleConfirmPurchase}
               >
                 <ShieldCheck className="h-4 w-4" />
                 <span>
-                  {submitting
-                    ? 'Processing Simulated Order...'
-                    : `Pay ${formatUsd(summary.total)} with Wallet`}
+                  {!signedIn
+                    ? 'Checkout Currently Unavailable'
+                    : submitting
+                      ? 'Processing Order...'
+                      : `Pay ${formatUsd(summary.total)} with Wallet`}
                 </span>
               </Button>
             )}

@@ -2,18 +2,34 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ArrowDownLeft, ArrowUpRight, History, Lock, PlusCircle, Wallet } from 'lucide-react';
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  History,
+  Info,
+  Lock,
+  PlusCircle,
+  Wallet,
+} from 'lucide-react';
 import { useVaultStore } from '@/store/use-vault-store';
+import { useMounted } from '@/hooks/use-mounted';
 import { useT } from '@/hooks/use-t';
 import { formatUsd } from '@/lib/marketplace-logic';
 import { Button } from '@/components/ui/button';
 
 export default function WalletOverviewPage() {
   const { t } = useT();
+  const mounted = useMounted();
+  const isAuthenticated = useVaultStore((s) => s.isAuthenticated);
   const walletAvailableUsd = useVaultStore((s) => s.walletAvailableUsd);
   const walletReservedUsd = useVaultStore((s) => s.walletReservedUsd);
   const deposits = useVaultStore((s) => s.deposits);
   const transactions = useVaultStore((s) => s.transactions);
+
+  const signedIn = mounted && isAuthenticated;
+  const pendingDepositsCount = signedIn
+    ? deposits.filter((d) => ['Pending', 'Confirming', 'Under Review'].includes(d.status)).length
+    : 0;
 
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 space-y-8 px-4 py-8 sm:px-6 lg:px-8">
@@ -23,7 +39,7 @@ export default function WalletOverviewPage() {
             {t('wallet_title')}
           </h1>
           <p className="mt-1 text-sm text-sv-on-surface-variant">
-            Manage your internal USD balance, crypto deposit submissions, and transaction ledger.
+            Manage your USD wallet balance, deposit requests, and transaction history.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
@@ -42,6 +58,17 @@ export default function WalletOverviewPage() {
         </div>
       </div>
 
+      {!signedIn && (
+        <div className="flex items-start gap-3 rounded-xl border border-sv-outline-variant bg-sv-surface-container p-4 text-sm">
+          <Info className="mt-0.5 h-5 w-5 shrink-0 text-sv-primary" />
+          <p className="text-sv-on-surface-variant">
+            Account wallet information is currently unavailable. Sign in once customer account and
+            payment services are connected to view your USD balance, deposits, and transaction
+            ledger.
+          </p>
+        </div>
+      )}
+
       {/* KPI Balance Cards */}
       <section className="grid grid-cols-1 gap-6 md:grid-cols-3">
         <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-6 space-y-3">
@@ -52,10 +79,12 @@ export default function WalletOverviewPage() {
             <Wallet className="h-5 w-5 text-sv-secondary" />
           </div>
           <p className="font-display text-3xl font-bold text-sv-secondary tabular-nums">
-            {formatUsd(walletAvailableUsd)}
+            {signedIn ? formatUsd(walletAvailableUsd) : '—'}
           </p>
           <p className="text-xs text-sv-on-surface-variant">
-            USD currency only · Ready for instant checkout
+            {signedIn
+              ? 'USD currency only · Ready for checkout'
+              : 'Wallet balance unavailable until signed in'}
           </p>
         </div>
 
@@ -67,10 +96,10 @@ export default function WalletOverviewPage() {
             <Lock className="h-5 w-5 text-sv-primary" />
           </div>
           <p className="font-display text-3xl font-bold text-sv-on-surface tabular-nums">
-            {formatUsd(walletReservedUsd)}
+            {signedIn ? formatUsd(walletReservedUsd) : '—'}
           </p>
           <p className="text-xs text-sv-on-surface-variant">
-            Temporarily reserved for orders currently in progress
+            Funds reserved for orders currently in progress
           </p>
         </div>
 
@@ -82,14 +111,10 @@ export default function WalletOverviewPage() {
             <History className="h-5 w-5 text-sv-tertiary" />
           </div>
           <p className="font-display text-3xl font-bold text-sv-on-surface tabular-nums">
-            {
-              deposits.filter((d) =>
-                ['Pending', 'Confirming', 'Under Review'].includes(d.status),
-              ).length
-            }
+            {pendingDepositsCount}
           </p>
           <p className="text-xs text-sv-on-surface-variant">
-            Minimum deposit $0.20 USD · Manual owner verification
+            Deposit requests currently awaiting confirmation
           </p>
         </div>
       </section>
@@ -102,35 +127,47 @@ export default function WalletOverviewPage() {
             <h2 className="font-display text-base font-semibold text-sv-on-surface">
               Recent Crypto Deposits
             </h2>
-            <Link href="/wallet/deposits" className="text-xs font-semibold text-sv-primary hover:underline">
+            <Link
+              href="/wallet/deposits"
+              className="text-xs font-semibold text-sv-primary hover:underline"
+            >
               All Deposits
             </Link>
           </div>
-          <div className="divide-y divide-sv-outline-variant">
-            {deposits.slice(0, 4).map((dep) => (
-              <div key={dep.id} className="flex items-center justify-between gap-4 px-6 py-4">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-semibold text-sv-on-surface">
-                      {dep.id}
-                    </span>
-                    <span className="text-xs font-medium text-sv-primary">{dep.status}</span>
+          {!signedIn || deposits.length === 0 ? (
+            <div className="px-6 py-10 text-center">
+              <p className="text-sm font-medium text-sv-on-surface">No deposits yet.</p>
+              <p className="mt-1 text-xs text-sv-on-surface-variant">
+                Your wallet deposit records will appear here once payment channels are active.
+              </p>
+            </div>
+          ) : (
+            <div className="divide-y divide-sv-outline-variant">
+              {deposits.slice(0, 4).map((dep) => (
+                <div key={dep.id} className="flex items-center justify-between gap-4 px-6 py-4">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-xs font-semibold text-sv-on-surface">
+                        {dep.id}
+                      </span>
+                      <span className="text-xs font-medium text-sv-primary">{dep.status}</span>
+                    </div>
+                    <p className="mt-0.5 truncate text-xs text-sv-on-surface-variant">
+                      {dep.channelLabel}
+                    </p>
                   </div>
-                  <p className="mt-0.5 truncate text-xs text-sv-on-surface-variant">
-                    {dep.channelLabel}
-                  </p>
+                  <div className="text-right shrink-0">
+                    <p className="text-sm font-semibold text-sv-secondary tabular-nums">
+                      +{formatUsd(dep.creditedUsd)}
+                    </p>
+                    <p className="text-[11px] text-sv-on-surface-variant tabular-nums">
+                      Sent {formatUsd(dep.amountUsd)}
+                    </p>
+                  </div>
                 </div>
-                <div className="text-right shrink-0">
-                  <p className="text-sm font-semibold text-sv-secondary tabular-nums">
-                    +{formatUsd(dep.creditedUsd)}
-                  </p>
-                  <p className="text-[11px] text-sv-on-surface-variant tabular-nums">
-                    Sent {formatUsd(dep.amountUsd)}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Recent Transactions */}
@@ -146,41 +183,52 @@ export default function WalletOverviewPage() {
               Full Ledger
             </Link>
           </div>
-          <div className="divide-y divide-sv-outline-variant">
-            {transactions.slice(0, 4).map((txn) => (
-              <div key={txn.id} className="flex items-center justify-between gap-4 px-6 py-4">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div
-                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
-                      txn.amountUsd >= 0
-                        ? 'border-sv-secondary/30 bg-sv-secondary/10 text-sv-secondary'
-                        : 'border-sv-outline-variant bg-sv-surface-low text-sv-on-surface-variant'
+          {!signedIn || transactions.length === 0 ? (
+            <div className="px-6 py-10 text-center">
+              <p className="text-sm font-medium text-sv-on-surface">No transactions yet.</p>
+              <p className="mt-1 text-xs text-sv-on-surface-variant">
+                Approved deposits, order purchases, and account refunds will appear here.
+              </p>
+            </div>
+          ) : (
+            <div className="divide-y divide-sv-outline-variant">
+              {transactions.slice(0, 4).map((txn) => (
+                <div key={txn.id} className="flex items-center justify-between gap-4 px-6 py-4">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
+                        txn.amountUsd >= 0
+                          ? 'border-sv-secondary/30 bg-sv-secondary/10 text-sv-secondary'
+                          : 'border-sv-outline-variant bg-sv-surface-low text-sv-on-surface-variant'
+                      }`}
+                    >
+                      {txn.amountUsd >= 0 ? (
+                        <ArrowDownLeft className="h-4 w-4" />
+                      ) : (
+                        <ArrowUpRight className="h-4 w-4" />
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-sv-on-surface">
+                        {txn.title}
+                      </p>
+                      <p className="text-xs text-sv-on-surface-variant">
+                        {txn.method} · {new Date(txn.createdAt).toLocaleDateString()}
+                      </p>
+                    </div>
+                  </div>
+                  <span
+                    className={`shrink-0 text-sm font-semibold tabular-nums ${
+                      txn.amountUsd >= 0 ? 'text-sv-secondary' : 'text-sv-on-surface'
                     }`}
                   >
-                    {txn.amountUsd >= 0 ? (
-                      <ArrowDownLeft className="h-4 w-4" />
-                    ) : (
-                      <ArrowUpRight className="h-4 w-4" />
-                    )}
-                  </div>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-sv-on-surface">{txn.title}</p>
-                    <p className="text-xs text-sv-on-surface-variant">
-                      {txn.method} · {new Date(txn.createdAt).toLocaleDateString()}
-                    </p>
-                  </div>
+                    {txn.amountUsd >= 0 ? '+' : ''}
+                    {formatUsd(txn.amountUsd)}
+                  </span>
                 </div>
-                <span
-                  className={`shrink-0 text-sm font-semibold tabular-nums ${
-                    txn.amountUsd >= 0 ? 'text-sv-secondary' : 'text-sv-on-surface'
-                  }`}
-                >
-                  {txn.amountUsd >= 0 ? '+' : ''}
-                  {formatUsd(txn.amountUsd)}
-                </span>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
     </main>

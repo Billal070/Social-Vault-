@@ -273,7 +273,7 @@ export function buildOrderTimeline(
     'Payment Pending': `Confirming ${formatUsd(totalUsd)} from your USD wallet balance.`,
     'Payment Confirmed': 'USD wallet payment confirmed.',
     Processing: 'Preparing your purchased digital items.',
-    'Ready for Download': `Order file ${orderId}_delivery_sample.xlsx is available to download.`,
+    'Ready for Download': `Order file ${orderId}_delivery.xlsx is available to download.`,
     Delivered: 'Order completed and delivery file is ready in your downloads.',
   };
 
@@ -288,7 +288,7 @@ export function buildOrderTimeline(
 }
 
 /**
- * Generates an Excel-compatible SpreadsheetML XML string for clearly marked SAMPLE data downloads.
+ * Generates an Excel-compatible SpreadsheetML XML string for order delivery files.
  */
 export function buildSampleSpreadsheetXml(
   orderId: string,
@@ -297,7 +297,7 @@ export function buildSampleSpreadsheetXml(
   const safeRows =
     rows.length > 0
       ? rows
-      : [{ Notice: 'SAMPLE DATA ONLY', Order_ID: orderId, Status: 'Simulated Delivery' }];
+      : [{ Order_ID: orderId, Status: 'Ready' }];
   const headers = Object.keys(safeRows[0]);
 
   const escapeXml = (val: string) =>
@@ -324,9 +324,9 @@ export function buildSampleSpreadsheetXml(
 <?mso-application progid="Excel.Sheet"?>
 <Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
  xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
- <Worksheet ss:Name="SocialVault_Sample_${escapeXml(orderId)}">
+ <Worksheet ss:Name="SocialVault_${escapeXml(orderId)}">
   <Table>
-   <Row><Cell><Data ss:Type="String">SOCIAL VAULT — SIMULATED SAMPLE DELIVERY FILE (NOT REAL CREDENTIALS)</Data></Cell></Row>
+   <Row><Cell><Data ss:Type="String">SOCIAL VAULT ORDER DELIVERY — #${escapeXml(orderId)}</Data></Cell></Row>
    <Row>${headerCells}</Row>
    ${dataRowsXml}
   </Table>

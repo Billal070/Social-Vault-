@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -12,12 +11,12 @@ import {
   Eye,
   EyeOff,
   FileSpreadsheet,
+  Info,
   Lock,
   ShieldCheck,
   Wallet,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { useVaultStore } from '@/store/use-vault-store';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -79,8 +78,8 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
               High-trust digital marketplace for verified assets.
             </h1>
             <p className="text-sm leading-relaxed text-sv-on-surface-variant">
-              Manage your USD wallet balance, track cryptocurrency deposits starting from $0.20,
-              and access all your purchased orders and downloads from one account.
+              Manage your USD wallet balance, track cryptocurrency deposits, and access all your
+              purchased orders and downloads from one account.
             </p>
           </div>
 
@@ -95,7 +94,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
               {
                 icon: Lock,
                 title: 'Clear Deposit Tracking',
-                desc: 'Submit your transaction reference and monitor every deposit status in real time.',
+                desc: 'Submit your transaction reference and monitor every deposit status clearly.',
                 accent: 'text-sv-primary bg-sv-primary-container/15',
               },
               {
@@ -129,7 +128,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <p className="mt-10 text-xs text-sv-on-surface-variant">
-          © 2026 Social Vault · Frontend Buyer Simulation · USD Wallet Only
+          © {new Date().getFullYear()} Social Vault · Digital Marketplace · Currency: USD ($)
         </p>
       </aside>
 
@@ -142,19 +141,15 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
 }
 
 export function AuthSplitView({ defaultMode }: { defaultMode: 'sign-in' | 'register' }) {
-  const router = useRouter();
-  const signInDemo = useVaultStore((s) => s.signInDemo);
-  const registerDemo = useVaultStore((s) => s.registerDemo);
-
   const [mode, setMode] = useState<'sign-in' | 'register'>(defaultMode);
   const [showPassword, setShowPassword] = useState(false);
 
   const signInForm = useForm<SignInFormValues>({
     resolver: zodResolver(signInSchema),
     defaultValues: {
-      email: 'alex.mercer@vaultbuyer.demo',
-      password: 'Password123!',
-      remember: true,
+      email: '',
+      password: '',
+      remember: false,
     },
   });
 
@@ -169,16 +164,12 @@ export function AuthSplitView({ defaultMode }: { defaultMode: 'sign-in' | 'regis
     },
   });
 
-  const onSignIn = (values: SignInFormValues) => {
-    signInDemo(values.email);
-    toast.success('Signed in to your Social Vault buyer account (Simulated)');
-    router.push('/dashboard');
+  const onSignIn = () => {
+    toast.info('Account sign-in is currently unavailable while authentication services are being configured.');
   };
 
-  const onRegister = (values: RegisterFormValues) => {
-    registerDemo(values.fullName, values.email);
-    toast.success('Buyer account created and signed in (Simulated)');
-    router.push('/dashboard');
+  const onRegister = () => {
+    toast.info('Account registration is currently unavailable while authentication services are being configured.');
   };
 
   return (
@@ -210,6 +201,14 @@ export function AuthSplitView({ defaultMode }: { defaultMode: 'sign-in' | 'regis
           </button>
         </div>
 
+        <div className="flex items-start gap-2.5 rounded-xl border border-sv-outline-variant bg-sv-surface-low p-3.5 text-xs text-sv-on-surface-variant">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-sv-primary" />
+          <p>
+            Account authentication is temporarily unavailable while account services are being
+            connected. You can continue browsing the marketplace in the meantime.
+          </p>
+        </div>
+
         {mode === 'sign-in' ? (
           <form onSubmit={signInForm.handleSubmit(onSignIn)} className="space-y-4">
             <div>
@@ -226,7 +225,8 @@ export function AuthSplitView({ defaultMode }: { defaultMode: 'sign-in' | 'regis
               <Input
                 id="signin-email"
                 type="email"
-                placeholder="you@domain.com"
+                disabled
+                placeholder="you@example.com"
                 {...signInForm.register('email')}
               />
               {signInForm.formState.errors.email && (
@@ -250,6 +250,7 @@ export function AuthSplitView({ defaultMode }: { defaultMode: 'sign-in' | 'regis
                 <Input
                   id="signin-password"
                   type={showPassword ? 'text' : 'password'}
+                  disabled
                   placeholder="••••••••"
                   className="pr-10"
                   {...signInForm.register('password')}
@@ -270,15 +271,16 @@ export function AuthSplitView({ defaultMode }: { defaultMode: 'sign-in' | 'regis
               )}
             </div>
 
-            <label className="flex items-center gap-2.5 text-xs text-sv-on-surface-variant cursor-pointer">
+            <label className="flex items-center gap-2.5 text-xs text-sv-on-surface-variant">
               <Checkbox
+                disabled
                 checked={!!signInForm.watch('remember')}
                 onCheckedChange={(v) => signInForm.setValue('remember', v === true)}
               />
               Remember this browser session
             </label>
 
-            <Button type="submit" size="lg" className="w-full">
+            <Button type="submit" size="lg" className="w-full" disabled>
               Sign In to Vault
               <ArrowRight className="h-4 w-4" />
             </Button>
@@ -301,7 +303,7 @@ export function AuthSplitView({ defaultMode }: { defaultMode: 'sign-in' | 'regis
                 Create Buyer Account
               </h2>
               <p className="mt-1 text-xs text-sv-on-surface-variant">
-                Buyer accounts are private. No seller listings or third-party vendors.
+                Create a private account to manage your wallet, orders, and downloads.
               </p>
             </div>
 
@@ -309,7 +311,8 @@ export function AuthSplitView({ defaultMode }: { defaultMode: 'sign-in' | 'regis
               <Label htmlFor="reg-name">Full Name</Label>
               <Input
                 id="reg-name"
-                placeholder="Alex Mercer"
+                disabled
+                placeholder="Your full name"
                 {...registerForm.register('fullName')}
               />
               {registerForm.formState.errors.fullName && (
@@ -324,7 +327,8 @@ export function AuthSplitView({ defaultMode }: { defaultMode: 'sign-in' | 'regis
               <Input
                 id="reg-email"
                 type="email"
-                placeholder="alex@company.com"
+                disabled
+                placeholder="you@example.com"
                 {...registerForm.register('email')}
               />
               {registerForm.formState.errors.email && (
@@ -340,6 +344,7 @@ export function AuthSplitView({ defaultMode }: { defaultMode: 'sign-in' | 'regis
                 <Input
                   id="reg-pass"
                   type={showPassword ? 'text' : 'password'}
+                  disabled
                   placeholder="Min 8 chars"
                   {...registerForm.register('password')}
                 />
@@ -354,6 +359,7 @@ export function AuthSplitView({ defaultMode }: { defaultMode: 'sign-in' | 'regis
                 <Input
                   id="reg-confirm"
                   type={showPassword ? 'text' : 'password'}
+                  disabled
                   placeholder="Repeat password"
                   {...registerForm.register('confirmPassword')}
                 />
@@ -365,8 +371,9 @@ export function AuthSplitView({ defaultMode }: { defaultMode: 'sign-in' | 'regis
               </div>
             </div>
 
-            <label className="flex items-start gap-2.5 text-xs text-sv-on-surface-variant cursor-pointer">
+            <label className="flex items-start gap-2.5 text-xs text-sv-on-surface-variant">
               <Checkbox
+                disabled
                 checked={!!registerForm.watch('acceptTerms')}
                 onCheckedChange={(v) =>
                   registerForm.setValue('acceptTerms', v === true, { shouldValidate: true })
@@ -383,7 +390,7 @@ export function AuthSplitView({ defaultMode }: { defaultMode: 'sign-in' | 'regis
               </p>
             )}
 
-            <Button type="submit" size="lg" className="w-full">
+            <Button type="submit" size="lg" className="w-full" disabled>
               Create Buyer Account
               <ArrowRight className="h-4 w-4" />
             </Button>

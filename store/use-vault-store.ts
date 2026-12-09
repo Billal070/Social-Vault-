@@ -3,7 +3,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import {
-  COUPONS,
   INITIAL_ACTIVE_SESSIONS,
   INITIAL_DEPOSITS,
   INITIAL_DOWNLOAD_LOGS,
@@ -16,15 +15,8 @@ import {
   INITIAL_REVIEWS,
   INITIAL_TICKETS,
   INITIAL_TRANSACTIONS,
-  PLACEHOLDER_CRYPTO_CHANNELS,
   PRODUCTS,
 } from '@/data/mock-data';
-import {
-  buildOrderTimeline,
-  calculateCartSummary,
-  calculateDepositPreview,
-  roundUsd,
-} from '@/lib/marketplace-logic';
 import type {
   ActiveSessionItem,
   CartItem,
@@ -52,7 +44,7 @@ interface VaultState {
   locale: Locale;
   theme: ThemeMode;
 
-  // Simulated Auth
+  // Account State
   isAuthenticated: boolean;
   profile: UserProfile;
   privacy: PrivacySettings;
@@ -147,7 +139,7 @@ interface VaultState {
     relatedOrderId?: string;
     message: string;
     attachmentName?: string;
-  }) => SupportTicket;
+  }) => SupportTicket | null;
   replySupportTicket: (ticketId: string, body: string, attachmentName?: string) => void;
   closeSupportTicket: (ticketId: string) => void;
 }
@@ -158,28 +150,21 @@ export const useVaultStore = create<VaultState>()(
       locale: 'en',
       theme: 'dark',
 
-      isAuthenticated: true,
+      isAuthenticated: false,
       profile: INITIAL_PROFILE,
       privacy: INITIAL_PRIVACY,
       loginActivity: INITIAL_LOGIN_ACTIVITY,
       activeSessions: INITIAL_ACTIVE_SESSIONS,
 
-      cart: [
-        { productId: 'prod-fb-bm5-verified', variantId: 'var-bm5-std', quantity: 1 },
-        { productId: 'prod-fb-aged-2018-pack', variantId: 'var-aged-single', quantity: 1 },
-      ],
+      cart: [],
       savedForLater: [],
-      couponCode: 'VAULT10',
-      wishlist: ['prod-fb-bm10-agency', 'prod-fb-page-10k'],
-      recentlyViewed: [
-        'prod-fb-bm5-verified',
-        'prod-fb-aged-2018-pack',
-        'prod-fb-reinstated-profile',
-      ],
-      searchHistory: ['BM5', 'Aged 2018 Profile', 'Facebook Ad Account'],
+      couponCode: null,
+      wishlist: [],
+      recentlyViewed: [],
+      searchHistory: [],
 
-      walletAvailableUsd: 248.5,
-      walletReservedUsd: 48.0,
+      walletAvailableUsd: 0,
+      walletReservedUsd: 0,
       deposits: INITIAL_DEPOSITS,
       transactions: INITIAL_TRANSACTIONS,
 
@@ -194,59 +179,13 @@ export const useVaultStore = create<VaultState>()(
       setLocale: (locale) => set({ locale }),
       setTheme: (theme) => set({ theme }),
 
-      signInDemo: (email) =>
-        set((state) => ({
-          isAuthenticated: true,
-          profile: {
-            ...state.profile,
-            email: email.trim() || state.profile.email,
-          },
-          loginActivity: [
-            {
-              id: `log-${Date.now()}`,
-              device: 'Current Browser Session',
-              browser: 'Web Client (Simulated)',
-              location: state.profile.country,
-              ipMasked: '127.0.•••.1',
-              timestamp: new Date().toISOString(),
-              status: 'Success',
-            },
-            ...state.loginActivity,
-          ],
-        })),
+      signInDemo: () => {
+        // Authentication requires a connected backend service.
+      },
 
-      registerDemo: (fullName, email) =>
-        set((state) => {
-          const cleanName = fullName.trim() || 'Vault Buyer';
-          const initials = cleanName
-            .split(/\s+/)
-            .map((p) => p[0]?.toUpperCase() ?? '')
-            .join('')
-            .slice(0, 2);
-          return {
-            isAuthenticated: true,
-            profile: {
-              ...state.profile,
-              fullName: cleanName,
-              username: cleanName.toLowerCase().replace(/[^a-z0-9]/g, '_') || 'vault_buyer',
-              email: email.trim(),
-              avatarInitials: initials || 'VB',
-              memberSince: new Date().toISOString().slice(0, 10),
-            },
-            notifications: [
-              {
-                id: `notif-${Date.now()}`,
-                category: 'Security',
-                title: 'Welcome to Social Vault',
-                message: 'Your simulated buyer account is active and ready to browse or deposit.',
-                createdAt: new Date().toISOString(),
-                read: false,
-                href: '/dashboard',
-              },
-              ...state.notifications,
-            ],
-          };
-        }),
+      registerDemo: () => {
+        // Account registration requires a connected backend service.
+      },
 
       signOutDemo: () => set({ isAuthenticated: false }),
 
@@ -398,160 +337,14 @@ export const useVaultStore = create<VaultState>()(
 
       clearSearchHistory: () => set({ searchHistory: [] }),
 
-      completeSimulatedCheckout: () => {
-        const state = get();
-        const summary = calculateCartSummary({
-          items: state.cart,
-          products: PRODUCTS,
-          coupons: COUPONS,
-          couponCode: state.couponCode,
-          walletAvailableUsd: state.walletAvailableUsd,
-        });
+      completeSimulatedCheckout: () => ({
+        ok: false,
+        error: 'Checkout is currently unavailable while wallet services are being configured.',
+      }),
 
-        if (summary.lines.length === 0) {
-          return { ok: false, error: 'Your shopping cart is empty.' };
-        }
-        if (summary.hasStockIssue) {
-          return {
-            ok: false,
-            error: 'One or more cart items exceed current stock availability.',
-          };
-        }
-        if (!summary.canAffordWithWallet) {
-          return {
-            ok: false,
-            error: 'Insufficient USD wallet balance. Please deposit funds first.',
-          };
-        }
-
-        const now = new Date().toISOString();
-        const orderNum = Math.floor(9000 + Math.random() * 900);
-        const orderId = `SV-${orderNum}`;
-        const txnId = `TXN-${Math.floor(91000 + Math.random() * 8000)}`;
-        const newBalance = roundUsd(state.walletAvailableUsd - summary.total);
-
-        const orderItems = summary.lines.map((line) => ({
-          productId: line.product.id,
-          productSlug: line.product.slug,
-          productName: line.product.name,
-          variantId: line.variantId,
-          variantName: line.variantName,
-          sku: line.sku,
-          quantity: line.quantity,
-          unitPrice: line.unitPrice,
-          lineTotal: line.lineTotal,
-          image: line.product.images[0],
-        }));
-
-        const sampleRows = orderItems.flatMap((item) =>
-          Array.from({ length: item.quantity }).map((_, idx) => ({
-            Notice: 'SAMPLE DATA ONLY — SIMULATED DELIVERY',
-            Order_ID: orderId,
-            Product: item.productName,
-            SKU: item.sku,
-            Asset_Reference: `SAMPLE-${item.sku}-${idx + 1}`,
-            Access_Token: `DEMO-TOKEN-${orderNum}-${idx + 1}`,
-            Status: 'Sample Order Ready',
-          })),
-        );
-
-        const newOrder: Order = {
-          id: orderId,
-          transactionRef: txnId,
-          createdAt: now,
-          status: 'Delivered',
-          items: orderItems,
-          subtotal: summary.subtotal,
-          discount: summary.discount,
-          couponCode: summary.appliedCoupon?.code,
-          total: summary.total,
-          timeline: buildOrderTimeline('Delivered', now, orderId, summary.total),
-          deliveryFile: {
-            id: `FILE-${orderNum}`,
-            orderId,
-            fileName: `${orderId}_delivery_sample.xlsx`,
-            format: '.xlsx',
-            generatedAt: now,
-            fileSize: `${(12.4 + sampleRows.length * 1.8).toFixed(1)} KB`,
-            downloadCount: 0,
-            sampleRows,
-          },
-        };
-
-        const newTxn: WalletTransaction = {
-          id: txnId,
-          type: 'purchase',
-          title: `Order #${orderId} Payment`,
-          referenceId: orderId,
-          amountUsd: -summary.total,
-          balanceAfterUsd: newBalance,
-          status: 'Completed',
-          createdAt: now,
-          method: 'Internal USD Wallet',
-        };
-
-        const newNotif: NotificationItem = {
-          id: `notif-${Date.now()}`,
-          category: 'Delivery',
-          title: `Order #${orderId} Delivered`,
-          message: `Simulated purchase settled ($${summary.total.toFixed(2)}). Your sample .xlsx file is ready.`,
-          createdAt: now,
-          read: false,
-          href: `/orders/${orderId}`,
-        };
-
-        set({
-          walletAvailableUsd: newBalance,
-          cart: [],
-          couponCode: null,
-          orders: [newOrder, ...state.orders],
-          transactions: [newTxn, ...state.transactions],
-          notifications: [newNotif, ...state.notifications],
-        });
-
-        return { ok: true, orderId };
+      advanceSimulatedOrderStage: () => {
+        // Order status updates are managed by the server once orders are live.
       },
-
-      advanceSimulatedOrderStage: (orderId, targetStage) =>
-        set((state) => {
-          const now = new Date().toISOString();
-          return {
-            orders: state.orders.map((order) => {
-              if (order.id !== orderId) return order;
-              const nextTimeline = buildOrderTimeline(
-                targetStage,
-                now,
-                order.id,
-                order.total,
-              );
-              const needsFile =
-                (targetStage === 'Ready for Download' || targetStage === 'Delivered') &&
-                !order.deliveryFile;
-              return {
-                ...order,
-                status: targetStage,
-                timeline: nextTimeline,
-                deliveryFile: needsFile
-                  ? {
-                      id: `FILE-${order.id}`,
-                      orderId: order.id,
-                      fileName: `${order.id}_delivery_sample.xlsx`,
-                      format: '.xlsx',
-                      generatedAt: now,
-                      fileSize: '15.0 KB',
-                      downloadCount: 0,
-                      sampleRows: order.items.map((it, idx) => ({
-                        Notice: 'SAMPLE DATA ONLY — SIMULATED DELIVERY',
-                        Order_ID: order.id,
-                        SKU: it.sku,
-                        Asset_Reference: `SAMPLE-${it.sku}-${idx + 1}`,
-                      })),
-                    }
-                  : order.deliveryFile,
-              };
-            }),
-          };
-        }),
 
       recordFileDownload: (orderId, fileName) =>
         set((state) => {
@@ -582,109 +375,18 @@ export const useVaultStore = create<VaultState>()(
           };
         }),
 
-      submitSimulatedDeposit: ({ channelId, amountUsd, txHash, proofFileName }) => {
-        const channel = PLACEHOLDER_CRYPTO_CHANNELS.find((c) => c.id === channelId);
-        const calc = calculateDepositPreview(amountUsd, channel);
-        if (!calc.valid || !channel) {
-          return { ok: false, error: calc.error ?? 'Invalid deposit channel.' };
-        }
-        const now = new Date().toISOString();
-        const depId = `DEP-2026-${Math.floor(8500 + Math.random() * 1400)}`;
-        const record: DepositRecord = {
-          id: depId,
-          channelId: channel.id,
-          channelLabel: channel.label,
-          amountUsd: calc.amountUsd,
-          feeUsd: calc.feeUsd,
-          creditedUsd: calc.creditedUsd,
-          txHash: txHash.trim(),
-          proofFileName,
-          status: 'Under Review',
-          createdAt: now,
-          updatedAt: now,
-          reviewerNote: 'Submitted for simulated manual owner verification.',
-        };
+      submitSimulatedDeposit: () => ({
+        ok: false,
+        error: 'Deposit submissions are currently unavailable while payment channels are being configured.',
+      }),
 
-        set((state) => ({
-          deposits: [record, ...state.deposits],
-          notifications: [
-            {
-              id: `notif-${Date.now()}`,
-              category: 'Deposit',
-              title: `Deposit ${depId} Submitted`,
-              message: `$${calc.amountUsd.toFixed(2)} submitted via ${channel.label}. Status: Under Review.`,
-              createdAt: now,
-              read: false,
-              href: '/wallet/deposits',
-            },
-            ...state.notifications,
-          ],
-        }));
-
-        return { ok: true, deposit: record };
+      simulateDepositStatusChange: () => {
+        // Deposit verification is managed by the server once payment channels are live.
       },
-
-      simulateDepositStatusChange: (depositId, status) =>
-        set((state) => {
-          const target = state.deposits.find((d) => d.id === depositId);
-          if (!target || target.status === status) return state;
-
-          const now = new Date().toISOString();
-          const wasApproved = target.status === 'Approved';
-          const becomingApproved = status === 'Approved' && !wasApproved;
-
-          const nextBalance = becomingApproved
-            ? roundUsd(state.walletAvailableUsd + target.creditedUsd)
-            : state.walletAvailableUsd;
-
-          const nextTxns = becomingApproved
-            ? [
-                {
-                  id: `TXN-${Math.floor(92000 + Math.random() * 7000)}`,
-                  type: 'deposit' as const,
-                  title: `Deposit ${target.id} Approved`,
-                  referenceId: target.id,
-                  amountUsd: target.creditedUsd,
-                  balanceAfterUsd: nextBalance,
-                  status: 'Completed' as const,
-                  createdAt: now,
-                  method: target.channelLabel,
-                },
-                ...state.transactions,
-              ]
-            : state.transactions;
-
-          const nextNotif: NotificationItem = {
-            id: `notif-${Date.now()}`,
-            category: 'Deposit',
-            title: `Deposit ${target.id}: ${status}`,
-            message: becomingApproved
-              ? `Simulated owner approval credited $${target.creditedUsd.toFixed(2)} to your USD wallet.`
-              : `Simulated deposit status changed to ${status}.`,
-            createdAt: now,
-            read: false,
-            href: '/wallet/deposits',
-          };
-
-          return {
-            walletAvailableUsd: nextBalance,
-            deposits: state.deposits.map((d) =>
-              d.id === depositId
-                ? {
-                    ...d,
-                    status,
-                    updatedAt: now,
-                    reviewerNote: `Simulated status updated to ${status}.`,
-                  }
-                : d,
-            ),
-            transactions: nextTxns,
-            notifications: [nextNotif, ...state.notifications],
-          };
-        }),
 
       addReview: (input) =>
         set((state) => {
+          if (!state.isAuthenticated) return state;
           const hasPurchased = state.orders.some((o) =>
             o.items.some((i) => i.productId === input.productId),
           );
@@ -693,8 +395,8 @@ export const useVaultStore = create<VaultState>()(
             productId: input.productId,
             productSlug: input.productSlug,
             productName: input.productName,
-            authorName: state.profile.fullName,
-            authorInitials: state.profile.avatarInitials,
+            authorName: state.profile.fullName || 'Customer',
+            authorInitials: state.profile.avatarInitials || 'CU',
             rating: input.rating,
             title: input.title.trim(),
             comment: input.comment.trim(),
@@ -732,18 +434,21 @@ export const useVaultStore = create<VaultState>()(
         })),
 
       addProductQuestion: (productId, question) =>
-        set((state) => ({
-          questions: [
-            {
-              id: `qa-${Date.now()}`,
-              productId,
-              authorName: state.profile.fullName,
-              question: question.trim(),
-              createdAt: new Date().toISOString(),
-            },
-            ...state.questions,
-          ],
-        })),
+        set((state) => {
+          if (!state.isAuthenticated) return state;
+          return {
+            questions: [
+              {
+                id: `qa-${Date.now()}`,
+                productId,
+                authorName: state.profile.fullName || 'Customer',
+                question: question.trim(),
+                createdAt: new Date().toISOString(),
+              },
+              ...state.questions,
+            ],
+          };
+        }),
 
       markNotificationRead: (id) =>
         set((state) => ({
@@ -758,9 +463,10 @@ export const useVaultStore = create<VaultState>()(
         })),
 
       createSupportTicket: (input) => {
+        const state = get();
+        if (!state.isAuthenticated) return null;
         const now = new Date().toISOString();
         const ticketId = `TK-${Math.floor(410 + Math.random() * 580)}`;
-        const state = get();
         const ticket: SupportTicket = {
           id: ticketId,
           subject: input.subject.trim(),
@@ -774,7 +480,7 @@ export const useVaultStore = create<VaultState>()(
             {
               id: `msg-${Date.now()}`,
               sender: 'buyer',
-              senderName: state.profile.fullName,
+              senderName: state.profile.fullName || 'Customer',
               body: input.message.trim(),
               attachmentName: input.attachmentName,
               createdAt: now,
@@ -788,7 +494,7 @@ export const useVaultStore = create<VaultState>()(
               id: `notif-${Date.now()}`,
               category: 'Support',
               title: `Support Ticket #${ticketId} Opened`,
-              message: `Your ticket "${ticket.subject}" has been logged in our simulated support queue.`,
+              message: `Your ticket "${ticket.subject}" has been submitted to our support team.`,
               createdAt: now,
               read: false,
               href: '/dashboard/support',
@@ -801,6 +507,7 @@ export const useVaultStore = create<VaultState>()(
 
       replySupportTicket: (ticketId, body, attachmentName) =>
         set((state) => {
+          if (!state.isAuthenticated) return state;
           const now = new Date().toISOString();
           return {
             tickets: state.tickets.map((t) =>
@@ -814,7 +521,7 @@ export const useVaultStore = create<VaultState>()(
                       {
                         id: `msg-${Date.now()}`,
                         sender: 'buyer',
-                        senderName: state.profile.fullName,
+                        senderName: state.profile.fullName || 'Customer',
                         body: body.trim(),
                         attachmentName,
                         createdAt: now,
@@ -836,7 +543,7 @@ export const useVaultStore = create<VaultState>()(
         })),
     }),
     {
-      name: 'social-vault-buyer-store-v1',
+      name: 'social-vault-buyer-store-v2',
     },
   ),
 );

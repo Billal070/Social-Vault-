@@ -364,30 +364,36 @@ export function Header() {
                 )}
               </div>
               <div className="max-h-72 overflow-y-auto divide-y divide-sv-outline-variant">
-                {notifications.slice(0, 5).map((n) => (
-                  <Link
-                    key={n.id}
-                    href={n.href ?? '/dashboard/notifications'}
-                    onClick={() => markNotificationRead(n.id)}
-                    className={cn(
-                      'block px-3.5 py-2.5 transition-colors hover:bg-sv-surface-high',
-                      !n.read && 'bg-sv-primary-container/5',
-                    )}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-semibold text-sv-primary">
-                        {n.category}
-                      </span>
-                      {!n.read && (
-                        <span className="text-[10px] font-semibold text-sv-secondary">New</span>
+                {notifications.length === 0 ? (
+                  <p className="px-4 py-6 text-center text-xs text-sv-on-surface-variant">
+                    You&apos;re all caught up.
+                  </p>
+                ) : (
+                  notifications.slice(0, 5).map((n) => (
+                    <Link
+                      key={n.id}
+                      href={n.href ?? '/dashboard/notifications'}
+                      onClick={() => markNotificationRead(n.id)}
+                      className={cn(
+                        'block px-3.5 py-2.5 transition-colors hover:bg-sv-surface-high',
+                        !n.read && 'bg-sv-primary-container/5',
                       )}
-                    </div>
-                    <p className="mt-0.5 text-xs font-medium text-sv-on-surface">{n.title}</p>
-                    <p className="mt-0.5 line-clamp-2 text-[11px] text-sv-on-surface-variant">
-                      {n.message}
-                    </p>
-                  </Link>
-                ))}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-semibold text-sv-primary">
+                          {n.category}
+                        </span>
+                        {!n.read && (
+                          <span className="text-[10px] font-semibold text-sv-secondary">New</span>
+                        )}
+                      </div>
+                      <p className="mt-0.5 text-xs font-medium text-sv-on-surface">{n.title}</p>
+                      <p className="mt-0.5 line-clamp-2 text-[11px] text-sv-on-surface-variant">
+                        {n.message}
+                      </p>
+                    </Link>
+                  ))
+                )}
               </div>
               <div className="border-t border-sv-outline-variant p-2">
                 <Link
@@ -407,11 +413,11 @@ export function Header() {
           >
             <Wallet className="h-3.5 w-3.5 text-sv-secondary" />
             <span className="font-semibold text-sv-secondary tabular-nums">
-              {mounted
+              {mounted && isAuthenticated
                 ? privacy.maskBalanceInHeader
                   ? '••••••'
                   : formatUsd(walletAvailableUsd)
-                : '$248.50'}
+                : '—'}
             </span>
           </Link>
 
@@ -445,7 +451,7 @@ export function Header() {
                 aria-label="Account menu"
                 className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-sv-outline-variant bg-sv-surface-low text-xs font-semibold text-sv-on-surface hover:border-sv-primary transition-colors cursor-pointer"
               >
-                {mounted && isAuthenticated ? (
+                {mounted && isAuthenticated && profile.avatarInitials ? (
                   profile.avatarInitials
                 ) : (
                   <User className="h-4 w-4" />
@@ -592,7 +598,7 @@ export function Header() {
               onClick={() => setMobileOpen(false)}
               className="text-xs font-semibold text-sv-secondary tabular-nums"
             >
-              USD Wallet: {formatUsd(walletAvailableUsd)}
+              USD Wallet: {mounted && isAuthenticated ? formatUsd(walletAvailableUsd) : '—'}
             </Link>
             <Button asChild size="sm">
               <Link href="/wallet/deposit" onClick={() => setMobileOpen(false)}>

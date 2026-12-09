@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 
 const SECTIONS = [
   {
-    title: '1. Marketplace Scope & Frontend Preview',
-    body: 'Social Vault provides a digital marketplace interface for browsing Facebook business digital assets, managing a USD wallet balance, placing orders, and accessing order downloads. This build operates in a simulated frontend environment using local sample data—no real financial transactions, live cryptocurrency transfers, or live account credentials are processed here.',
+    title: '1. Marketplace Scope',
+    body: 'Social Vault provides a digital marketplace for browsing Facebook business digital assets, managing a USD wallet balance, placing orders, and accessing purchased downloads from your buyer account.',
   },
   {
     title: '2. Buyer Accounts',
@@ -19,11 +19,11 @@ const SECTIONS = [
   },
   {
     title: '3. Pricing, Currency & USD Wallet',
-    body: 'All product prices, discounts, coupons, and wallet balances on Social Vault are denominated exclusively in USD ($). Deposits submitted through the Wallet Deposit interface require a minimum amount of $0.20 USD and display clear status updates in Deposit History.',
+    body: 'All product prices, discounts, coupons, and wallet balances on Social Vault are denominated in USD ($). Submitted deposits display status updates inside Deposit History.',
   },
   {
     title: '4. Orders & Digital Downloads',
-    body: 'Before confirming an order at checkout, please review product specifications, selected variants, quantities, and total cost. Completed orders appear in your Order History and Downloads section, where you may click Download to save your sample order file when ready.',
+    body: 'Before confirming an order at checkout, please review product specifications, selected variants, quantities, and total cost. Completed orders appear in your Order History and Downloads section, where you may click Download to save your order file when ready.',
   },
   {
     title: '5. Customer Support & Inquiries',
