@@ -32,7 +32,6 @@ import { useMounted } from '@/hooks/use-mounted';
 import { LOCALES } from '@/lib/i18n';
 import { formatUsd } from '@/lib/marketplace-logic';
 import { marketplaceService } from '@/services/marketplace-service';
-import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -42,6 +41,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
+import { MobileNav } from './mobile-nav';
 
 export function Header() {
   const pathname = usePathname();
@@ -67,7 +67,7 @@ export function Header() {
   const mounted = useMounted();
   const [searchTerm, setSearchTerm] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const searchContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -84,7 +84,7 @@ export function Header() {
   }, []);
 
   useEffect(() => {
-    setMobileOpen(false);
+    setMobileNavOpen(false);
     setSearchFocused(false);
   }, [pathname]);
 
@@ -119,7 +119,6 @@ export function Header() {
       addSearchHistory(q);
     }
     setSearchFocused(false);
-    setMobileOpen(false);
     router.push(q ? `/search?q=${encodeURIComponent(q)}` : '/catalog');
   };
 
@@ -300,7 +299,7 @@ export function Header() {
           ) : (
             <Link
               href="/auth/sign-in"
-              className="hidden md:inline-flex h-9 items-center rounded-xl px-3 text-sm font-semibold text-sv-on-surface-variant transition-colors hover:bg-sv-surface-high hover:text-sv-on-surface"
+              className="hidden md:inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-xl px-3 text-sm font-semibold text-sv-on-surface-variant transition-colors hover:bg-sv-surface-high hover:text-sv-on-surface"
             >
               {t('nav_sign_in')}
             </Link>
@@ -449,74 +448,17 @@ export function Header() {
           {/* Mobile menu */}
           <button
             type="button"
-            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={mobileOpen}
-            onClick={() => setMobileOpen((v) => !v)}
+            aria-label="Open menu"
+            aria-expanded={mobileNavOpen}
+            onClick={() => setMobileNavOpen(true)}
             className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-sv-on-surface-variant transition-colors hover:bg-sv-surface-high lg:hidden cursor-pointer"
           >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            <Menu className="h-5 w-5" />
           </button>
         </div>
       </div>
 
-      {/* Mobile drawer */}
-      {mobileOpen && (
-        <div className="border-t border-sv-hairline bg-sv-surface px-4 py-4 lg:hidden">
-          <form onSubmit={handleSearchSubmit} className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-sv-on-surface-variant" />
-            <input
-              type="search"
-              aria-label="Search digital assets"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder={t('search_placeholder')}
-              className="h-11 w-full rounded-xl border border-sv-hairline bg-sv-surface-low pl-9 pr-3 text-sm text-sv-on-surface"
-            />
-          </form>
-          <nav className="mt-4 grid grid-cols-2 gap-2" aria-label="Mobile navigation">
-            {navItems.map((item) => {
-              const active = item.match(pathname);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMobileOpen(false)}
-                  className={cn(
-                    'rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
-                    active
-                      ? 'bg-sv-primary-container/15 text-sv-primary'
-                      : 'bg-sv-surface-low text-sv-on-surface hover:bg-sv-surface-high',
-                  )}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-            <Link
-              href="/wishlist"
-              onClick={() => setMobileOpen(false)}
-              className="rounded-xl bg-sv-surface-low px-3 py-2.5 text-sm font-medium text-sv-on-surface hover:bg-sv-surface-high"
-            >
-              {t('dash_wishlist')}
-            </Link>
-          </nav>
-          <div className="mt-4 flex items-center justify-between gap-3 border-t border-sv-hairline pt-4">
-            <Link
-              href="/wallet"
-              onClick={() => setMobileOpen(false)}
-              className="text-sm font-semibold text-sv-secondary tabular-nums"
-            >
-              USD Wallet: {mounted && isAuthenticated ? balanceLabel : '—'}
-            </Link>
-            <Button asChild size="sm">
-              <Link href="/wallet/deposit" onClick={() => setMobileOpen(false)}>
-                <Plus className="h-3.5 w-3.5" />
-                {t('nav_deposit')}
-              </Link>
-            </Button>
-          </div>
-        </div>
-      )}
+      <MobileNav open={mobileNavOpen} onOpenChange={setMobileNavOpen} />
     </header>
   );
 }
