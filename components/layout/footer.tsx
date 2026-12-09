@@ -9,8 +9,8 @@ export function Footer() {
   const { t } = useT();
 
   return (
-    <footer className="mt-auto border-t border-sv-outline-variant bg-sv-surface-low">
-      <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-8 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-5 lg:px-8">
+    <footer className="mt-auto border-t border-sv-hairline bg-sv-surface-low">
+      <div className="sv-shell grid grid-cols-1 gap-8 py-14 md:grid-cols-2 lg:grid-cols-5">
         <div className="space-y-3 lg:col-span-2">
           <Link href="/" className="inline-flex items-center gap-2.5 text-sv-on-surface">
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-sv-primary-container text-sv-on-primary-container">
@@ -118,8 +118,8 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-sv-outline-variant">
-        <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-3 px-4 py-5 text-xs text-sv-on-surface-variant sm:flex-row sm:px-6 lg:px-8">
+      <div className="border-t border-sv-hairline">
+        <div className="sv-shell flex flex-col items-center justify-between gap-3 py-5 text-xs text-sv-on-surface-variant sm:flex-row">
           <p>© {new Date().getFullYear()} Social Vault. All rights reserved. Currency: USD ($).</p>
           <div className="flex flex-wrap items-center gap-4">
             <Link href="/privacy" className="hover:text-sv-on-surface transition-colors">

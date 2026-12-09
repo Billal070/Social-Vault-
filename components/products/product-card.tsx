@@ -46,7 +46,7 @@ export function ProductCard({ product }: ProductCardProps) {
   };
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-xl border border-sv-outline-variant bg-sv-surface-container transition-all duration-200 hover:border-sv-primary/60">
+    <article className="sv-card sv-card-interactive group flex flex-col overflow-hidden">
       {/* Image */}
       <Link
         href={`/product/${product.slug}`}
@@ -87,7 +87,7 @@ export function ProductCard({ product }: ProductCardProps) {
         </button>
 
         {discountPct > 0 && (
-          <span className="absolute bottom-3 left-3 rounded-md bg-sv-tertiary-container/90 px-2 py-0.5 text-[11px] font-semibold text-white tabular-nums">
+          <span className="absolute bottom-3 left-3 rounded-md bg-sv-tertiary-container px-2 py-0.5 text-[11px] font-semibold text-sv-on-tertiary-container tabular-nums">
             -{discountPct}%
           </span>
         )}
@@ -126,7 +126,7 @@ export function ProductCard({ product }: ProductCardProps) {
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between gap-3 border-t border-sv-outline-variant pt-4">
+        <div className="flex items-center justify-between gap-3 border-t border-sv-hairline pt-4">
           <div className="flex items-baseline gap-2">
             <span className="font-display text-lg font-bold text-sv-on-surface tabular-nums">
               {formatUsd(product.price)}
@@ -143,7 +143,9 @@ export function ProductCard({ product }: ProductCardProps) {
             variant={justAdded ? 'emerald' : 'default'}
             disabled={isOutOfStock}
             onClick={handleAdd}
-            aria-label={`Add ${product.name} to cart`}
+            aria-label={`${
+              justAdded ? t('added_to_cart') : isOutOfStock ? t('out_of_stock') : t('add_to_cart')
+            }: ${product.name}`}
           >
             {justAdded ? (
               <>

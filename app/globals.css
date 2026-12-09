@@ -3,25 +3,41 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ==========================================================================
+   Social Vault design tokens
+   Rule of one accent per view:
+   - primary (indigo)  -> actions, links, focus
+   - secondary (green) -> success, in-stock, positive money
+   - tertiary (orange) -> discounts only
+   Everything else is neutral surface + hairline.
+   ========================================================================== */
+
 :root {
-  --sv-surface: #f5f7fc;
+  /* Surfaces */
+  --sv-surface: #f6f7fb;
   --sv-surface-lowest: #ffffff;
-  --sv-surface-low: #eef1f8;
+  --sv-surface-low: #eef1f7;
   --sv-surface-container: #ffffff;
-  --sv-surface-high: #e4e8f3;
-  --sv-surface-bright: #d8deee;
-  --sv-outline: #646b82;
-  --sv-outline-variant: #d4daea;
-  --sv-on-surface: #111524;
-  --sv-on-surface-variant: #4f5670;
+  --sv-surface-high: #e7eaf2;
+  --sv-surface-bright: #dce1ec;
+
+  /* Hairlines & text */
+  --sv-hairline: #e3e6ef;
+  --sv-outline: #6b7185;
+  --sv-outline-variant: #e3e6ef;
+  --sv-on-surface: #0e1220;
+  --sv-on-surface-variant: #545a70;
+
+  /* Accents */
   --sv-primary: #4f52e8;
-  --sv-primary-container: #585bf2;
+  --sv-primary-container: #4f52e8;
   --sv-on-primary-container: #ffffff;
-  --sv-secondary: #0b8f5c;
-  --sv-secondary-container: #0c8a59;
+  --sv-secondary: #087a4f;
+  --sv-secondary-container: #087a4f;
   --sv-on-secondary-container: #ffffff;
-  --sv-tertiary: #c96814;
-  --sv-tertiary-container: #d97721;
+  --sv-tertiary: #b4550c;
+  --sv-tertiary-container: #b45309;
+  --sv-on-tertiary-container: #ffffff;
   --sv-error: #c81e2c;
   --sv-error-container: #fee2e2;
   --sv-on-error-container: #7f1d1d;
@@ -46,31 +62,48 @@
   --border: var(--sv-outline-variant);
   --input: var(--sv-outline-variant);
   --ring: var(--sv-primary);
+
+  /* Shape & elevation */
   --radius: 0.75rem;
+  --radius-sv-sm: 0.5rem;
+  --radius-sv-md: 0.75rem;
+  --radius-sv-lg: 1rem;
+  --radius-sv-xl: 1.25rem;
+  color-scheme: light;
+  --sv-shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05), 0 1px 3px rgba(16, 24, 40, 0.04);
+  --sv-shadow-md: 0 10px 30px -12px rgba(16, 24, 40, 0.14), 0 2px 6px rgba(16, 24, 40, 0.04);
+  --sv-shadow-lg: 0 28px 60px -20px rgba(16, 24, 40, 0.22);
 }
 
 .dark {
-  --sv-surface: #0f131c;
-  --sv-surface-lowest: #0a0e16;
-  --sv-surface-low: #181c24;
-  --sv-surface-container: #1c2028;
-  --sv-surface-high: #262a33;
-  --sv-surface-bright: #353942;
-  --sv-outline: #908fa0;
-  --sv-outline-variant: #464554;
-  --sv-on-surface: #dfe2ee;
-  --sv-on-surface-variant: #c7c4d7;
-  --sv-primary: #c0c1ff;
-  --sv-primary-container: #8083ff;
-  --sv-on-primary-container: #0d0096;
-  --sv-secondary: #4edea3;
-  --sv-secondary-container: #00a572;
-  --sv-on-secondary-container: #00311f;
-  --sv-tertiary: #ffb783;
-  --sv-tertiary-container: #d97721;
-  --sv-error: #ffb4ab;
-  --sv-error-container: #93000a;
-  --sv-on-error-container: #ffdad6;
+  /* Surfaces — dark is the hero theme */
+  --sv-surface: #0b0e15;
+  --sv-surface-lowest: #07090f;
+  --sv-surface-low: #11151e;
+  --sv-surface-container: #151a24;
+  --sv-surface-high: #1d2330;
+  --sv-surface-bright: #2a3140;
+
+  /* Hairlines & text */
+  --sv-hairline: #232936;
+  --sv-outline: #8b90a3;
+  --sv-outline-variant: #232936;
+  --sv-on-surface: #e6e8f1;
+  --sv-on-surface-variant: #a2a8ba;
+
+  /* Accents */
+  --sv-primary: #a5a7ff;
+  --sv-primary-container: #6366f1;
+  --sv-on-primary-container: #ffffff;
+  --sv-secondary: #34d399;
+  --sv-secondary-container: #34d399;
+  --sv-on-secondary-container: #052e1c;
+  --sv-tertiary: #fbbf24;
+  --sv-tertiary-container: #ea580c;
+  --sv-on-tertiary-container: #160800;
+  --sv-error: #f87171;
+  --sv-error-container: #7f1d1d;
+  --sv-on-error-container: #fee2e2;
 
   /* shadcn/ui semantic variables */
   --background: var(--sv-surface);
@@ -88,10 +121,16 @@
   --accent: var(--sv-surface-high);
   --accent-foreground: var(--sv-on-surface);
   --destructive: var(--sv-error);
-  --destructive-foreground: #690005;
+  --destructive-foreground: #150404;
   --border: var(--sv-outline-variant);
   --input: var(--sv-outline-variant);
   --ring: var(--sv-primary);
+
+  color-scheme: dark;
+  /* Dark elevation is drawn with surface steps, shadows stay subtle */
+  --sv-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --sv-shadow-md: 0 12px 32px -12px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.35);
+  --sv-shadow-lg: 0 32px 70px -24px rgba(0, 0, 0, 0.7);
 }
 
 @theme inline {
@@ -101,6 +140,7 @@
   --color-sv-surface-container: var(--sv-surface-container);
   --color-sv-surface-high: var(--sv-surface-high);
   --color-sv-surface-bright: var(--sv-surface-bright);
+  --color-sv-hairline: var(--sv-hairline);
   --color-sv-outline: var(--sv-outline);
   --color-sv-outline-variant: var(--sv-outline-variant);
   --color-sv-on-surface: var(--sv-on-surface);
@@ -113,6 +153,7 @@
   --color-sv-on-secondary-container: var(--sv-on-secondary-container);
   --color-sv-tertiary: var(--sv-tertiary);
   --color-sv-tertiary-container: var(--sv-tertiary-container);
+  --color-sv-on-tertiary-container: var(--sv-on-tertiary-container);
   --color-sv-error: var(--sv-error);
   --color-sv-error-container: var(--sv-error-container);
   --color-sv-on-error-container: var(--sv-on-error-container);
@@ -137,6 +178,15 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
+  --radius-sv-sm: 0.5rem;
+  --radius-sv-md: 0.75rem;
+  --radius-sv-lg: 1rem;
+  --radius-sv-xl: 1.25rem;
+
+  --shadow-sv-sm: var(--sv-shadow-sm);
+  --shadow-sv-md: var(--sv-shadow-md);
+  --shadow-sv-lg: var(--sv-shadow-lg);
+
   --font-display: var(--font-jakarta), "Plus Jakarta Sans", sans-serif;
   --font-sans: var(--font-dm-sans), "DM Sans", sans-serif;
   --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", monospace;
@@ -146,14 +196,100 @@
   * {
     border-color: var(--sv-outline-variant);
   }
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
   body {
     background-color: var(--sv-surface);
     color: var(--sv-on-surface);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    text-rendering: optimizeLegibility;
   }
-  h1, h2, h3, h4 {
+  h1,
+  h2,
+  h3,
+  h4 {
     font-family: var(--font-display);
     text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+  ::selection {
+    background-color: color-mix(in srgb, var(--sv-primary) 28%, transparent);
+    color: var(--sv-on-surface);
+  }
+  :focus-visible {
+    outline: 2px solid var(--sv-primary);
+    outline-offset: 2px;
+  }
+  /* Thin, themed scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--sv-surface-bright) transparent;
+  }
+}
+
+@layer utilities {
+  /* Standard card: surface step + hairline + soft elevation (no double borders) */
+  .sv-card {
+    background-color: var(--sv-surface-container);
+    border: 1px solid var(--sv-hairline);
+    border-radius: var(--radius-sv-lg);
+    box-shadow: var(--sv-shadow-sm);
+  }
+
+  .sv-card-interactive {
+    transition:
+      border-color 180ms ease,
+      box-shadow 180ms ease,
+      transform 180ms ease;
+  }
+  .sv-card-interactive:hover {
+    border-color: color-mix(in srgb, var(--sv-primary) 45%, var(--sv-hairline));
+    box-shadow: var(--sv-shadow-md);
+  }
+
+  .sv-section {
+    padding-block: 3.5rem;
+  }
+  @media (min-width: 640px) {
+    .sv-section {
+      padding-block: 5rem;
+    }
+  }
+
+  .sv-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--sv-on-surface-variant);
+  }
+
+  .sv-divider {
+    height: 1px;
+    width: 100%;
+    background-color: var(--sv-hairline);
+  }
+
+  .sv-shell {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 80rem;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 640px) {
+    .sv-shell {
+      padding-inline: 1.5rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .sv-shell {
+      padding-inline: 2rem;
+    }
   }
 }
 
@@ -162,11 +298,21 @@
 }
 
 .vault-grid-pattern {
-  background-image: radial-gradient(rgba(192, 193, 255, 0.09) 1px, transparent 1px);
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--sv-primary) 18%, transparent) 1px,
+    transparent 1px
+  );
   background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
 }
 
-:root:not(.dark) .vault-grid-pattern {
-  background-image: radial-gradient(rgba(79, 82, 232, 0.1) 1px, transparent 1px);
-  background-size: 24px 24px;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

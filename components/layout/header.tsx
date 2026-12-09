@@ -16,6 +16,7 @@ import {
   Monitor,
   Moon,
   Package,
+  Plus,
   Search,
   Settings,
   Shield,
@@ -51,7 +52,6 @@ export function Header() {
   const walletAvailableUsd = useVaultStore((s) => s.walletAvailableUsd);
   const notifications = useVaultStore((s) => s.notifications);
   const markAllNotificationsRead = useVaultStore((s) => s.markAllNotificationsRead);
-  const markNotificationRead = useVaultStore((s) => s.markNotificationRead);
   const isAuthenticated = useVaultStore((s) => s.isAuthenticated);
   const profile = useVaultStore((s) => s.profile);
   const privacy = useVaultStore((s) => s.privacy);
@@ -83,6 +83,11 @@ export function Header() {
     return () => document.removeEventListener('mousedown', onClickOutside);
   }, []);
 
+  useEffect(() => {
+    setMobileOpen(false);
+    setSearchFocused(false);
+  }, [pathname]);
+
   const { data: suggestions = [] } = useQuery({
     queryKey: ['search-suggestions', searchTerm],
     queryFn: () => marketplaceService.searchSuggestions(searchTerm),
@@ -93,26 +98,17 @@ export function Header() {
   const unreadNotifs = mounted ? notifications.filter((n) => !n.read).length : 0;
 
   const navItems = [
-    { href: '/', label: t('nav_marketplace'), active: pathname === '/' },
     {
       href: '/catalog',
       label: t('nav_catalog'),
-      active: pathname.startsWith('/catalog') || pathname.startsWith('/category'),
+      match: (p: string) => p.startsWith('/catalog') || p.startsWith('/category'),
     },
-    {
-      href: '/orders',
-      label: t('nav_library'),
-      active: pathname.startsWith('/orders'),
-    },
-    {
-      href: '/wallet',
-      label: t('nav_wallet'),
-      active: pathname.startsWith('/wallet'),
-    },
+    { href: '/orders', label: t('nav_library'), match: (p: string) => p.startsWith('/orders') },
+    { href: '/wallet', label: t('nav_wallet'), match: (p: string) => p.startsWith('/wallet') },
     {
       href: '/dashboard',
       label: t('nav_dashboard'),
-      active: pathname.startsWith('/dashboard'),
+      match: (p: string) => p.startsWith('/dashboard'),
     },
   ];
 
@@ -127,310 +123,194 @@ export function Header() {
     router.push(q ? `/search?q=${encodeURIComponent(q)}` : '/catalog');
   };
 
-  return (
-    <header className="sticky top-0 z-40 w-full border-b border-sv-outline-variant bg-sv-surface-container/85 backdrop-blur-md">
-      <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
-        {/* Left: Brand & Search */}
-        <div className="flex items-center gap-5 min-w-0">
-          <Link
-            href="/"
-            className="flex shrink-0 items-center gap-2.5 text-sv-on-surface transition-opacity hover:opacity-90"
-          >
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-sv-primary-container text-sv-on-primary-container">
-              <Shield className="h-4 w-4 stroke-[2.2]" />
-            </span>
-            <span className="font-display text-lg font-bold tracking-tight whitespace-nowrap">
-              {t('brand')}
-            </span>
-          </Link>
+  const balanceLabel = mounted && isAuthenticated
+    ? privacy.maskBalanceInHeader
+      ? '••••••'
+      : formatUsd(walletAvailableUsd)
+    : '—';
 
-          {/* Desktop Search with Autocomplete */}
-          <div ref={searchContainerRef} className="relative hidden xl:block w-64">
-            <form onSubmit={handleSearchSubmit} className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-sv-on-surface-variant" />
-              <input
-                type="search"
-                aria-label="Search digital assets"
-                value={searchTerm}
-                onFocus={() => setSearchFocused(true)}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder={t('search_placeholder')}
-                className="h-9 w-full rounded-xl border border-sv-outline-variant bg-sv-surface-lowest pl-9 pr-3 text-sm text-sv-on-surface placeholder:text-sv-outline focus:border-sv-primary focus:outline-none focus:ring-1 focus:ring-sv-primary transition-colors"
-              />
-            </form>
-            {searchFocused && searchTerm.trim().length === 0 && mounted && searchHistory.length > 0 && (
-              <div className="absolute left-0 right-0 top-11 z-50 overflow-hidden rounded-xl border border-sv-outline-variant bg-sv-surface-container shadow-2xl">
-                <div className="flex items-center justify-between border-b border-sv-outline-variant px-3.5 py-2">
-                  <span className="text-[11px] font-semibold text-sv-on-surface-variant">
-                    Recent Searches
-                  </span>
-                  <button
-                    type="button"
-                    onClick={clearSearchHistory}
-                    className="text-[11px] font-medium text-sv-primary hover:underline cursor-pointer"
+  return (
+    <header className="sticky top-0 z-40 w-full border-b border-sv-hairline bg-sv-surface/80 backdrop-blur-xl">
+      <div className="sv-shell flex h-16 items-center gap-3">
+        {/* Brand */}
+        <Link
+          href="/"
+          className="flex shrink-0 items-center gap-2.5 text-sv-on-surface transition-opacity hover:opacity-90"
+        >
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sv-primary-container text-sv-on-primary-container shadow-sv-sm">
+            <Shield className="h-4 w-4 stroke-[2.4]" />
+          </span>
+          <span className="font-display text-lg font-bold tracking-tight whitespace-nowrap">
+            {t('brand')}
+          </span>
+        </Link>
+
+        {/* Search — visible from tablet up, so there is no 1024–1279 gap */}
+        <div ref={searchContainerRef} className="relative ml-1 hidden w-full max-w-[220px] md:block lg:max-w-sm">
+          <form onSubmit={handleSearchSubmit} className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-sv-on-surface-variant" />
+            <input
+              type="search"
+              aria-label="Search digital assets"
+              value={searchTerm}
+              onFocus={() => setSearchFocused(true)}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder={t('search_placeholder')}
+              className="h-10 w-full rounded-xl border border-sv-hairline bg-sv-surface-low pl-9 pr-3 text-sm text-sv-on-surface placeholder:text-sv-outline transition-colors focus:border-sv-primary focus:bg-sv-surface-container focus:outline-none"
+            />
+          </form>
+
+          {searchFocused && searchTerm.trim().length === 0 && mounted && searchHistory.length > 0 && (
+            <div className="absolute left-0 right-0 top-12 z-50 overflow-hidden rounded-xl border border-sv-hairline bg-sv-surface-container shadow-sv-md">
+              <div className="flex items-center justify-between border-b border-sv-hairline px-3.5 py-2">
+                <span className="text-[11px] font-semibold text-sv-on-surface-variant">
+                  Recent searches
+                </span>
+                <button
+                  type="button"
+                  onClick={clearSearchHistory}
+                  className="text-[11px] font-medium text-sv-primary hover:underline cursor-pointer"
+                >
+                  Clear all
+                </button>
+              </div>
+              <ul className="divide-y divide-sv-hairline">
+                {searchHistory.map((term) => (
+                  <li
+                    key={term}
+                    className="flex items-center justify-between gap-2 px-3.5 py-2 transition-colors hover:bg-sv-surface-high"
                   >
-                    Clear all
-                  </button>
-                </div>
-                <ul className="divide-y divide-sv-outline-variant">
-                  {searchHistory.map((term) => (
-                    <li
-                      key={term}
-                      className="flex items-center justify-between gap-2 px-3.5 py-2 hover:bg-sv-surface-high transition-colors"
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchTerm(term);
+                        setSearchFocused(false);
+                        router.push(`/search?q=${encodeURIComponent(term)}`);
+                      }}
+                      className="flex flex-1 items-center gap-2 text-left text-xs text-sv-on-surface cursor-pointer"
                     >
-                      <button
-                        type="button"
+                      <Clock className="h-3.5 w-3.5 shrink-0 text-sv-on-surface-variant" />
+                      <span className="truncate">{term}</span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Remove "${term}" from search history`}
+                      onClick={() => removeSearchHistoryItem(term)}
+                      className="p-0.5 text-sv-on-surface-variant hover:text-sv-on-surface cursor-pointer"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {searchFocused && searchTerm.trim().length > 0 && (
+            <div className="absolute left-0 right-0 top-12 z-50 overflow-hidden rounded-xl border border-sv-hairline bg-sv-surface-container shadow-sv-md">
+              {suggestions.length === 0 ? (
+                <p className="px-4 py-3 text-xs text-sv-on-surface-variant">
+                  {t('search_no_results')}
+                </p>
+              ) : (
+                <ul className="divide-y divide-sv-hairline">
+                  {suggestions.map((item) => (
+                    <li key={item.id}>
+                      <Link
+                        href={`/product/${item.slug}`}
                         onClick={() => {
-                          setSearchTerm(term);
+                          addSearchHistory(item.name);
                           setSearchFocused(false);
-                          router.push(`/search?q=${encodeURIComponent(term)}`);
+                          setSearchTerm('');
                         }}
-                        className="flex flex-1 items-center gap-2 text-left text-xs text-sv-on-surface cursor-pointer"
+                        className="flex items-center justify-between gap-3 px-3.5 py-2.5 transition-colors hover:bg-sv-surface-high"
                       >
-                        <Clock className="h-3.5 w-3.5 text-sv-on-surface-variant shrink-0" />
-                        <span className="truncate">{term}</span>
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={`Remove "${term}" from search history`}
-                        onClick={() => removeSearchHistoryItem(term)}
-                        className="p-0.5 text-sv-on-surface-variant hover:text-sv-on-surface cursor-pointer"
-                      >
-                        <X className="h-3 w-3" />
-                      </button>
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-medium text-sv-on-surface">
+                            {item.name}
+                          </p>
+                          <p className="text-[11px] text-sv-on-surface-variant">
+                            {item.categoryName}
+                          </p>
+                        </div>
+                        <span className="shrink-0 text-xs font-semibold text-sv-secondary tabular-nums">
+                          {formatUsd(item.price)}
+                        </span>
+                      </Link>
                     </li>
                   ))}
+                  <li>
+                    <button
+                      type="button"
+                      onClick={handleSearchSubmit}
+                      className="w-full px-3.5 py-2 text-left text-xs font-medium text-sv-primary hover:bg-sv-surface-high cursor-pointer"
+                    >
+                      View all results for &ldquo;{searchTerm}&rdquo;
+                    </button>
+                  </li>
                 </ul>
-              </div>
-            )}
-            {searchFocused && searchTerm.trim().length > 0 && (
-              <div className="absolute left-0 right-0 top-11 z-50 overflow-hidden rounded-xl border border-sv-outline-variant bg-sv-surface-container shadow-2xl">
-                {suggestions.length === 0 ? (
-                  <p className="px-4 py-3 text-xs text-sv-on-surface-variant">
-                    {t('search_no_results')}
-                  </p>
-                ) : (
-                  <ul className="divide-y divide-sv-outline-variant">
-                    {suggestions.map((item) => (
-                      <li key={item.id}>
-                        <Link
-                          href={`/product/${item.slug}`}
-                          onClick={() => {
-                            addSearchHistory(item.name);
-                            setSearchFocused(false);
-                            setSearchTerm('');
-                          }}
-                          className="flex items-center justify-between gap-3 px-3.5 py-2.5 hover:bg-sv-surface-high transition-colors"
-                        >
-                          <div className="min-w-0">
-                            <p className="truncate text-xs font-medium text-sv-on-surface">
-                              {item.name}
-                            </p>
-                            <p className="text-[11px] text-sv-on-surface-variant">
-                              {item.categoryName}
-                            </p>
-                          </div>
-                          <span className="shrink-0 text-xs font-semibold text-sv-secondary tabular-nums">
-                            {formatUsd(item.price)}
-                          </span>
-                        </Link>
-                      </li>
-                    ))}
-                    <li>
-                      <button
-                        type="button"
-                        onClick={handleSearchSubmit}
-                        className="w-full px-3.5 py-2 text-left text-xs font-medium text-sv-primary hover:bg-sv-surface-high cursor-pointer"
-                      >
-                        View all results for &ldquo;{searchTerm}&rdquo;
-                      </button>
-                    </li>
-                  </ul>
-                )}
-              </div>
-            )}
-          </div>
+              )}
+            </div>
+          )}
         </div>
 
-        {/* Center: Primary Navigation */}
-        <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-5">
-          {navItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                'whitespace-nowrap shrink-0 text-xs font-medium transition-colors py-1',
-                item.active
-                  ? 'text-sv-primary font-semibold border-b-2 border-sv-primary'
-                  : 'text-sv-on-surface-variant hover:text-sv-on-surface',
-              )}
-            >
-              {item.label}
-            </Link>
-          ))}
+        {/* Desktop navigation */}
+        <nav aria-label="Main navigation" className="ml-auto hidden items-center gap-1 lg:flex">
+          {navItems.map((item) => {
+            const active = item.match(pathname);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? 'page' : undefined}
+                className={cn(
+                  'whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                  active
+                    ? 'bg-sv-surface-high text-sv-on-surface'
+                    : 'text-sv-on-surface-variant hover:bg-sv-surface-high hover:text-sv-on-surface',
+                )}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
 
-        {/* Right: Actions */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {/* Language Switcher (Desktop/Tablet) */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                aria-label="Switch language"
-                className="hidden sm:inline-flex h-9 items-center gap-1 rounded-xl px-2 text-xs font-medium text-sv-on-surface-variant hover:bg-sv-surface-high hover:text-sv-on-surface transition-colors cursor-pointer"
+        {/* Actions */}
+        <div className="ml-auto flex items-center gap-1.5 lg:ml-2">
+          {/* Wallet chip when signed in; a simple sign-in link otherwise */}
+          {mounted && isAuthenticated ? (
+            <div className="hidden items-center rounded-xl border border-sv-hairline bg-sv-surface-low md:flex">
+              <Link
+                href="/wallet"
+                className="flex items-center gap-1.5 py-2 pl-3 pr-2 text-xs transition-colors hover:text-sv-primary"
+                aria-label="Open USD wallet"
               >
-                <Globe className="h-4 w-4" />
-                <span className="uppercase">{mounted ? locale : 'EN'}</span>
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuLabel>Language</DropdownMenuLabel>
-              {LOCALES.map((loc) => (
-                <DropdownMenuItem
-                  key={loc.code}
-                  onClick={() => setLocale(loc.code)}
-                  className={cn(locale === loc.code && 'text-sv-primary font-semibold')}
-                >
-                  <span className="w-6 text-xs uppercase text-sv-on-surface-variant">
-                    {loc.label}
-                  </span>
-                  <span>{loc.nativeLabel}</span>
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          {/* Theme Switcher (Desktop/Tablet) */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                aria-label="Switch color theme"
-                className="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-xl text-sv-on-surface-variant hover:bg-sv-surface-high hover:text-sv-on-surface transition-colors cursor-pointer"
+                <Wallet className="h-3.5 w-3.5 text-sv-secondary" />
+                <span className="font-semibold text-sv-secondary tabular-nums">{balanceLabel}</span>
+              </Link>
+              <Link
+                href="/wallet/deposit"
+                aria-label="Deposit funds"
+                className="flex h-8 w-7 items-center justify-center rounded-r-xl border-l border-sv-hairline text-sv-on-surface-variant transition-colors hover:bg-sv-surface-high hover:text-sv-primary"
               >
-                {mounted && theme === 'light' ? (
-                  <Sun className="h-4 w-4" />
-                ) : mounted && theme === 'system' ? (
-                  <Monitor className="h-4 w-4" />
-                ) : (
-                  <Moon className="h-4 w-4" />
-                )}
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuLabel>Theme</DropdownMenuLabel>
-              <DropdownMenuItem onClick={() => setTheme('dark')}>
-                <Moon className="h-4 w-4" /> Dark
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setTheme('light')}>
-                <Sun className="h-4 w-4" /> Light
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setTheme('system')}>
-                <Monitor className="h-4 w-4" /> System
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+                <Plus className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          ) : (
+            <Link
+              href="/auth/sign-in"
+              className="hidden md:inline-flex h-9 items-center rounded-xl px-3 text-sm font-semibold text-sv-on-surface-variant transition-colors hover:bg-sv-surface-high hover:text-sv-on-surface"
+            >
+              {t('nav_sign_in')}
+            </Link>
+          )}
 
-          {/* Notification Bell */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                aria-label={`Notifications (${unreadNotifs} unread)`}
-                className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl text-sv-on-surface-variant hover:bg-sv-surface-high hover:text-sv-on-surface transition-colors cursor-pointer"
-              >
-                <Bell className="h-4 w-4" />
-                {unreadNotifs > 0 && (
-                  <span className="absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-sv-primary-container px-1 text-[10px] font-bold text-sv-on-primary-container tabular-nums">
-                    {unreadNotifs}
-                  </span>
-                )}
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-80 p-0">
-              <div className="flex items-center justify-between border-b border-sv-outline-variant px-3.5 py-2.5">
-                <span className="text-xs font-semibold text-sv-on-surface">
-                  Notifications ({unreadNotifs})
-                </span>
-                {unreadNotifs > 0 && (
-                  <button
-                    type="button"
-                    onClick={markAllNotificationsRead}
-                    className="text-[11px] font-medium text-sv-primary hover:underline cursor-pointer"
-                  >
-                    {t('mark_all_read')}
-                  </button>
-                )}
-              </div>
-              <div className="max-h-72 overflow-y-auto divide-y divide-sv-outline-variant">
-                {notifications.length === 0 ? (
-                  <p className="px-4 py-6 text-center text-xs text-sv-on-surface-variant">
-                    You&apos;re all caught up.
-                  </p>
-                ) : (
-                  notifications.slice(0, 5).map((n) => (
-                    <Link
-                      key={n.id}
-                      href={n.href ?? '/dashboard/notifications'}
-                      onClick={() => markNotificationRead(n.id)}
-                      className={cn(
-                        'block px-3.5 py-2.5 transition-colors hover:bg-sv-surface-high',
-                        !n.read && 'bg-sv-primary-container/5',
-                      )}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-semibold text-sv-primary">
-                          {n.category}
-                        </span>
-                        {!n.read && (
-                          <span className="text-[10px] font-semibold text-sv-secondary">New</span>
-                        )}
-                      </div>
-                      <p className="mt-0.5 text-xs font-medium text-sv-on-surface">{n.title}</p>
-                      <p className="mt-0.5 line-clamp-2 text-[11px] text-sv-on-surface-variant">
-                        {n.message}
-                      </p>
-                    </Link>
-                  ))
-                )}
-              </div>
-              <div className="border-t border-sv-outline-variant p-2">
-                <Link
-                  href="/dashboard/notifications"
-                  className="block rounded-lg py-1.5 text-center text-xs font-medium text-sv-primary hover:bg-sv-surface-high"
-                >
-                  View all notifications
-                </Link>
-              </div>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          {/* Wallet Balance */}
-          <Link
-            href="/wallet"
-            className="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-sv-outline-variant bg-sv-surface-lowest px-3 py-1.5 text-xs transition-colors hover:border-sv-primary"
-          >
-            <Wallet className="h-3.5 w-3.5 text-sv-secondary" />
-            <span className="font-semibold text-sv-secondary tabular-nums">
-              {mounted && isAuthenticated
-                ? privacy.maskBalanceInHeader
-                  ? '••••••'
-                  : formatUsd(walletAvailableUsd)
-                : '—'}
-            </span>
-          </Link>
-
-          {/* Deposit CTA */}
-          <Button asChild size="sm" className="hidden sm:inline-flex h-9 px-3.5 text-xs">
-            <Link href="/wallet/deposit">{t('nav_deposit')}</Link>
-          </Button>
-
-          {/* Cart Button */}
+          {/* Cart */}
           <Link
             href="/cart"
             aria-label={`Shopping cart (${cartCount} items)`}
-            className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl text-sv-on-surface-variant hover:bg-sv-surface-high hover:text-sv-on-surface transition-colors"
+            className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl text-sv-on-surface-variant transition-colors hover:bg-sv-surface-high hover:text-sv-on-surface"
           >
             <ShoppingCart className="h-4 w-4" />
             {cartCount > 0 && (
@@ -443,13 +323,13 @@ export function Header() {
             )}
           </Link>
 
-          {/* Account Menu */}
+          {/* Account (also hosts language, theme, notifications, sign in/out) */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
                 aria-label="Account menu"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-sv-outline-variant bg-sv-surface-low text-xs font-semibold text-sv-on-surface hover:border-sv-primary transition-colors cursor-pointer"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-sv-hairline bg-sv-surface-low text-xs font-semibold text-sv-on-surface transition-colors hover:border-sv-primary cursor-pointer"
               >
                 {mounted && isAuthenticated && profile.avatarInitials ? (
                   profile.avatarInitials
@@ -458,12 +338,12 @@ export function Header() {
                 )}
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuContent align="end" className="w-64">
               {mounted && isAuthenticated ? (
                 <>
                   <DropdownMenuLabel>
                     <p className="text-sm font-semibold text-sv-on-surface">{profile.fullName}</p>
-                    <p className="text-[11px] font-normal text-sv-on-surface-variant truncate">
+                    <p className="truncate text-[11px] font-normal text-sv-on-surface-variant">
                       {profile.email}
                     </p>
                   </DropdownMenuLabel>
@@ -477,8 +357,13 @@ export function Header() {
                   <DropdownMenuItem onClick={() => router.push('/wishlist')}>
                     <Heart className="h-4 w-4" /> {t('dash_wishlist')}
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => router.push('/dashboard/profile')}>
-                    <User className="h-4 w-4" /> {t('dash_profile')}
+                  <DropdownMenuItem onClick={() => router.push('/dashboard/notifications')}>
+                    <Bell className="h-4 w-4" /> {t('dash_notifications')}
+                    {unreadNotifs > 0 && (
+                      <span className="ml-auto rounded-full bg-sv-primary-container px-1.5 text-[10px] font-bold text-sv-on-primary-container tabular-nums">
+                        {unreadNotifs}
+                      </span>
+                    )}
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => router.push('/dashboard/settings')}>
                     <Settings className="h-4 w-4" /> {t('dash_settings')}
@@ -496,6 +381,7 @@ export function Header() {
                 </>
               ) : (
                 <>
+                  <DropdownMenuLabel>Account</DropdownMenuLabel>
                   <DropdownMenuItem onClick={() => router.push('/auth/sign-in')}>
                     <LogIn className="h-4 w-4" /> {t('nav_sign_in')}
                   </DropdownMenuItem>
@@ -504,104 +390,127 @@ export function Header() {
                   </DropdownMenuItem>
                 </>
               )}
+              <DropdownMenuSeparator />
+
+              {/* Preferences live here instead of cluttering the header */}
+              <div className="px-2 py-2">
+                <p className="mb-1.5 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-sv-on-surface-variant">
+                  <Globe className="h-3 w-3" /> Language
+                </p>
+                <div className="flex gap-1">
+                  {LOCALES.map((loc) => (
+                    <button
+                      key={loc.code}
+                      type="button"
+                      onClick={() => setLocale(loc.code)}
+                      className={cn(
+                        'flex-1 rounded-lg border px-1.5 py-1 text-[11px] font-semibold uppercase transition-colors cursor-pointer',
+                        locale === loc.code
+                          ? 'border-sv-primary bg-sv-primary-container/15 text-sv-primary'
+                          : 'border-sv-hairline text-sv-on-surface-variant hover:bg-sv-surface-high',
+                      )}
+                    >
+                      {loc.label}
+                    </button>
+                  ))}
+                </div>
+                <p className="mb-1.5 mt-3 text-[10px] font-semibold uppercase tracking-wide text-sv-on-surface-variant">
+                  Theme
+                </p>
+                <div className="flex gap-1">
+                  {(
+                    [
+                      ['dark', Moon],
+                      ['light', Sun],
+                      ['system', Monitor],
+                    ] as const
+                  ).map(([mode, Icon]) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={() => setTheme(mode)}
+                      aria-label={`${mode} theme`}
+                      className={cn(
+                        'flex flex-1 items-center justify-center gap-1 rounded-lg border py-1 text-[11px] font-medium capitalize transition-colors cursor-pointer',
+                        theme === mode
+                          ? 'border-sv-primary bg-sv-primary-container/15 text-sv-primary'
+                          : 'border-sv-hairline text-sv-on-surface-variant hover:bg-sv-surface-high',
+                      )}
+                    >
+                      <Icon className="h-3 w-3" />
+                      {mode}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </DropdownMenuContent>
           </DropdownMenu>
 
-          {/* Mobile Menu Toggle */}
+          {/* Mobile menu */}
           <button
             type="button"
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((v) => !v)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-sv-on-surface-variant hover:bg-sv-surface-high lg:hidden cursor-pointer"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-sv-on-surface-variant transition-colors hover:bg-sv-surface-high lg:hidden cursor-pointer"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile drawer */}
       {mobileOpen && (
-        <div className="border-t border-sv-outline-variant bg-sv-surface-low px-4 py-4 lg:hidden space-y-4">
+        <div className="border-t border-sv-hairline bg-sv-surface px-4 py-4 lg:hidden">
           <form onSubmit={handleSearchSubmit} className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-sv-on-surface-variant" />
             <input
               type="search"
+              aria-label="Search digital assets"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder={t('search_placeholder')}
-              className="h-10 w-full rounded-xl border border-sv-outline-variant bg-sv-surface-lowest pl-9 pr-3 text-sm text-sv-on-surface"
+              className="h-11 w-full rounded-xl border border-sv-hairline bg-sv-surface-low pl-9 pr-3 text-sm text-sv-on-surface"
             />
           </form>
-          <div className="grid grid-cols-2 gap-2">
-            {navItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className={cn(
-                  'rounded-xl border px-3 py-2 text-xs font-medium',
-                  item.active
-                    ? 'border-sv-primary bg-sv-primary-container/10 text-sv-primary'
-                    : 'border-sv-outline-variant bg-sv-surface-container text-sv-on-surface',
-                )}
-              >
-                {item.label}
-              </Link>
-            ))}
+          <nav className="mt-4 grid grid-cols-2 gap-2" aria-label="Mobile navigation">
+            {navItems.map((item) => {
+              const active = item.match(pathname);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className={cn(
+                    'rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
+                    active
+                      ? 'bg-sv-primary-container/15 text-sv-primary'
+                      : 'bg-sv-surface-low text-sv-on-surface hover:bg-sv-surface-high',
+                  )}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
             <Link
               href="/wishlist"
               onClick={() => setMobileOpen(false)}
-              className="rounded-xl border border-sv-outline-variant bg-sv-surface-container px-3 py-2 text-xs font-medium text-sv-on-surface"
+              className="rounded-xl bg-sv-surface-low px-3 py-2.5 text-sm font-medium text-sv-on-surface hover:bg-sv-surface-high"
             >
               {t('dash_wishlist')}
             </Link>
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-sv-outline-variant pt-3">
-            <div className="flex items-center gap-1">
-              {LOCALES.map((loc) => (
-                <button
-                  key={loc.code}
-                  type="button"
-                  onClick={() => setLocale(loc.code)}
-                  className={cn(
-                    'rounded-lg border px-2 py-1 text-[11px] font-semibold uppercase cursor-pointer',
-                    locale === loc.code
-                      ? 'border-sv-primary bg-sv-primary-container/20 text-sv-primary'
-                      : 'border-sv-outline-variant bg-sv-surface-container text-sv-on-surface-variant',
-                  )}
-                >
-                  {loc.label}
-                </button>
-              ))}
-            </div>
-            <div className="flex items-center gap-1">
-              {(['dark', 'light', 'system'] as const).map((mode) => (
-                <button
-                  key={mode}
-                  type="button"
-                  onClick={() => setTheme(mode)}
-                  className={cn(
-                    'rounded-lg border px-2 py-1 text-[11px] font-medium capitalize cursor-pointer',
-                    theme === mode
-                      ? 'border-sv-primary bg-sv-primary-container/20 text-sv-primary'
-                      : 'border-sv-outline-variant bg-sv-surface-container text-sv-on-surface-variant',
-                  )}
-                >
-                  {mode}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="flex items-center justify-between gap-3 pt-2 border-t border-sv-outline-variant">
+          </nav>
+          <div className="mt-4 flex items-center justify-between gap-3 border-t border-sv-hairline pt-4">
             <Link
               href="/wallet"
               onClick={() => setMobileOpen(false)}
-              className="text-xs font-semibold text-sv-secondary tabular-nums"
+              className="text-sm font-semibold text-sv-secondary tabular-nums"
             >
-              USD Wallet: {mounted && isAuthenticated ? formatUsd(walletAvailableUsd) : '—'}
+              USD Wallet: {mounted && isAuthenticated ? balanceLabel : '—'}
             </Link>
             <Button asChild size="sm">
               <Link href="/wallet/deposit" onClick={() => setMobileOpen(false)}>
+                <Plus className="h-3.5 w-3.5" />
                 {t('nav_deposit')}
               </Link>
             </Button>

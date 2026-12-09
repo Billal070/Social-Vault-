@@ -53,6 +53,14 @@ const en: TranslationDict = {
   home_promo_cta: 'Go to Wallet Deposit',
   view_all: 'View all',
 
+  // Trust strip
+  trust_instant_title: 'Instant Delivery',
+  trust_instant_desc: 'Order files unlock as soon as payment clears.',
+  trust_verified_title: 'Verified Listings',
+  trust_verified_desc: 'Every asset is checked before it goes live.',
+  trust_support_title: 'Replacement Support',
+  trust_support_desc: 'Critical issues are covered — just contact support.',
+
   // Product & Catalog
   catalog_title: 'Product Catalog',
   catalog_filter_keywords: 'Filter Keywords',
