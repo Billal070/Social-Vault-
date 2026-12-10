@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -11,6 +11,7 @@ import {
   LayoutGrid,
   LifeBuoy,
   Lock,
+  Menu,
   Package,
   Settings,
   Star,
@@ -20,6 +21,28 @@ import {
 import { useVaultStore } from '@/store/use-vault-store';
 import { useMounted } from '@/hooks/use-mounted';
 import { cn } from '@/lib/utils';
+import {
+  DashboardMobileNav,
+  type DashboardNavGroup,
+  type DashboardNavItem,
+} from './dashboard-mobile-nav';
+
+type NavEntry = {
+  href: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  badge?: number;
+  amberBadge?: boolean;
+  highlightBadge?: boolean;
+};
+
+const toMobileItem = (item: NavEntry): DashboardNavItem => ({
+  href: item.href,
+  label: item.label,
+  icon: item.icon,
+  badge: item.badge,
+  tone: item.amberBadge ? 'amber' : item.highlightBadge ? 'primary' : 'neutral',
+});
 
 interface DashboardShellProps {
   title: string;
@@ -36,6 +59,7 @@ export function DashboardShell({
 }: DashboardShellProps) {
   const pathname = usePathname();
   const mounted = useMounted();
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const ordersCount = useVaultStore((s) => s.orders.length);
   const unreadNotifs = useVaultStore((s) => s.notifications.filter((n) => !n.read).length);
@@ -84,35 +108,57 @@ export function DashboardShell({
     { href: '/dashboard/security', label: 'Security & Login', icon: Lock },
   ];
 
-  const allNav = [...primaryNav, ...accountNav];
+  const [overview, ordersItem, downloads, wallet, transactions, wishlist, reviews, notifications, support] =
+    primaryNav;
+
+  const mobileGroups: DashboardNavGroup[] = [
+    {
+      title: 'Marketplace',
+      items: [overview, ordersItem, downloads, wishlist].map(toMobileItem),
+    },
+    {
+      title: 'Money',
+      items: [wallet, transactions].map(toMobileItem),
+    },
+    {
+      title: 'Activity',
+      items: [reviews, notifications, support].map(toMobileItem),
+    },
+    {
+      title: 'Account',
+      items: accountNav.map(toMobileItem),
+    },
+  ];
 
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
-      {/* Mobile / Tablet horizontal nav */}
-      <nav
-        aria-label="Buyer dashboard navigation"
-        className="mb-6 flex gap-1.5 overflow-x-auto pb-2 lg:hidden"
-      >
-        {allNav.map((item) => {
-          const Icon = item.icon;
-          const active = pathname === item.href;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                'inline-flex shrink-0 items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors',
-                active
-                  ? 'border-sv-primary/40 bg-sv-surface-high text-sv-on-surface'
-                  : 'border-sv-outline-variant bg-sv-surface-container text-sv-on-surface-variant hover:text-sv-on-surface',
-              )}
-            >
-              <Icon className="h-3.5 w-3.5" />
-              <span>{item.label}</span>
-            </Link>
-          );
-        })}
-      </nav>
+      {/* Mobile / tablet entry point */}
+      <div className="mb-5 flex items-center justify-between gap-3 lg:hidden">
+        <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-sv-on-surface-variant">
+          Dashboard
+        </p>
+        <button
+          type="button"
+          onClick={() => setMobileNavOpen(true)}
+          aria-expanded={mobileNavOpen}
+          aria-haspopup="dialog"
+          className="inline-flex h-9 items-center gap-2 rounded-lg border border-sv-hairline bg-sv-surface-container px-3 text-xs font-semibold text-sv-on-surface transition-colors hover:bg-sv-surface-high focus:outline-none focus-visible:ring-2 focus-visible:ring-sv-primary cursor-pointer"
+        >
+          <Menu className="h-4 w-4" />
+          All pages
+          {mounted && openTickets > 0 && (
+            <span className="rounded bg-sv-tertiary/20 px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-sv-tertiary">
+              {openTickets}
+            </span>
+          )}
+        </button>
+      </div>
+
+      <DashboardMobileNav
+        open={mobileNavOpen}
+        onOpenChange={setMobileNavOpen}
+        groups={mobileGroups}
+      />
 
       <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
         {/* Desktop Left Sidebar matching Stitch Customer Portal */}

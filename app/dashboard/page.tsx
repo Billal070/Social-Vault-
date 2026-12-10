@@ -5,10 +5,7 @@ import Link from 'next/link';
 import {
   ArrowDownLeft,
   ArrowRight,
-  Download,
   LifeBuoy,
-  Package,
-  Plus,
   ShoppingBag,
   ShoppingCart,
   Wallet,
@@ -144,34 +141,6 @@ export default function DashboardOverviewPage() {
             </Link>
           </div>
         </div>
-      </div>
-
-      {/* Quick Actions Bar */}
-      <div className="flex flex-wrap gap-2.5">
-        <Button asChild variant="outline" size="sm">
-          <Link href="/catalog">
-            <Package className="h-4 w-4" />
-            Browse Catalog
-          </Link>
-        </Button>
-        <Button asChild variant="outline" size="sm">
-          <Link href="/wallet/deposit">
-            <Plus className="h-4 w-4" />
-            Crypto Deposit
-          </Link>
-        </Button>
-        <Button asChild variant="outline" size="sm">
-          <Link href="/dashboard/downloads">
-            <Download className="h-4 w-4" />
-            Delivery Downloads
-          </Link>
-        </Button>
-        <Button asChild variant="outline" size="sm">
-          <Link href="/dashboard/support">
-            <LifeBuoy className="h-4 w-4" />
-            Support Tickets
-          </Link>
-        </Button>
       </div>
 
       {/* Recent Orders & Delivery Files Table */}
