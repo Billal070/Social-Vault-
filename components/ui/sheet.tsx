@@ -9,17 +9,27 @@ const Sheet = SheetPrimitive.Root;
 const SheetTrigger = SheetPrimitive.Trigger;
 const SheetClose = SheetPrimitive.Close;
 
+type SheetSide = 'right' | 'bottom';
+
+const sideStyles: Record<SheetSide, string> = {
+  right:
+    'inset-y-0 right-0 h-full w-[min(88vw,22rem)] border-l data-[state=open]:slide-in-from-right data-[state=closed]:slide-out-to-right',
+  bottom:
+    'inset-x-0 bottom-0 top-auto h-auto max-h-[88dvh] w-full rounded-t-2xl border-t data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom',
+};
+
 const SheetContent = React.forwardRef<
   React.ElementRef<typeof SheetPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content>
->(({ className, children, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content> & { side?: SheetSide }
+>(({ className, children, side = 'right', ...props }, ref) => (
   <SheetPrimitive.Portal>
     <SheetPrimitive.Overlay className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
     <SheetPrimitive.Content
       ref={ref}
       className={cn(
-        'fixed inset-y-0 right-0 z-50 flex h-full w-[min(88vw,22rem)] flex-col border-l border-sv-hairline bg-sv-surface shadow-sv-lg outline-none duration-300',
-        'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:slide-in-from-right data-[state=closed]:slide-out-to-right',
+        'fixed z-50 flex flex-col border-sv-hairline bg-sv-surface shadow-sv-lg outline-none duration-300',
+        'data-[state=open]:animate-in data-[state=closed]:animate-out',
+        sideStyles[side],
         className,
       )}
       {...props}
