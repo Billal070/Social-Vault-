@@ -55,7 +55,7 @@ export function Header() {
   const isAuthenticated = useVaultStore((s) => s.isAuthenticated);
   const profile = useVaultStore((s) => s.profile);
   const privacy = useVaultStore((s) => s.privacy);
-  const signOutDemo = useVaultStore((s) => s.signOutDemo);
+  const signOut = useVaultStore((s) => s.signOut);
   const setLocale = useVaultStore((s) => s.setLocale);
   const theme = useVaultStore((s) => s.theme);
   const setTheme = useVaultStore((s) => s.setTheme);
@@ -370,7 +370,7 @@ export function Header() {
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
                     onClick={() => {
-                      signOutDemo();
+                      void signOut();
                       router.push('/auth/sign-in');
                     }}
                     className="text-sv-error focus:text-sv-error"

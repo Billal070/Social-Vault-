@@ -39,7 +39,7 @@ export function MobileNav({ open, onOpenChange }: MobileNavProps) {
   const isAuthenticated = useVaultStore((s) => s.isAuthenticated);
   const profile = useVaultStore((s) => s.profile);
   const walletAvailableUsd = useVaultStore((s) => s.walletAvailableUsd);
-  const signOutDemo = useVaultStore((s) => s.signOutDemo);
+  const signOut = useVaultStore((s) => s.signOut);
 
   const [term, setTerm] = useState('');
   const signedIn = mounted && isAuthenticated;
@@ -205,7 +205,7 @@ export function MobileNav({ open, onOpenChange }: MobileNavProps) {
                 <button
                   type="button"
                   onClick={() => {
-                    signOutDemo();
+                    void signOut();
                     close();
                     router.push('/auth/sign-in');
                   }}

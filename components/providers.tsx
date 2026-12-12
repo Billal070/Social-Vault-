@@ -4,6 +4,8 @@ import React, { useEffect, useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'sonner';
 import { useVaultStore } from '@/store/use-vault-store';
+import { AuthProvider } from '@/components/providers/auth-provider';
+import { CatalogProvider } from '@/components/providers/catalog-provider';
 
 function ThemeSync() {
   const theme = useVaultStore((s) => s.theme);
@@ -48,8 +50,12 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeSync />
-      {children}
+      <AuthProvider>
+        <CatalogProvider>
+          <ThemeSync />
+          {children}
+        </CatalogProvider>
+      </AuthProvider>
       <Toaster
         position="bottom-right"
         toastOptions={{

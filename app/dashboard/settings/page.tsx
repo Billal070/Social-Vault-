@@ -46,7 +46,7 @@ export default function DashboardSettingsPage() {
   const privacy = useVaultStore((s) => s.privacy);
   const updateProfile = useVaultStore((s) => s.updateProfile);
   const updatePrivacy = useVaultStore((s) => s.updatePrivacy);
-  const signOutDemo = useVaultStore((s) => s.signOutDemo);
+  const signOut = useVaultStore((s) => s.signOut);
 
   const signedIn = mounted && isAuthenticated;
 
@@ -81,7 +81,7 @@ export default function DashboardSettingsPage() {
   const handleAccountDeletion = () => {
     if (!signedIn || deleteConfirmText !== 'DELETE') return;
     setDeleteDialogOpen(false);
-    signOutDemo();
+    void signOut();
     toast.info('Account session closed.');
     router.push('/');
   };

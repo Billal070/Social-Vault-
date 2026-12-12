@@ -13,13 +13,11 @@ import {
   Wallet,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { COUPONS, PRODUCTS } from '@/data/mock-data';
 import { useVaultStore } from '@/store/use-vault-store';
 import { useMounted } from '@/hooks/use-mounted';
 import { useT } from '@/hooks/use-t';
 import {
   calculateCartSummary,
-  evaluateCoupon,
   formatUsd,
 } from '@/lib/marketplace-logic';
 import { Button } from '@/components/ui/button';
@@ -37,6 +35,7 @@ export default function CheckoutPage() {
   const walletAvailableUsd = useVaultStore((s) => s.walletAvailableUsd);
   const setCouponCode = useVaultStore((s) => s.setCouponCode);
   const completeSimulatedCheckout = useVaultStore((s) => s.completeSimulatedCheckout);
+  const products = useVaultStore((s) => s.catalogProducts);
   const signedIn = mounted && isAuthenticated;
 
   const [promoInput, setPromoInput] = useState(couponCode ?? '');
@@ -46,23 +45,18 @@ export default function CheckoutPage() {
 
   const summary = calculateCartSummary({
     items: cart,
-    products: PRODUCTS,
-    coupons: COUPONS,
-    couponCode,
+    products,
+    coupons: [],
+    couponCode: null,
     walletAvailableUsd,
   });
 
   const handleApplyCoupon = (e: React.FormEvent) => {
     e.preventDefault();
-    const res = evaluateCoupon(promoInput, summary.subtotal, COUPONS);
-    if (res.error) {
-      toast.error(res.error);
-      return;
-    }
-    if (res.coupon) {
-      setCouponCode(res.coupon.code);
-      toast.success(`Coupon ${res.coupon.code} applied`);
-    }
+    const code = promoInput.trim().toUpperCase();
+    if (!code) return;
+    setCouponCode(code);
+    toast.info('Coupon saved. It will be validated at checkout.');
   };
 
   const handleConfirmPurchase = () => {

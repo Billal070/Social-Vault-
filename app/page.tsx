@@ -24,7 +24,6 @@ import { useVaultStore } from '@/store/use-vault-store';
 import { useT } from '@/hooks/use-t';
 import { useMounted } from '@/hooks/use-mounted';
 import { formatUsd } from '@/lib/marketplace-logic';
-import { PRODUCTS } from '@/data/mock-data';
 import { ProductCard } from '@/components/products/product-card';
 import { Button } from '@/components/ui/button';
 import type { Category } from '@/types';
@@ -82,6 +81,7 @@ export default function HomePage() {
   const isAuthenticated = useVaultStore((s) => s.isAuthenticated);
   const walletAvailableUsd = useVaultStore((s) => s.walletAvailableUsd);
   const recentlyViewedIds = useVaultStore((s) => s.recentlyViewed);
+  const catalogProducts = useVaultStore((s) => s.catalogProducts);
   const mounted = useMounted();
   const signedIn = mounted && isAuthenticated;
 
@@ -102,7 +102,7 @@ export default function HomePage() {
 
   const recentlyViewedProducts = mounted
     ? recentlyViewedIds
-        .map((id) => PRODUCTS.find((p) => p.id === id))
+        .map((id) => catalogProducts.find((p) => p.id === id))
         .filter((p): p is NonNullable<typeof p> => Boolean(p))
         .slice(0, 4)
     : [];

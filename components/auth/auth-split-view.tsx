@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -11,7 +12,6 @@ import {
   Eye,
   EyeOff,
   FileSpreadsheet,
-  Info,
   Lock,
   ShieldCheck,
   Wallet,
@@ -21,11 +21,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/controls';
+import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 
 const signInSchema = z.object({
   email: z.string().email('Enter a valid email address'),
   password: z.string().min(6, 'Password must be at least 6 characters'),
-  remember: z.boolean().optional(),
 });
 
 const registerSchema = z
@@ -141,6 +141,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
 }
 
 export function AuthSplitView({ defaultMode }: { defaultMode: 'sign-in' | 'register' }) {
+  const router = useRouter();
   const [mode, setMode] = useState<'sign-in' | 'register'>(defaultMode);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -149,7 +150,6 @@ export function AuthSplitView({ defaultMode }: { defaultMode: 'sign-in' | 'regis
     defaultValues: {
       email: '',
       password: '',
-      remember: false,
     },
   });
 
@@ -164,12 +164,46 @@ export function AuthSplitView({ defaultMode }: { defaultMode: 'sign-in' | 'regis
     },
   });
 
-  const onSignIn = () => {
-    toast.info('Account sign-in is currently unavailable while authentication services are being configured.');
+  const onSignIn = async (values: SignInFormValues) => {
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const { error } = await supabase.auth.signInWithPassword({
+        email: values.email,
+        password: values.password,
+      });
+      if (error) {
+        toast.error(error.message);
+        return;
+      }
+      toast.success('Signed in successfully.');
+      router.push('/dashboard');
+    } catch {
+      toast.error('Authentication is not configured on this deployment.');
+    }
   };
 
-  const onRegister = () => {
-    toast.info('Account registration is currently unavailable while authentication services are being configured.');
+  const onRegister = async (values: RegisterFormValues) => {
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const { data, error } = await supabase.auth.signUp({
+        email: values.email,
+        password: values.password,
+        options: { data: { display_name: values.fullName } },
+      });
+      if (error) {
+        toast.error(error.message);
+        return;
+      }
+      if (data.session) {
+        toast.success('Account created.');
+        router.push('/dashboard');
+      } else {
+        toast.success('Account created. Check your email to confirm your address.');
+        router.push('/auth/sign-in');
+      }
+    } catch {
+      toast.error('Authentication is not configured on this deployment.');
+    }
   };
 
   return (
@@ -201,14 +235,6 @@ export function AuthSplitView({ defaultMode }: { defaultMode: 'sign-in' | 'regis
           </button>
         </div>
 
-        <div className="flex items-start gap-2.5 rounded-xl border border-sv-outline-variant bg-sv-surface-low p-3.5 text-xs text-sv-on-surface-variant">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-sv-primary" />
-          <p>
-            Account authentication is temporarily unavailable while account services are being
-            connected. You can continue browsing the marketplace in the meantime.
-          </p>
-        </div>
-
         {mode === 'sign-in' ? (
           <form onSubmit={signInForm.handleSubmit(onSignIn)} className="space-y-4">
             <div>
@@ -225,7 +251,6 @@ export function AuthSplitView({ defaultMode }: { defaultMode: 'sign-in' | 'regis
               <Input
                 id="signin-email"
                 type="email"
-                disabled
                 placeholder="you@example.com"
                 {...signInForm.register('email')}
               />
@@ -250,7 +275,6 @@ export function AuthSplitView({ defaultMode }: { defaultMode: 'sign-in' | 'regis
                 <Input
                   id="signin-password"
                   type={showPassword ? 'text' : 'password'}
-                  disabled
                   placeholder="••••••••"
                   className="pr-10"
                   {...signInForm.register('password')}
@@ -271,17 +295,13 @@ export function AuthSplitView({ defaultMode }: { defaultMode: 'sign-in' | 'regis
               )}
             </div>
 
-            <label className="flex items-center gap-2.5 text-xs text-sv-on-surface-variant">
-              <Checkbox
-                disabled
-                checked={!!signInForm.watch('remember')}
-                onCheckedChange={(v) => signInForm.setValue('remember', v === true)}
-              />
-              Remember this browser session
-            </label>
-
-            <Button type="submit" size="lg" className="w-full" disabled>
-              Sign In to Vault
+            <Button
+              type="submit"
+              size="lg"
+              className="w-full"
+              disabled={signInForm.formState.isSubmitting}
+            >
+              {signInForm.formState.isSubmitting ? 'Signing In…' : 'Sign In to Vault'}
               <ArrowRight className="h-4 w-4" />
             </Button>
 
@@ -311,7 +331,6 @@ export function AuthSplitView({ defaultMode }: { defaultMode: 'sign-in' | 'regis
               <Label htmlFor="reg-name">Full Name</Label>
               <Input
                 id="reg-name"
-                disabled
                 placeholder="Your full name"
                 {...registerForm.register('fullName')}
               />
@@ -327,7 +346,6 @@ export function AuthSplitView({ defaultMode }: { defaultMode: 'sign-in' | 'regis
               <Input
                 id="reg-email"
                 type="email"
-                disabled
                 placeholder="you@example.com"
                 {...registerForm.register('email')}
               />
@@ -344,7 +362,6 @@ export function AuthSplitView({ defaultMode }: { defaultMode: 'sign-in' | 'regis
                 <Input
                   id="reg-pass"
                   type={showPassword ? 'text' : 'password'}
-                  disabled
                   placeholder="Min 8 chars"
                   {...registerForm.register('password')}
                 />
@@ -359,7 +376,6 @@ export function AuthSplitView({ defaultMode }: { defaultMode: 'sign-in' | 'regis
                 <Input
                   id="reg-confirm"
                   type={showPassword ? 'text' : 'password'}
-                  disabled
                   placeholder="Repeat password"
                   {...registerForm.register('confirmPassword')}
                 />
@@ -373,7 +389,6 @@ export function AuthSplitView({ defaultMode }: { defaultMode: 'sign-in' | 'regis
 
             <label className="flex items-start gap-2.5 text-xs text-sv-on-surface-variant">
               <Checkbox
-                disabled
                 checked={!!registerForm.watch('acceptTerms')}
                 onCheckedChange={(v) =>
                   registerForm.setValue('acceptTerms', v === true, { shouldValidate: true })
@@ -390,8 +405,13 @@ export function AuthSplitView({ defaultMode }: { defaultMode: 'sign-in' | 'regis
               </p>
             )}
 
-            <Button type="submit" size="lg" className="w-full" disabled>
-              Create Buyer Account
+            <Button
+              type="submit"
+              size="lg"
+              className="w-full"
+              disabled={registerForm.formState.isSubmitting}
+            >
+              {registerForm.formState.isSubmitting ? 'Creating Account…' : 'Create Buyer Account'}
               <ArrowRight className="h-4 w-4" />
             </Button>
 

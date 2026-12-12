@@ -3,15 +3,15 @@
 import React from 'react';
 import Link from 'next/link';
 import { Clock } from 'lucide-react';
-import { PRODUCTS } from '@/data/mock-data';
 import { useVaultStore } from '@/store/use-vault-store';
 import { ProductCard } from '@/components/products/product-card';
 import { Button } from '@/components/ui/button';
 
 export default function RecentlyViewedPage() {
   const recentlyViewed = useVaultStore((s) => s.recentlyViewed);
+  const products = useVaultStore((s) => s.catalogProducts);
   const items = recentlyViewed
-    .map((id) => PRODUCTS.find((p) => p.id === id))
+    .map((id) => products.find((p) => p.id === id))
     .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
   return (

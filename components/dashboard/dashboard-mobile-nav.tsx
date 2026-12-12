@@ -30,7 +30,7 @@ interface DashboardMobileNavProps {
 export function DashboardMobileNav({ open, onOpenChange, groups }: DashboardMobileNavProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const signOutDemo = useVaultStore((s) => s.signOutDemo);
+  const signOut = useVaultStore((s) => s.signOut);
   const close = () => onOpenChange(false);
 
   return (
@@ -112,7 +112,7 @@ export function DashboardMobileNav({ open, onOpenChange, groups }: DashboardMobi
           <button
             type="button"
             onClick={() => {
-              signOutDemo();
+              void signOut();
               close();
               router.push('/auth/sign-in');
             }}

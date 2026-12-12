@@ -15,7 +15,6 @@ import {
   INITIAL_REVIEWS,
   INITIAL_TICKETS,
   INITIAL_TRANSACTIONS,
-  PRODUCTS,
 } from '@/data/mock-data';
 import type {
   ActiveSessionItem,
@@ -29,6 +28,7 @@ import type {
   Order,
   OrderTimelineStage,
   PrivacySettings,
+  Product,
   ProductQuestion,
   ProductReview,
   SupportTicket,
@@ -46,12 +46,14 @@ interface VaultState {
 
   // Account State
   isAuthenticated: boolean;
+  authUserId: string | null;
   profile: UserProfile;
   privacy: PrivacySettings;
   loginActivity: LoginActivityItem[];
   activeSessions: ActiveSessionItem[];
 
   // Marketplace & Shopping
+  catalogProducts: Product[];
   cart: CartItem[];
   savedForLater: CartItem[];
   couponCode: string | null;
@@ -80,14 +82,15 @@ interface VaultState {
   setTheme: (theme: ThemeMode) => void;
 
   // Actions: Auth & Profile
-  signInDemo: (email: string) => void;
-  registerDemo: (fullName: string, email: string) => void;
-  signOutDemo: () => void;
+  setAuth: (userId: string, email: string) => void;
+  clearAuth: () => void;
+  signOut: () => Promise<void>;
   updateProfile: (partial: Partial<UserProfile>) => void;
   updatePrivacy: (partial: Partial<PrivacySettings>) => void;
   revokeSession: (sessionId: string) => void;
 
   // Actions: Cart & Wishlist
+  setCatalogProducts: (products: Product[]) => void;
   addToCart: (productId: string, variantId?: string, quantity?: number) => void;
   updateCartQuantity: (productId: string, variantId: string, quantity: number) => void;
   removeFromCart: (productId: string, variantId: string) => void;
@@ -151,11 +154,13 @@ export const useVaultStore = create<VaultState>()(
       theme: 'dark',
 
       isAuthenticated: false,
+      authUserId: null,
       profile: INITIAL_PROFILE,
       privacy: INITIAL_PRIVACY,
       loginActivity: INITIAL_LOGIN_ACTIVITY,
       activeSessions: INITIAL_ACTIVE_SESSIONS,
 
+      catalogProducts: [],
       cart: [],
       savedForLater: [],
       couponCode: null,
@@ -179,15 +184,29 @@ export const useVaultStore = create<VaultState>()(
       setLocale: (locale) => set({ locale }),
       setTheme: (theme) => set({ theme }),
 
-      signInDemo: () => {
-        // Authentication requires a connected backend service.
-      },
+      setAuth: (userId, email) =>
+        set((state) => ({
+          isAuthenticated: true,
+          authUserId: userId,
+          profile: { ...state.profile, email },
+        })),
 
-      registerDemo: () => {
-        // Account registration requires a connected backend service.
-      },
+      clearAuth: () =>
+        set({
+          isAuthenticated: false,
+          authUserId: null,
+          profile: INITIAL_PROFILE,
+        }),
 
-      signOutDemo: () => set({ isAuthenticated: false }),
+      signOut: async () => {
+        const { createSupabaseBrowserClient } = await import('@/lib/supabase/client');
+        await createSupabaseBrowserClient().auth.signOut();
+        set({
+          isAuthenticated: false,
+          authUserId: null,
+          profile: INITIAL_PROFILE,
+        });
+      },
 
       updateProfile: (partial) =>
         set((state) => ({
@@ -204,9 +223,11 @@ export const useVaultStore = create<VaultState>()(
           activeSessions: state.activeSessions.filter((s) => s.id !== sessionId || s.current),
         })),
 
+      setCatalogProducts: (products) => set({ catalogProducts: products }),
+
       addToCart: (productId, variantId, quantity = 1) =>
         set((state) => {
-          const product = PRODUCTS.find((p) => p.id === productId);
+          const product = state.catalogProducts.find((p) => p.id === productId);
           if (!product) return state;
           const targetVariant =
             product.variants.find((v) => v.id === variantId) ?? product.variants[0];
@@ -238,7 +259,7 @@ export const useVaultStore = create<VaultState>()(
 
       updateCartQuantity: (productId, variantId, quantity) =>
         set((state) => {
-          const product = PRODUCTS.find((p) => p.id === productId);
+          const product = state.catalogProducts.find((p) => p.id === productId);
           const variant = product?.variants.find((v) => v.id === variantId);
           const maxStock = variant?.stock ?? 99;
           const nextQty = Math.max(1, Math.min(maxStock, quantity));
@@ -544,6 +565,38 @@ export const useVaultStore = create<VaultState>()(
     }),
     {
       name: 'social-vault-buyer-store-v2',
+      version: 3,
+      migrate: (persistedState) => {
+        const s = (persistedState ?? {}) as Record<string, unknown>;
+        return {
+          locale: (s.locale as VaultState['locale']) ?? 'en',
+          theme: (s.theme as VaultState['theme']) ?? 'dark',
+          cart: Array.isArray(s.cart) ? (s.cart as VaultState['cart']) : [],
+          savedForLater: Array.isArray(s.savedForLater)
+            ? (s.savedForLater as VaultState['savedForLater'])
+            : [],
+          couponCode: (s.couponCode as VaultState['couponCode']) ?? null,
+          wishlist: Array.isArray(s.wishlist) ? (s.wishlist as VaultState['wishlist']) : [],
+          recentlyViewed: Array.isArray(s.recentlyViewed)
+            ? (s.recentlyViewed as VaultState['recentlyViewed'])
+            : [],
+          searchHistory: Array.isArray(s.searchHistory)
+            ? (s.searchHistory as VaultState['searchHistory'])
+            : [],
+          privacy: (s.privacy as VaultState['privacy']) ?? INITIAL_PRIVACY,
+        };
+      },
+      partialize: (state) => ({
+        locale: state.locale,
+        theme: state.theme,
+        cart: state.cart,
+        savedForLater: state.savedForLater,
+        couponCode: state.couponCode,
+        wishlist: state.wishlist,
+        recentlyViewed: state.recentlyViewed,
+        searchHistory: state.searchHistory,
+        privacy: state.privacy,
+      }),
     },
   ),
 );

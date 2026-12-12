@@ -1,102 +1,24 @@
 import type {
   ActiveSessionItem,
-  Category,
-  Coupon,
   DepositRecord,
   DownloadLogEntry,
   LoginActivityItem,
   NotificationItem,
   Order,
-  PlaceholderCryptoChannel,
   PrivacySettings,
-  Product,
   ProductQuestion,
   ProductReview,
   SupportTicket,
   UserProfile,
   WalletTransaction,
 } from '@/types';
-import catalogJson from './seed/catalog.json';
 
 /**
- * Seed catalog lives in `data/seed/catalog.json` so the exact same dataset can be
- * loaded into Supabase (or any other backend) without duplicating product content.
- * Replace this import with a data-layer call once the backend is wired.
+ * Non-catalog initial UI state.
+ *
+ * The catalog is owned exclusively by Supabase (products created in the Admin
+ * panel). No demo products, coupons, or payment channels live here.
  */
-const seed = catalogJson as unknown as {
-  products: Product[];
-  coupons: Coupon[];
-  channels: PlaceholderCryptoChannel[];
-};
-
-const countInCategory = (slug: string): number =>
-  seed.products.filter((product) => product.categorySlug === slug).length;
-
-export const PRODUCT_IMAGES = {
-  bmVault: '/images/products/fb-bm-vault.jpg',
-  agedProfiles: '/images/products/fb-aged-profiles.jpg',
-  verifiedPage: '/images/products/fb-verified-page.jpg',
-  xlsxBox: '/images/products/vault-xlsx-box.jpg',
-} as const;
-
-export const CATEGORIES: Category[] = [
-  {
-    slug: 'facebook-business-managers',
-    name: 'Facebook Business Managers',
-    shortLabel: 'Business Managers',
-    description: 'Verified BM1, BM5, and BM10 structures with clean domain verification history.',
-    itemCount: countInCategory('facebook-business-managers'),
-    iconName: 'shield',
-  },
-  {
-    slug: 'facebook-aged-profiles',
-    name: 'Aged Facebook Profiles',
-    shortLabel: 'Aged Profiles',
-    description: 'Established profiles with recovery details, 2FA setup support, and clean history.',
-    itemCount: countInCategory('facebook-aged-profiles'),
-    iconName: 'users',
-  },
-  {
-    slug: 'facebook-ad-accounts',
-    name: 'Facebook Ad Accounts',
-    shortLabel: 'Ad Accounts',
-    description: 'Advertising accounts configured for media buying and agency operations.',
-    itemCount: countInCategory('facebook-ad-accounts'),
-    iconName: 'megaphone',
-  },
-  {
-    slug: 'facebook-pages',
-    name: 'Verified Facebook Pages',
-    shortLabel: 'Facebook Pages',
-    description: 'Established brand and community pages with clean page quality.',
-    itemCount: countInCategory('facebook-pages'),
-    iconName: 'badge-check',
-  },
-  {
-    slug: 'facebook-reinstated-assets',
-    name: 'Reinstated & ID-Verified Assets',
-    shortLabel: 'ID-Verified Assets',
-    description: 'Identity-confirmed profiles and reinstated ad access assets.',
-    itemCount: countInCategory('facebook-reinstated-assets'),
-    iconName: 'globe',
-  },
-  {
-    slug: 'upcoming-vault-categories',
-    name: 'Upcoming Categories',
-    shortLabel: 'Coming Soon',
-    description: 'Additional social platforms, verification kits, and digital tools coming soon.',
-    itemCount: 0,
-    iconName: 'layers',
-    isUpcoming: true,
-    badgeText: 'Planned Next',
-  },
-];
-
-export const PRODUCTS: Product[] = seed.products;
-
-export const COUPONS: Coupon[] = seed.coupons;
-
-export const PLACEHOLDER_CRYPTO_CHANNELS: PlaceholderCryptoChannel[] = seed.channels;
 
 export const INITIAL_DEPOSITS: DepositRecord[] = [];
 
@@ -135,11 +57,4 @@ export const INITIAL_PRIVACY: PrivacySettings = {
   emailOrderAlerts: true,
   emailDepositAlerts: true,
   emailSecurityAlerts: true,
-};
-
-export const TELEGRAM_LINKS = {
-  supportHandle: '',
-  supportUrl: '',
-  channelHandle: '',
-  channelUrl: '',
 };

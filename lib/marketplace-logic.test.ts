@@ -9,7 +9,7 @@ import {
   evaluateCoupon,
   filterAndSortProducts,
   MINIMUM_DEPOSIT_USD,
-} from './marketplace-logic';
+} from './marketplace-logic.ts';
 import type { Coupon, PlaceholderCryptoChannel, Product } from '../types';
 
 const TEST_PRODUCTS: Product[] = [

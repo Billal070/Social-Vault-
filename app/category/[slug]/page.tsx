@@ -1,8 +1,22 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { CATEGORIES } from '@/data/mock-data';
+import { createSupabasePublicClient } from '@/lib/supabase/public';
 import { CatalogView } from '@/components/products/catalog-view';
+
+async function loadCategory(slug: string) {
+  const supabase = createSupabasePublicClient();
+  if (!supabase) return null;
+
+  const { data } = await supabase
+    .from('categories')
+    .select('name, slug, description')
+    .eq('slug', slug)
+    .eq('is_visible', true)
+    .maybeSingle();
+
+  return data as { name: string; slug: string; description: string } | null;
+}
 
 export async function generateMetadata({
   params,
@@ -10,7 +24,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const category = CATEGORIES.find((c) => c.slug === slug);
+  const category = await loadCategory(slug);
   if (!category) {
     return { title: 'Category Not Found' };
   }
@@ -26,14 +40,14 @@ export default async function CategoryPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const category = CATEGORIES.find((c) => c.slug === slug);
+  const category = await loadCategory(slug);
   if (!category) {
     notFound();
   }
 
   return (
     <CatalogView
-      initialCategory={category.isUpcoming ? undefined : category.slug}
+      initialCategory={category.slug}
       pageTitle={category.name}
       pageSubtitle={category.description}
     />

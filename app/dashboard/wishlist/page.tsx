@@ -3,7 +3,6 @@
 import React from 'react';
 import Link from 'next/link';
 import { Heart } from 'lucide-react';
-import { PRODUCTS } from '@/data/mock-data';
 import { useVaultStore } from '@/store/use-vault-store';
 import { DashboardShell } from '@/components/dashboard/dashboard-shell';
 import { ProductCard } from '@/components/products/product-card';
@@ -11,7 +10,8 @@ import { Button } from '@/components/ui/button';
 
 export default function DashboardWishlistPage() {
   const wishlist = useVaultStore((s) => s.wishlist);
-  const items = PRODUCTS.filter((p) => wishlist.includes(p.id));
+  const products = useVaultStore((s) => s.catalogProducts);
+  const items = products.filter((p) => wishlist.includes(p.id));
 
   return (
     <DashboardShell

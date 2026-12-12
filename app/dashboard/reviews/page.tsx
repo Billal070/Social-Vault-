@@ -1,10 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, Info, Star, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { toast } from 'sonner';
-import { PRODUCTS } from '@/data/mock-data';
 import { useVaultStore } from '@/store/use-vault-store';
 import { useMounted } from '@/hooks/use-mounted';
 import { DashboardShell } from '@/components/dashboard/dashboard-shell';
@@ -16,16 +15,21 @@ export default function DashboardReviewsPage() {
   const mounted = useMounted();
   const isAuthenticated = useVaultStore((s) => s.isAuthenticated);
   const reviews = useVaultStore((s) => s.reviews);
+  const products = useVaultStore((s) => s.catalogProducts);
   const addReview = useVaultStore((s) => s.addReview);
   const voteReview = useVaultStore((s) => s.voteReview);
 
   const signedIn = mounted && isAuthenticated;
-  const canReview = signedIn && PRODUCTS.length > 0;
+  const canReview = signedIn && products.length > 0;
 
-  const [productId, setProductId] = useState(PRODUCTS[0]?.id ?? '');
+  const [productId, setProductId] = useState('');
   const [rating, setRating] = useState(5);
   const [title, setTitle] = useState('');
   const [comment, setComment] = useState('');
+
+  useEffect(() => {
+    if (!productId && products.length > 0) setProductId(products[0].id);
+  }, [productId, products]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,7 +38,7 @@ export default function DashboardReviewsPage() {
       toast.error('Please enter both a review headline and comment.');
       return;
     }
-    const product = PRODUCTS.find((p) => p.id === productId) ?? PRODUCTS[0];
+    const product = products.find((p) => p.id === productId) ?? products[0];
     if (!product) return;
     addReview({
       productId: product.id,
@@ -83,10 +87,10 @@ export default function DashboardReviewsPage() {
               onChange={(e) => setProductId(e.target.value)}
               className="flex h-10 w-full rounded-lg border border-sv-outline-variant bg-sv-surface-lowest px-3 text-sm text-sv-on-surface focus:border-sv-primary focus:outline-none disabled:opacity-60"
             >
-              {PRODUCTS.length === 0 ? (
+              {products.length === 0 ? (
                 <option value="">No products available</option>
               ) : (
-                PRODUCTS.map((p) => (
+                products.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name}
                   </option>
