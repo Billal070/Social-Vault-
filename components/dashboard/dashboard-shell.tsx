@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useQuery } from '@tanstack/react-query';
 import {
   ArrowLeftRight,
   Bell,
@@ -20,6 +21,8 @@ import {
 } from 'lucide-react';
 import { useVaultStore } from '@/store/use-vault-store';
 import { useMounted } from '@/hooks/use-mounted';
+import { listOrders } from '@/services/order-service';
+import { listMyTickets } from '@/services/support-service';
 import { cn } from '@/lib/utils';
 import {
   DashboardMobileNav,
@@ -61,12 +64,27 @@ export function DashboardShell({
   const mounted = useMounted();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
-  const ordersCount = useVaultStore((s) => s.orders.length);
+  const isAuthenticated = useVaultStore((s) => s.isAuthenticated);
   const unreadNotifs = useVaultStore((s) => s.notifications.filter((n) => !n.read).length);
-  const openTickets = useVaultStore(
-    (s) => s.tickets.filter((t) => t.status === 'Open' || t.status === 'In Progress').length,
-  );
   const wishlistCount = useVaultStore((s) => s.wishlist.length);
+
+  const ordersQuery = useQuery({
+    queryKey: ['buyer-orders'],
+    queryFn: () => listOrders(50),
+    enabled: isAuthenticated,
+    staleTime: 15_000,
+  });
+  const ticketsQuery = useQuery({
+    queryKey: ['buyer-support-tickets'],
+    queryFn: () => listMyTickets(50),
+    enabled: isAuthenticated,
+    staleTime: 15_000,
+  });
+
+  const ordersCount = ordersQuery.data?.length ?? 0;
+  const openTickets = (ticketsQuery.data ?? []).filter(
+    (t) => t.status === 'open' || t.status === 'awaiting_buyer',
+  ).length;
 
   const primaryNav = [
     { href: '/dashboard', label: 'Overview', icon: LayoutGrid },

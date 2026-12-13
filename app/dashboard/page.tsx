@@ -20,6 +20,7 @@ import {
   listDepositRequests,
   listWalletTransactions,
 } from '@/services/wallet-service';
+import { listMyTickets, TICKET_STATUS_LABELS } from '@/services/support-service';
 import { DownloadFileButton } from '@/components/orders/download-file-button';
 import { DashboardShell } from '@/components/dashboard/dashboard-shell';
 import { Button } from '@/components/ui/button';
@@ -29,7 +30,6 @@ export default function DashboardOverviewPage() {
 
   const isAuthenticated = useVaultStore((s) => s.isAuthenticated);
   const { balanceUsd: walletAvailableUsd } = useWalletBalance();
-  const tickets = useVaultStore((s) => s.tickets);
 
   const signedIn = mounted && isAuthenticated;
 
@@ -51,17 +51,24 @@ export default function DashboardOverviewPage() {
     enabled: signedIn,
     staleTime: 10_000,
   });
+  const ticketsQuery = useQuery({
+    queryKey: ['buyer-support-tickets'],
+    queryFn: () => listMyTickets(50),
+    enabled: signedIn,
+    staleTime: 15_000,
+  });
 
   const orders = ordersQuery.data ?? [];
   const deposits = depositsQuery.data ?? [];
   const transactions = transactionsQuery.data ?? [];
+  const tickets = ticketsQuery.data ?? [];
 
   const deliveredCount = orders.filter((o) => o.status === 'Delivered').length;
   const processingCount = orders.filter(
     (o) => o.status !== 'Delivered' && o.status !== 'Failed' && o.status !== 'Cancelled',
   ).length;
   const activeTickets = tickets.filter(
-    (t) => t.status === 'Open' || t.status === 'In Progress',
+    (t) => t.status === 'open' || t.status === 'awaiting_buyer',
   );
   const latestTicket = activeTickets[0] ?? tickets[0];
 
@@ -157,7 +164,7 @@ export default function DashboardOverviewPage() {
           <div className="flex items-center justify-between gap-2 border-t border-sv-outline-variant pt-4 text-xs">
             <span className="truncate text-sv-on-surface-variant font-medium">
               {latestTicket
-                ? `Ticket #${latestTicket.id} · ${latestTicket.status}`
+                ? `Ticket #${latestTicket.id.slice(0, 8)} · ${TICKET_STATUS_LABELS[latestTicket.status]}`
                 : 'No active tickets'}
             </span>
             <Link
