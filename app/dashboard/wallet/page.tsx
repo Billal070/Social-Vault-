@@ -36,7 +36,7 @@ export default function DashboardWalletPage() {
           <Info className="mt-0.5 h-5 w-5 shrink-0 text-sv-primary" />
           <p className="text-sv-on-surface-variant">
             Account wallet information is currently unavailable until customer account and payment
-            services are connected.
+            Sign in to view wallet activity.
           </p>
         </div>
       )}

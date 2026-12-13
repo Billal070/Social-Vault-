@@ -86,8 +86,8 @@ export default function DashboardProfilePage() {
         <div className="flex items-start gap-3 rounded-xl border border-sv-outline-variant bg-sv-surface-container p-4 text-sm">
           <Info className="mt-0.5 h-5 w-5 shrink-0 text-sv-primary" />
           <p className="text-sv-on-surface-variant">
-            You are not signed in. Account profile fields are disabled until customer authentication
-            is connected. Language and theme preferences remain available below.
+            You are not signed in. Sign in to manage your profile. Language and theme preferences
+            remain available below.
           </p>
         </div>
       )}

@@ -61,7 +61,7 @@ export default function CheckoutPage() {
 
   const handleConfirmPurchase = () => {
     if (!signedIn) {
-      toast.error('Checkout is currently unavailable while account and payment services are not connected.');
+      toast.error('Checkout is temporarily unavailable. Please try again later.');
       return;
     }
     if (!termsAccepted) {

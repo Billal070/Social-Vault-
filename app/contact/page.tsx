@@ -52,8 +52,8 @@ export default function ContactPage() {
           <div className="flex items-start gap-2.5 rounded-xl border border-sv-outline-variant bg-sv-surface-low p-3.5 text-xs text-sv-on-surface-variant">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-sv-primary" />
             <span>
-              Direct support form submissions are not yet active while customer support services are
-              being connected.
+              The support form is temporarily unavailable. Please email us directly or open a ticket
+              from your Buyer Dashboard.
             </span>
           </div>
 

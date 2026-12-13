@@ -37,8 +37,7 @@ export default function ForgotPasswordPage() {
         <div className="flex items-start gap-2.5 rounded-xl border border-sv-outline-variant bg-sv-surface-low p-3.5 text-xs text-sv-on-surface-variant">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-sv-primary" />
           <span>
-            Password recovery is not yet available because customer account authentication is not
-            currently enabled.
+            Password recovery is temporarily unavailable. Please contact support for help.
           </span>
         </div>
 

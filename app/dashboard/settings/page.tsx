@@ -95,8 +95,7 @@ export default function DashboardSettingsPage() {
         <div className="flex items-start gap-3 rounded-xl border border-sv-outline-variant bg-sv-surface-container p-4 text-sm">
           <Info className="mt-0.5 h-5 w-5 shrink-0 text-sv-primary" />
           <p className="text-sv-on-surface-variant">
-            Account credential management is currently unavailable while customer authentication is
-            not connected.
+            Sign in to manage account credentials.
           </p>
         </div>
       )}

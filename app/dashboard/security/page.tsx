@@ -30,7 +30,7 @@ export default function DashboardSecurityPage() {
           <Info className="mt-0.5 h-5 w-5 shrink-0 text-sv-primary" />
           <p className="text-sv-on-surface-variant">
             Security controls, active sessions, and login history are available once customer
-            authentication is connected.
+            Sign in to manage two-factor authentication and active sessions.
           </p>
         </div>
       )}

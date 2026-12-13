@@ -63,7 +63,7 @@ export default function WalletOverviewPage() {
           <Info className="mt-0.5 h-5 w-5 shrink-0 text-sv-primary" />
           <p className="text-sv-on-surface-variant">
             Account wallet information is currently unavailable. Sign in once customer account and
-            payment services are connected to view your USD balance, deposits, and transaction
+            Sign in to view your USD balance, deposits, and transactions.
             ledger.
           </p>
         </div>

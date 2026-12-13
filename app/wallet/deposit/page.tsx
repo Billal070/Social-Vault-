@@ -59,7 +59,8 @@ export default function CryptoDepositPage() {
           <Info className="mt-0.5 h-5 w-5 shrink-0 text-sv-primary" />
           <p className="text-sv-on-surface-variant">
             Wallet deposits are currently unavailable while payment processing channels are being
-            connected. Verified deposit addresses will appear here once payment services are active.
+            Crypto deposits are temporarily unavailable. Verified deposit addresses will appear here
+            when available.
           </p>
         </div>
       </div>

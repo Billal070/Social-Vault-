@@ -219,7 +219,7 @@ export default function DashboardSupportPage() {
           <Info className="mt-0.5 h-5 w-5 shrink-0 text-sv-primary" />
           <p className="text-sv-on-surface-variant">
             Support ticket creation requires an active customer account. Sign in once account
-            services are connected to open and track tickets.
+            Sign in to open and track support tickets.
           </p>
         </div>
       )}
