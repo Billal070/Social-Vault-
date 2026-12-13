@@ -5,9 +5,11 @@ import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { Eye, Package } from 'lucide-react';
 import { listOrders } from '@/services/order-service';
+import { listPlatformDeliveries } from '@/services/delivery-service';
 import { useVaultStore } from '@/store/use-vault-store';
 import { formatUsd } from '@/lib/marketplace-logic';
 import { DownloadFileButton } from '@/components/orders/download-file-button';
+import { PlatformDeliveryCards } from '@/components/orders/platform-delivery-cards';
 import { Button } from '@/components/ui/button';
 
 export default function OrdersHistoryPage() {
@@ -15,6 +17,17 @@ export default function OrdersHistoryPage() {
   const { data: orders = [], isPending } = useQuery({
     queryKey: ['buyer-orders'],
     queryFn: () => listOrders(),
+    enabled: isAuthenticated,
+    staleTime: 15_000,
+  });
+  const {
+    data: deliveries = [],
+    isPending: deliveriesPending,
+    isError: deliveriesError,
+    refetch: refetchDeliveries,
+  } = useQuery({
+    queryKey: ['buyer-deliveries'],
+    queryFn: listPlatformDeliveries,
     enabled: isAuthenticated,
     staleTime: 15_000,
   });
@@ -34,6 +47,45 @@ export default function OrdersHistoryPage() {
           <Link href="/dashboard/downloads">View Download History</Link>
         </Button>
       </div>
+
+      {isAuthenticated && (
+        <section className="space-y-4">
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <h2 className="font-display text-xl font-semibold text-sv-on-surface">
+                My Deliveries
+              </h2>
+              <p className="text-xs text-sv-on-surface-variant">
+                One card per platform order. Each product type has its own XLSX file.
+              </p>
+            </div>
+          </div>
+
+          {deliveriesPending ? (
+            <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-10 text-center text-sm text-sv-on-surface-variant">
+              Loading your deliveries…
+            </div>
+          ) : deliveriesError ? (
+            <div className="rounded-xl border border-sv-error/30 bg-sv-error-container/15 p-6 text-center text-sm text-sv-on-surface">
+              <p>We could not load your delivery files.</p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="mt-3"
+                onClick={() => void refetchDeliveries()}
+              >
+                Try again
+              </Button>
+            </div>
+          ) : (
+            <PlatformDeliveryCards
+              deliveries={deliveries}
+              emptyMessage="No delivery files yet. They appear here after an order is fulfilled."
+            />
+          )}
+        </section>
+      )}
 
       {isAuthenticated && isPending ? (
         <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-12 text-center text-sm text-sv-on-surface-variant">

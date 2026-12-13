@@ -163,7 +163,9 @@ function mapOrder(
     };
   });
 
-  const file = files[0];
+  // Legacy single-file shortcut only. Multi-file platform orders are rendered
+  // per Delivery Type by the delivery cards, never collapsed into one button.
+  const file = files.length === 1 ? files[0] : undefined;
   const deliveryFile: DeliveryFile | undefined = file
     ? {
         id: file.id,

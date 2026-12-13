@@ -13,9 +13,11 @@ import {
   XCircle,
 } from 'lucide-react';
 import { getOrder } from '@/services/order-service';
+import { listPlatformDeliveries } from '@/services/delivery-service';
 import { useVaultStore } from '@/store/use-vault-store';
 import { formatUsd } from '@/lib/marketplace-logic';
 import { DownloadFileButton } from '@/components/orders/download-file-button';
+import { PlatformDeliveryCards } from '@/components/orders/platform-delivery-cards';
 import { Button } from '@/components/ui/button';
 
 export default function OrderDetailPage() {
@@ -48,6 +50,13 @@ function OrderDetailContent() {
     staleTime: 15_000,
   });
 
+  const { data: deliveries = [] } = useQuery({
+    queryKey: ['buyer-deliveries'],
+    queryFn: listPlatformDeliveries,
+    enabled: isAuthenticated,
+    staleTime: 15_000,
+  });
+
   if (isPending) {
     return (
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-12 text-sm text-sv-on-surface-variant">
@@ -68,6 +77,8 @@ function OrderDetailContent() {
   }
 
   const orderDownloads = downloadLogs.filter((d) => d.orderId === order.id);
+  const platformDelivery = deliveries.find((delivery) => delivery.orderId === order.id);
+  const hasPlatformChildren = (platformDelivery?.children.length ?? 0) > 0;
 
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-4 py-8 sm:px-6 lg:px-8">
@@ -94,7 +105,7 @@ function OrderDetailContent() {
               </p>
             </div>
           </div>
-          {order.deliveryFile && (
+          {order.deliveryFile && !hasPlatformChildren && (
             <DownloadFileButton
               orderId={order.id}
               file={order.deliveryFile}
@@ -122,6 +133,15 @@ function OrderDetailContent() {
           </Link>
         </Button>
       </div>
+
+      {platformDelivery && hasPlatformChildren && (
+        <section className="space-y-3">
+          <h2 className="font-display text-xl font-semibold text-sv-on-surface">
+            Platform Deliveries
+          </h2>
+          <PlatformDeliveryCards deliveries={[platformDelivery]} />
+        </section>
+      )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left: 7-Step Order Status Timeline + Demo Simulator */}
@@ -214,7 +234,8 @@ function OrderDetailContent() {
 
         {/* Right: Delivery File Download & Price Summary */}
         <aside className="space-y-6 lg:col-span-5">
-          {/* Delivery File Card */}
+          {/* Delivery File Card (legacy single-file orders only) */}
+          {!hasPlatformChildren && (
           <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-6 space-y-4">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sv-secondary/15 text-sv-secondary">
@@ -261,6 +282,7 @@ function OrderDetailContent() {
               </p>
             )}
           </div>
+          )}
 
           {/* Payment Summary */}
           <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-6 space-y-3 text-sm">

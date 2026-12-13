@@ -3,83 +3,57 @@
 import React from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
-import { FileText, History } from 'lucide-react';
+import { History } from 'lucide-react';
 import { useVaultStore } from '@/store/use-vault-store';
-import { listOrders } from '@/services/order-service';
-import { DownloadFileButton } from '@/components/orders/download-file-button';
+import { listPlatformDeliveries } from '@/services/delivery-service';
+import { PlatformDeliveryCards } from '@/components/orders/platform-delivery-cards';
 import { DashboardShell } from '@/components/dashboard/dashboard-shell';
+import { Button } from '@/components/ui/button';
 
 export default function DashboardDownloadsPage() {
   const isAuthenticated = useVaultStore((s) => s.isAuthenticated);
   const downloadLogs = useVaultStore((s) => s.downloadLogs);
 
-  const { data: orders = [] } = useQuery({
-    queryKey: ['buyer-orders'],
-    queryFn: () => listOrders(50),
+  const {
+    data: deliveries = [],
+    isPending,
+    isError,
+    refetch,
+  } = useQuery({
+    queryKey: ['buyer-deliveries'],
+    queryFn: listPlatformDeliveries,
     enabled: isAuthenticated,
     staleTime: 15_000,
   });
-
-  const deliveredFiles = orders.filter((o) => Boolean(o.deliveryFile));
 
   return (
     <DashboardShell
       title="Delivery Downloads"
       subtitle="Access and download available files for your completed orders at any time."
     >
-      {/* Available Files Grid */}
-      {deliveredFiles.length === 0 ? (
-        <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-12 text-center">
-          <FileText className="mx-auto h-9 w-9 text-sv-on-surface-variant" />
-          <h2 className="mt-3 font-display text-lg font-semibold text-sv-on-surface">
-            No available downloads.
-          </h2>
-          <p className="mt-1 text-sm text-sv-on-surface-variant">
-            Downloadable files from your completed orders will appear here.
-          </p>
+      {/* Platform delivery cards */}
+      {isPending ? (
+        <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-12 text-center text-sm text-sv-on-surface-variant">
+          Loading your delivery files…
+        </div>
+      ) : isError ? (
+        <div className="rounded-xl border border-sv-error/30 bg-sv-error-container/15 p-6 text-center text-sm text-sv-on-surface">
+          <p>We could not load your delivery files.</p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="mt-3"
+            onClick={() => void refetch()}
+          >
+            Try again
+          </Button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {deliveredFiles.map((order) => {
-            const file = order.deliveryFile!;
-            return (
-              <div
-                key={file.id}
-                className="flex flex-col justify-between gap-4 rounded-xl border border-sv-outline-variant bg-sv-surface-container p-5"
-              >
-                <div className="flex items-start gap-3.5">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sv-secondary/15 text-sv-secondary">
-                    <FileText className="h-5 w-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="truncate font-mono text-sm font-semibold text-sv-on-surface">
-                      {file.fileName}
-                    </p>
-                    <p className="mt-0.5 text-xs text-sv-on-surface-variant">
-                      Order{' '}
-                      <Link
-                        href={`/orders/${order.id}`}
-                        className="font-mono text-sv-primary hover:underline"
-                      >
-                        #{order.id}
-                      </Link>{' '}
-                      · {order.items[0]?.productName}
-                    </p>
-                    <p className="mt-1 text-[11px] text-sv-on-surface-variant">
-                      {file.fileSize} · Downloaded {file.downloadCount} time(s)
-                    </p>
-                  </div>
-                </div>
-                <DownloadFileButton
-                  orderId={order.id}
-                  file={file}
-                  label="Download File"
-                  className="w-full"
-                />
-              </div>
-            );
-          })}
-        </div>
+        <PlatformDeliveryCards
+          deliveries={deliveries}
+          emptyMessage="Downloadable files from your completed orders will appear here."
+        />
       )}
 
       {/* Download Activity History */}
