@@ -126,7 +126,7 @@ export default function DepositHistoryPage() {
       </div>
 
       {/* Table / Empty State */}
-      {isPending ? (
+      {isAuthenticated && isPending ? (
         <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-12 text-center text-sm text-sv-on-surface-variant">
           Loading deposit history…
         </div>

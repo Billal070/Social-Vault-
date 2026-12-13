@@ -74,7 +74,7 @@ export default function DashboardTransactionsPage() {
         </div>
       </div>
 
-      {isPending ? (
+      {isAuthenticated && isPending ? (
         <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-12 text-center text-sm text-sv-on-surface-variant">
           Loading wallet ledger…
         </div>
