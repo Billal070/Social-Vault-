@@ -164,6 +164,8 @@ export interface DeliveryFile {
   downloadCount: number;
   lastDownloadedAt?: string;
   sampleRows: Record<string, string>[];
+  storageBucket?: string;
+  storagePath?: string;
 }
 
 export interface DownloadLogEntry {

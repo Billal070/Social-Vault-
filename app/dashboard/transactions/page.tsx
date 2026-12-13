@@ -1,25 +1,43 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Search } from 'lucide-react';
 import { useVaultStore } from '@/store/use-vault-store';
 import { formatUsd } from '@/lib/marketplace-logic';
+import { listWalletTransactions, type WalletLedgerEntry } from '@/services/wallet-service';
 import { DashboardShell } from '@/components/dashboard/dashboard-shell';
 import { Input } from '@/components/ui/input';
 
+type LedgerFilter = 'all' | WalletLedgerEntry['type'];
+
+const FILTERS: { label: string; value: LedgerFilter }[] = [
+  { label: 'All', value: 'all' },
+  { label: 'Deposits', value: 'crypto_deposit' },
+  { label: 'Purchases', value: 'order_purchase' },
+  { label: 'Refunds', value: 'dispute_refund' },
+];
+
 export default function DashboardTransactionsPage() {
-  const transactions = useVaultStore((s) => s.transactions);
+  const isAuthenticated = useVaultStore((s) => s.isAuthenticated);
   const [query, setQuery] = useState('');
-  const [typeFilter, setTypeFilter] = useState<'all' | 'deposit' | 'purchase' | 'refund'>('all');
+  const [typeFilter, setTypeFilter] = useState<LedgerFilter>('all');
+
+  const { data: transactions = [], isPending } = useQuery({
+    queryKey: ['buyer-transactions'],
+    queryFn: () => listWalletTransactions(100),
+    enabled: isAuthenticated,
+    staleTime: 10_000,
+  });
 
   const filtered = transactions.filter((t) => {
     const matchType = typeFilter === 'all' || t.type === typeFilter;
     const q = query.trim().toLowerCase();
     const matchSearch =
       !q ||
-      t.title.toLowerCase().includes(q) ||
+      t.note.toLowerCase().includes(q) ||
       t.id.toLowerCase().includes(q) ||
-      t.referenceId.toLowerCase().includes(q);
+      t.reference.toLowerCase().includes(q);
     return matchType && matchSearch;
   });
 
@@ -39,24 +57,28 @@ export default function DashboardTransactionsPage() {
           />
         </div>
         <div className="flex gap-1.5">
-          {(['all', 'deposit', 'purchase', 'refund'] as const).map((t) => (
+          {FILTERS.map((option) => (
             <button
-              key={t}
+              key={option.value}
               type="button"
-              onClick={() => setTypeFilter(t)}
-              className={`rounded-lg border px-3 py-1.5 text-xs font-medium capitalize cursor-pointer ${
-                typeFilter === t
+              onClick={() => setTypeFilter(option.value)}
+              className={`rounded-lg border px-3 py-1.5 text-xs font-medium cursor-pointer ${
+                typeFilter === option.value
                   ? 'border-sv-primary bg-sv-primary-container/20 text-sv-primary'
                   : 'border-sv-outline-variant bg-sv-surface-container text-sv-on-surface-variant'
               }`}
             >
-              {t}
+              {option.label}
             </button>
           ))}
         </div>
       </div>
 
-      {filtered.length === 0 ? (
+      {isPending ? (
+        <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-12 text-center text-sm text-sv-on-surface-variant">
+          Loading wallet ledger…
+        </div>
+      ) : filtered.length === 0 ? (
         <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-12 text-center">
           <p className="font-display text-lg font-semibold text-sv-on-surface">
             {transactions.length === 0 ? 'No transactions yet.' : 'No matching transactions.'}
@@ -87,9 +109,11 @@ export default function DashboardTransactionsPage() {
                       {txn.id}
                     </td>
                     <td className="px-6 py-3.5">
-                      <p className="font-medium text-sv-on-surface">{txn.title}</p>
+                      <p className="font-medium text-sv-on-surface">
+                        {txn.note || txn.type.replace('_', ' ')}
+                      </p>
                       <p className="text-xs text-sv-on-surface-variant">
-                        {txn.method} · Ref {txn.referenceId}
+                        {txn.type.replace('_', ' ')} · Ref {txn.reference}
                       </p>
                     </td>
                     <td className="px-6 py-3.5 text-xs text-sv-on-surface-variant tabular-nums">

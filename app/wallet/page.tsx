@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { useQuery } from '@tanstack/react-query';
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -15,21 +16,61 @@ import { useVaultStore } from '@/store/use-vault-store';
 import { useMounted } from '@/hooks/use-mounted';
 import { useT } from '@/hooks/use-t';
 import { formatUsd } from '@/lib/marketplace-logic';
+import {
+  getWalletSummary,
+  listDepositRequests,
+  listWalletTransactions,
+} from '@/services/wallet-service';
 import { Button } from '@/components/ui/button';
+
+const PENDING_DEPOSIT_STATUSES = ['pending_review', 'flagged'];
+
+function depositStatusLabel(status: string): string {
+  switch (status) {
+    case 'pending_review':
+      return 'Under review';
+    case 'approved':
+      return 'Approved';
+    case 'rejected':
+      return 'Rejected';
+    case 'flagged':
+      return 'Flagged';
+    default:
+      return status.replace('_', ' ');
+  }
+}
 
 export default function WalletOverviewPage() {
   const { t } = useT();
   const mounted = useMounted();
   const isAuthenticated = useVaultStore((s) => s.isAuthenticated);
-  const walletAvailableUsd = useVaultStore((s) => s.walletAvailableUsd);
-  const walletReservedUsd = useVaultStore((s) => s.walletReservedUsd);
-  const deposits = useVaultStore((s) => s.deposits);
-  const transactions = useVaultStore((s) => s.transactions);
-
   const signedIn = mounted && isAuthenticated;
-  const pendingDepositsCount = signedIn
-    ? deposits.filter((d) => ['Pending', 'Confirming', 'Under Review'].includes(d.status)).length
-    : 0;
+
+  const walletQuery = useQuery({
+    queryKey: ['buyer-wallet'],
+    queryFn: () => getWalletSummary(),
+    enabled: signedIn,
+    staleTime: 10_000,
+  });
+  const depositsQuery = useQuery({
+    queryKey: ['buyer-deposits'],
+    queryFn: () => listDepositRequests(50),
+    enabled: signedIn,
+    staleTime: 10_000,
+  });
+  const transactionsQuery = useQuery({
+    queryKey: ['buyer-transactions'],
+    queryFn: () => listWalletTransactions(50),
+    enabled: signedIn,
+    staleTime: 10_000,
+  });
+
+  const walletAvailableUsd = walletQuery.data?.balanceUsd ?? 0;
+  const deposits = depositsQuery.data ?? [];
+  const transactions = transactionsQuery.data ?? [];
+  const pendingDepositsCount = deposits.filter((dep) =>
+    PENDING_DEPOSIT_STATUSES.includes(dep.status),
+  ).length;
 
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 space-y-8 px-4 py-8 sm:px-6 lg:px-8">
@@ -62,9 +103,7 @@ export default function WalletOverviewPage() {
         <div className="flex items-start gap-3 rounded-xl border border-sv-outline-variant bg-sv-surface-container p-4 text-sm">
           <Info className="mt-0.5 h-5 w-5 shrink-0 text-sv-primary" />
           <p className="text-sv-on-surface-variant">
-            Account wallet information is currently unavailable. Sign in once customer account and
             Sign in to view your USD balance, deposits, and transactions.
-            ledger.
           </p>
         </div>
       )}
@@ -96,7 +135,7 @@ export default function WalletOverviewPage() {
             <Lock className="h-5 w-5 text-sv-primary" />
           </div>
           <p className="font-display text-3xl font-bold text-sv-on-surface tabular-nums">
-            {signedIn ? formatUsd(walletReservedUsd) : '—'}
+            {signedIn ? formatUsd(0) : '—'}
           </p>
           <p className="text-xs text-sv-on-surface-variant">
             Funds reserved for orders currently in progress
@@ -138,7 +177,7 @@ export default function WalletOverviewPage() {
             <div className="px-6 py-10 text-center">
               <p className="text-sm font-medium text-sv-on-surface">No deposits yet.</p>
               <p className="mt-1 text-xs text-sv-on-surface-variant">
-                Your wallet deposit records will appear here once payment channels are active.
+                Your wallet deposit records will appear here after you submit a deposit request.
               </p>
             </div>
           ) : (
@@ -148,20 +187,22 @@ export default function WalletOverviewPage() {
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="font-mono text-xs font-semibold text-sv-on-surface">
-                        {dep.id}
+                        {dep.id.slice(0, 8).toUpperCase()}
                       </span>
-                      <span className="text-xs font-medium text-sv-primary">{dep.status}</span>
+                      <span className="text-xs font-medium text-sv-primary">
+                        {depositStatusLabel(dep.status)}
+                      </span>
                     </div>
                     <p className="mt-0.5 truncate text-xs text-sv-on-surface-variant">
-                      {dep.channelLabel}
+                      {dep.cryptoAsset} · {dep.network}
                     </p>
                   </div>
                   <div className="text-right shrink-0">
                     <p className="text-sm font-semibold text-sv-secondary tabular-nums">
-                      +{formatUsd(dep.creditedUsd)}
+                      +{formatUsd(dep.approvedUsd ?? dep.expectedUsd)}
                     </p>
                     <p className="text-[11px] text-sv-on-surface-variant tabular-nums">
-                      Sent {formatUsd(dep.amountUsd)}
+                      Sent {formatUsd(dep.expectedUsd)}
                     </p>
                   </div>
                 </div>
@@ -210,10 +251,10 @@ export default function WalletOverviewPage() {
                     </div>
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-sv-on-surface">
-                        {txn.title}
+                        {txn.note || txn.type.replace('_', ' ')}
                       </p>
                       <p className="text-xs text-sv-on-surface-variant">
-                        {txn.method} · {new Date(txn.createdAt).toLocaleDateString()}
+                        {txn.reference} · {new Date(txn.createdAt).toLocaleDateString()}
                       </p>
                     </div>
                   </div>

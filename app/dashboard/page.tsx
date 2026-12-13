@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { useQuery } from '@tanstack/react-query';
 import {
   ArrowDownLeft,
   ArrowRight,
@@ -12,7 +13,13 @@ import {
 } from 'lucide-react';
 import { useVaultStore } from '@/store/use-vault-store';
 import { useMounted } from '@/hooks/use-mounted';
+import { useWalletBalance } from '@/hooks/use-wallet-balance';
 import { formatUsd } from '@/lib/marketplace-logic';
+import { listOrders } from '@/services/order-service';
+import {
+  listDepositRequests,
+  listWalletTransactions,
+} from '@/services/wallet-service';
 import { DownloadFileButton } from '@/components/orders/download-file-button';
 import { DashboardShell } from '@/components/dashboard/dashboard-shell';
 import { Button } from '@/components/ui/button';
@@ -21,14 +28,34 @@ export default function DashboardOverviewPage() {
   const mounted = useMounted();
 
   const isAuthenticated = useVaultStore((s) => s.isAuthenticated);
-  const walletAvailableUsd = useVaultStore((s) => s.walletAvailableUsd);
-  const walletReservedUsd = useVaultStore((s) => s.walletReservedUsd);
-  const orders = useVaultStore((s) => s.orders);
-  const deposits = useVaultStore((s) => s.deposits);
-  const transactions = useVaultStore((s) => s.transactions);
+  const { balanceUsd: walletAvailableUsd } = useWalletBalance();
   const tickets = useVaultStore((s) => s.tickets);
 
   const signedIn = mounted && isAuthenticated;
+
+  const ordersQuery = useQuery({
+    queryKey: ['buyer-orders'],
+    queryFn: () => listOrders(50),
+    enabled: signedIn,
+    staleTime: 15_000,
+  });
+  const depositsQuery = useQuery({
+    queryKey: ['buyer-deposits'],
+    queryFn: () => listDepositRequests(50),
+    enabled: signedIn,
+    staleTime: 10_000,
+  });
+  const transactionsQuery = useQuery({
+    queryKey: ['buyer-transactions'],
+    queryFn: () => listWalletTransactions(50),
+    enabled: signedIn,
+    staleTime: 10_000,
+  });
+
+  const orders = ordersQuery.data ?? [];
+  const deposits = depositsQuery.data ?? [];
+  const transactions = transactionsQuery.data ?? [];
+
   const deliveredCount = orders.filter((o) => o.status === 'Delivered').length;
   const processingCount = orders.filter(
     (o) => o.status !== 'Delivered' && o.status !== 'Failed' && o.status !== 'Cancelled',
@@ -76,7 +103,7 @@ export default function DashboardOverviewPage() {
             <span className="text-xs text-sv-on-surface-variant">
               Reserved:{' '}
               <strong className="text-sv-on-surface tabular-nums">
-                {signedIn ? formatUsd(walletReservedUsd) : '—'}
+                {signedIn ? formatUsd(0) : '—'}
               </strong>
             </span>
             <Button asChild size="sm">
@@ -287,10 +314,10 @@ export default function DashboardOverviewPage() {
                       </div>
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold text-sv-on-surface">
-                          {txn.title}
+                          {txn.note || txn.type.replace('_', ' ')}
                         </p>
                         <p className="text-xs text-sv-on-surface-variant">
-                          {new Date(txn.createdAt).toLocaleDateString()} · {txn.method}
+                          {new Date(txn.createdAt).toLocaleDateString()} · {txn.reference}
                         </p>
                       </div>
                     </div>
@@ -336,30 +363,30 @@ export default function DashboardOverviewPage() {
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="text-sm font-semibold text-sv-on-surface">
-                        {dep.channelLabel}
+                        {dep.cryptoAsset} · {dep.network}
                       </p>
                       <span
                         className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold ${
-                          dep.status === 'Approved'
+                          dep.status === 'approved'
                             ? 'border-sv-secondary/35 bg-sv-secondary/10 text-sv-secondary'
-                            : dep.status === 'Rejected' || dep.status === 'Expired'
+                            : dep.status === 'rejected'
                               ? 'border-sv-error/35 bg-sv-error-container/25 text-sv-error'
                               : 'border-sv-tertiary/35 bg-sv-tertiary/10 text-sv-tertiary'
                         }`}
                       >
-                        {dep.status}
+                        {dep.status.replace('_', ' ')}
                       </span>
                     </div>
                     <p className="mt-0.5 truncate font-mono text-xs text-sv-on-surface-variant">
-                      TXID: {dep.txHash.slice(0, 18)}… · {new Date(dep.createdAt).toLocaleDateString()}
+                      TXID: {dep.txHash.slice(0, 18)}… · {new Date(dep.submittedAt).toLocaleDateString()}
                     </p>
                   </div>
                   <div className="shrink-0 text-right tabular-nums">
                     <p className="font-mono text-sm font-semibold text-sv-secondary">
-                      +{formatUsd(dep.creditedUsd)}
+                      +{formatUsd(dep.approvedUsd ?? dep.expectedUsd)}
                     </p>
                     <p className="text-[11px] text-sv-on-surface-variant">
-                      Sent {formatUsd(dep.amountUsd)}
+                      Sent {formatUsd(dep.expectedUsd)}
                     </p>
                   </div>
                 </div>

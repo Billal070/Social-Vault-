@@ -2,21 +2,28 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, Info, Lock, Plus, Wallet } from 'lucide-react';
 import { useVaultStore } from '@/store/use-vault-store';
 import { useMounted } from '@/hooks/use-mounted';
+import { useWalletBalance } from '@/hooks/use-wallet-balance';
 import { formatUsd } from '@/lib/marketplace-logic';
+import { listDepositRequests } from '@/services/wallet-service';
 import { DashboardShell } from '@/components/dashboard/dashboard-shell';
 import { Button } from '@/components/ui/button';
 
 export default function DashboardWalletPage() {
   const mounted = useMounted();
   const isAuthenticated = useVaultStore((s) => s.isAuthenticated);
-  const walletAvailableUsd = useVaultStore((s) => s.walletAvailableUsd);
-  const walletReservedUsd = useVaultStore((s) => s.walletReservedUsd);
-  const deposits = useVaultStore((s) => s.deposits);
-
+  const { balanceUsd: walletAvailableUsd } = useWalletBalance();
   const signedIn = mounted && isAuthenticated;
+
+  const { data: deposits = [] } = useQuery({
+    queryKey: ['buyer-deposits'],
+    queryFn: () => listDepositRequests(50),
+    enabled: signedIn,
+    staleTime: 10_000,
+  });
 
   return (
     <DashboardShell
@@ -35,7 +42,6 @@ export default function DashboardWalletPage() {
         <div className="flex items-start gap-3 rounded-xl border border-sv-outline-variant bg-sv-surface-container p-4 text-sm">
           <Info className="mt-0.5 h-5 w-5 shrink-0 text-sv-primary" />
           <p className="text-sv-on-surface-variant">
-            Account wallet information is currently unavailable until customer account and payment
             Sign in to view wallet activity.
           </p>
         </div>
@@ -67,7 +73,7 @@ export default function DashboardWalletPage() {
             <Lock className="h-4 w-4 text-sv-tertiary" />
           </div>
           <p className="font-display text-3xl font-bold text-sv-on-surface tabular-nums">
-            {signedIn ? formatUsd(walletReservedUsd) : '—'}
+            {signedIn ? formatUsd(0) : '—'}
           </p>
           <p className="text-xs text-sv-on-surface-variant">
             Temporarily reserved for orders currently in progress.
@@ -103,16 +109,16 @@ export default function DashboardWalletPage() {
               >
                 <div>
                   <p className="font-semibold text-sv-on-surface">
-                    {dep.id} · {dep.channelLabel}
+                    {dep.cryptoAsset} · {dep.network}
                   </p>
                   <p className="font-mono text-xs text-sv-on-surface-variant">{dep.txHash}</p>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="rounded border border-sv-outline-variant bg-sv-surface-low px-2 py-0.5 text-xs font-medium">
-                    {dep.status}
+                  <span className="rounded border border-sv-outline-variant bg-sv-surface-low px-2 py-0.5 text-xs font-medium capitalize">
+                    {dep.status.replace('_', ' ')}
                   </span>
                   <span className="font-mono font-semibold text-sv-secondary tabular-nums">
-                    +{formatUsd(dep.creditedUsd)}
+                    +{formatUsd(dep.approvedUsd ?? dep.expectedUsd)}
                   </span>
                 </div>
               </div>

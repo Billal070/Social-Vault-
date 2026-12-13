@@ -29,6 +29,7 @@ import {
 import { useVaultStore } from '@/store/use-vault-store';
 import { useT } from '@/hooks/use-t';
 import { useMounted } from '@/hooks/use-mounted';
+import { useWalletBalance } from '@/hooks/use-wallet-balance';
 import { LOCALES } from '@/lib/i18n';
 import { formatUsd } from '@/lib/marketplace-logic';
 import { marketplaceService } from '@/services/marketplace-service';
@@ -49,7 +50,7 @@ export function Header() {
   const { t, locale } = useT();
 
   const cart = useVaultStore((s) => s.cart);
-  const walletAvailableUsd = useVaultStore((s) => s.walletAvailableUsd);
+  const { balanceUsd: walletAvailableUsd } = useWalletBalance();
   const notifications = useVaultStore((s) => s.notifications);
   const markAllNotificationsRead = useVaultStore((s) => s.markAllNotificationsRead);
   const isAuthenticated = useVaultStore((s) => s.isAuthenticated);

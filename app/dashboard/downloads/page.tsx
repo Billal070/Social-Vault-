@@ -2,14 +2,23 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { useQuery } from '@tanstack/react-query';
 import { FileText, History } from 'lucide-react';
 import { useVaultStore } from '@/store/use-vault-store';
+import { listOrders } from '@/services/order-service';
 import { DownloadFileButton } from '@/components/orders/download-file-button';
 import { DashboardShell } from '@/components/dashboard/dashboard-shell';
 
 export default function DashboardDownloadsPage() {
-  const orders = useVaultStore((s) => s.orders);
+  const isAuthenticated = useVaultStore((s) => s.isAuthenticated);
   const downloadLogs = useVaultStore((s) => s.downloadLogs);
+
+  const { data: orders = [] } = useQuery({
+    queryKey: ['buyer-orders'],
+    queryFn: () => listOrders(50),
+    enabled: isAuthenticated,
+    staleTime: 15_000,
+  });
 
   const deliveredFiles = orders.filter((o) => Boolean(o.deliveryFile));
 

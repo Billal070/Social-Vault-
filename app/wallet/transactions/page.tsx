@@ -2,25 +2,58 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { useQuery } from '@tanstack/react-query';
 import { ChevronRight, Receipt, Search } from 'lucide-react';
 import { useVaultStore } from '@/store/use-vault-store';
 import { formatUsd } from '@/lib/marketplace-logic';
-import type { TransactionType } from '@/types';
+import { listWalletTransactions, type WalletLedgerEntry } from '@/services/wallet-service';
 import { Input } from '@/components/ui/input';
 
+type LedgerFilter = 'all' | WalletLedgerEntry['type'];
+
+const FILTERS: { label: string; value: LedgerFilter }[] = [
+  { label: 'All', value: 'all' },
+  { label: 'Deposits', value: 'crypto_deposit' },
+  { label: 'Purchases', value: 'order_purchase' },
+  { label: 'Refunds', value: 'dispute_refund' },
+  { label: 'Adjustments', value: 'owner_adjustment' },
+];
+
+function typeLabel(type: WalletLedgerEntry['type']): string {
+  switch (type) {
+    case 'crypto_deposit':
+      return 'Crypto Deposit';
+    case 'order_purchase':
+      return 'Order Purchase';
+    case 'dispute_refund':
+      return 'Refund';
+    case 'owner_adjustment':
+      return 'Adjustment';
+    default:
+      return type;
+  }
+}
+
 export default function WalletTransactionsPage() {
-  const transactions = useVaultStore((s) => s.transactions);
-  const [typeFilter, setTypeFilter] = useState<'all' | TransactionType>('all');
+  const isAuthenticated = useVaultStore((s) => s.isAuthenticated);
+  const [typeFilter, setTypeFilter] = useState<LedgerFilter>('all');
   const [query, setQuery] = useState('');
 
-  const filtered = transactions.filter((t) => {
-    if (typeFilter !== 'all' && t.type !== typeFilter) return false;
+  const { data: transactions = [], isPending } = useQuery({
+    queryKey: ['buyer-transactions'],
+    queryFn: () => listWalletTransactions(100),
+    enabled: isAuthenticated,
+    staleTime: 10_000,
+  });
+
+  const filtered = transactions.filter((txn) => {
+    if (typeFilter !== 'all' && txn.type !== typeFilter) return false;
     if (query.trim()) {
       const q = query.trim().toLowerCase();
       return (
-        t.title.toLowerCase().includes(q) ||
-        t.id.toLowerCase().includes(q) ||
-        t.referenceId.toLowerCase().includes(q)
+        txn.note.toLowerCase().includes(q) ||
+        txn.id.toLowerCase().includes(q) ||
+        txn.reference.toLowerCase().includes(q)
       );
     }
     return true;
@@ -46,18 +79,18 @@ export default function WalletTransactionsPage() {
 
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div className="flex flex-wrap gap-2">
-          {(['all', 'deposit', 'purchase', 'refund'] as const).map((t) => (
+          {FILTERS.map((option) => (
             <button
-              key={t}
+              key={option.value}
               type="button"
-              onClick={() => setTypeFilter(t)}
-              className={`rounded-xl border px-3 py-1.5 text-xs font-semibold capitalize transition-colors cursor-pointer ${
-                typeFilter === t
+              onClick={() => setTypeFilter(option.value)}
+              className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                typeFilter === option.value
                   ? 'border-sv-primary bg-sv-primary-container/15 text-sv-primary'
                   : 'border-sv-outline-variant bg-sv-surface-container text-sv-on-surface-variant hover:text-sv-on-surface'
               }`}
             >
-              {t}
+              {option.label}
             </button>
           ))}
         </div>
@@ -67,13 +100,17 @@ export default function WalletTransactionsPage() {
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search TXN or Order ID..."
+            placeholder="Search reference or transaction ID..."
             className="h-9 pl-9 text-xs"
           />
         </div>
       </div>
 
-      {filtered.length === 0 ? (
+      {isPending ? (
+        <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-12 text-center text-sm text-sv-on-surface-variant">
+          Loading wallet ledger…
+        </div>
+      ) : filtered.length === 0 ? (
         <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-12 text-center">
           <Receipt className="mx-auto h-9 w-9 text-sv-on-surface-variant" />
           <h2 className="mt-3 font-display text-lg font-semibold text-sv-on-surface">
@@ -93,7 +130,7 @@ export default function WalletTransactionsPage() {
                 <tr className="border-b border-sv-outline-variant bg-sv-surface-low text-xs text-sv-on-surface-variant">
                   <th className="px-6 py-3.5 font-semibold">Transaction ID</th>
                   <th className="px-6 py-3.5 font-semibold">Description</th>
-                  <th className="px-6 py-3.5 font-semibold">Method</th>
+                  <th className="px-6 py-3.5 font-semibold">Type</th>
                   <th className="px-6 py-3.5 font-semibold">Date</th>
                   <th className="px-6 py-3.5 font-semibold text-right">Amount</th>
                   <th className="px-6 py-3.5 font-semibold text-right">Balance After</th>
@@ -103,15 +140,19 @@ export default function WalletTransactionsPage() {
                 {filtered.map((txn) => (
                   <tr key={txn.id} className="hover:bg-sv-surface-high/40 transition-colors">
                     <td className="px-6 py-4 font-mono text-xs font-semibold text-sv-primary whitespace-nowrap">
-                      {txn.id}
+                      {txn.id.slice(0, 8).toUpperCase()}
                     </td>
                     <td className="px-6 py-4">
-                      <p className="font-medium text-sv-on-surface">{txn.title}</p>
+                      <p className="font-medium text-sv-on-surface">
+                        {txn.note || typeLabel(txn.type)}
+                      </p>
                       <p className="font-mono text-[11px] text-sv-on-surface-variant">
-                        Ref: {txn.referenceId}
+                        Ref: {txn.reference}
                       </p>
                     </td>
-                    <td className="px-6 py-4 text-xs text-sv-on-surface-variant">{txn.method}</td>
+                    <td className="px-6 py-4 text-xs text-sv-on-surface-variant">
+                      {typeLabel(txn.type)}
+                    </td>
                     <td className="px-6 py-4 text-xs text-sv-on-surface-variant tabular-nums whitespace-nowrap">
                       {new Date(txn.createdAt).toLocaleString()}
                     </td>

@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useQuery } from '@tanstack/react-query';
 import {
   AlertTriangle,
   ArrowRight,
@@ -20,6 +21,8 @@ import {
   calculateCartSummary,
   formatUsd,
 } from '@/lib/marketplace-logic';
+import { checkoutCreateOrder } from '@/services/order-service';
+import { getWalletSummary } from '@/services/wallet-service';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/controls';
@@ -32,11 +35,23 @@ export default function CheckoutPage() {
   const isAuthenticated = useVaultStore((s) => s.isAuthenticated);
   const cart = useVaultStore((s) => s.cart);
   const couponCode = useVaultStore((s) => s.couponCode);
-  const walletAvailableUsd = useVaultStore((s) => s.walletAvailableUsd);
   const setCouponCode = useVaultStore((s) => s.setCouponCode);
-  const completeSimulatedCheckout = useVaultStore((s) => s.completeSimulatedCheckout);
+  const clearCart = useVaultStore((s) => s.clearCart);
   const products = useVaultStore((s) => s.catalogProducts);
   const signedIn = mounted && isAuthenticated;
+  const idempotencyKeyRef = React.useRef(
+    typeof crypto !== 'undefined' && 'randomUUID' in crypto
+      ? crypto.randomUUID()
+      : `ck-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+  );
+
+  const walletQuery = useQuery({
+    queryKey: ['buyer-wallet'],
+    queryFn: () => getWalletSummary(),
+    enabled: signedIn,
+    staleTime: 10_000,
+  });
+  const walletAvailableUsd = walletQuery.data?.balanceUsd ?? 0;
 
   const [promoInput, setPromoInput] = useState(couponCode ?? '');
   const [termsAccepted, setTermsAccepted] = useState(false);
@@ -59,26 +74,55 @@ export default function CheckoutPage() {
     toast.info('Coupon saved. It will be validated at checkout.');
   };
 
-  const handleConfirmPurchase = () => {
+  const handleConfirmPurchase = async () => {
     if (!signedIn) {
-      toast.error('Checkout is temporarily unavailable. Please try again later.');
+      router.push('/auth/sign-in?next=/checkout');
       return;
     }
     if (!termsAccepted) {
       toast.error('Please accept the Terms of Service before confirming.');
       return;
     }
+    if (summary.lines.length === 0) {
+      toast.error('Your cart is empty.');
+      return;
+    }
+
     setSubmitting(true);
-    setTimeout(() => {
-      const result = completeSimulatedCheckout();
-      setSubmitting(false);
+    try {
+      const result = await checkoutCreateOrder(
+        summary.lines.map((line) => ({
+          productId: line.product.id,
+          quantity: line.quantity,
+        })),
+        couponCode ?? null,
+        idempotencyKeyRef.current,
+      );
+
       if (!result.ok || !result.orderId) {
-        toast.error(result.error ?? 'Could not complete checkout');
+        const message = result.message ?? 'Could not complete checkout.';
+        if (/insufficient usd wallet balance/i.test(message)) {
+          toast.error('Insufficient wallet balance', {
+            description: 'Deposit funds into your USD wallet to complete this purchase.',
+          });
+        } else if (/insufficient stock/i.test(message) || /unavailable/i.test(message)) {
+          toast.error('Item availability changed', { description: message });
+        } else {
+          toast.error('Checkout failed', { description: message });
+        }
         return;
       }
-      toast.success(`Order #${result.orderId} confirmed!`);
+
+      clearCart();
+      toast.success(`Order ${result.orderReference ?? ''} confirmed!`);
       router.push(`/orders/${result.orderId}?confirmed=1`);
-    }, 350);
+    } catch {
+      toast.error('Checkout failed', {
+        description: 'Please try again. No payment was taken.',
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (summary.lines.length === 0) {
@@ -262,7 +306,23 @@ export default function CheckoutPage() {
               </div>
             </div>
 
-            {!summary.canAffordWithWallet ? (
+            {!signedIn ? (
+              <div className="space-y-3 rounded-xl border border-sv-outline-variant bg-sv-surface-lowest p-4 text-xs text-sv-on-surface-variant">
+                <p className="font-semibold text-sv-on-surface">
+                  Sign in to pay from your USD wallet
+                </p>
+                <p className="leading-relaxed">
+                  Your cart is saved. After signing in you will return here automatically.
+                </p>
+                <Button asChild className="w-full">
+                  <Link href="/auth/sign-in?next=/checkout">
+                    <Lock className="h-4 w-4" />
+                    <span>Sign in to Continue</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </Button>
+              </div>
+            ) : !summary.canAffordWithWallet ? (
               <div className="space-y-3 rounded-xl border border-sv-tertiary/40 bg-sv-tertiary-container/15 p-4 text-xs text-sv-tertiary">
                 <div className="flex items-start gap-2">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -288,14 +348,15 @@ export default function CheckoutPage() {
                 size="lg"
                 className="w-full"
                 disabled={
-                  !signedIn || !termsAccepted || !stockChecked || summary.hasStockIssue || submitting
+                  (!signedIn && mounted) ||
+                  (signedIn && (!termsAccepted || !stockChecked || summary.hasStockIssue || submitting))
                 }
                 onClick={handleConfirmPurchase}
               >
                 <ShieldCheck className="h-4 w-4" />
                 <span>
                   {!signedIn
-                    ? 'Checkout Currently Unavailable'
+                    ? 'Sign in to Checkout'
                     : submitting
                       ? 'Processing Order...'
                       : `Pay ${formatUsd(summary.total)} with Wallet`}

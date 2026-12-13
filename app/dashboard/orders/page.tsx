@@ -2,16 +2,25 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { useQuery } from '@tanstack/react-query';
 import { Eye } from 'lucide-react';
 import { useVaultStore } from '@/store/use-vault-store';
 import { formatUsd } from '@/lib/marketplace-logic';
+import { listOrders } from '@/services/order-service';
 import { DownloadFileButton } from '@/components/orders/download-file-button';
 import { DashboardShell } from '@/components/dashboard/dashboard-shell';
 import { Button } from '@/components/ui/button';
 
 export default function DashboardOrdersPage() {
-  const orders = useVaultStore((s) => s.orders);
+  const isAuthenticated = useVaultStore((s) => s.isAuthenticated);
   const [statusFilter, setStatusFilter] = useState<'all' | 'delivered' | 'active'>('all');
+
+  const { data: orders = [], isPending } = useQuery({
+    queryKey: ['buyer-orders'],
+    queryFn: () => listOrders(50),
+    enabled: isAuthenticated,
+    staleTime: 15_000,
+  });
 
   const filtered = orders.filter((o) => {
     if (statusFilter === 'delivered') return o.status === 'Delivered';
@@ -42,7 +51,11 @@ export default function DashboardOrdersPage() {
         </div>
       }
     >
-      {filtered.length === 0 ? (
+      {isPending ? (
+        <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-12 text-center text-sm text-sv-on-surface-variant">
+          Loading your orders…
+        </div>
+      ) : filtered.length === 0 ? (
         <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-12 text-center">
           <p className="font-display text-lg font-semibold text-sv-on-surface">
             {orders.length === 0 ? 'No orders yet.' : 'No orders match this filter.'}

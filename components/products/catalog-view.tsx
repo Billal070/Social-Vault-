@@ -8,6 +8,7 @@ import { marketplaceService } from '@/services/marketplace-service';
 import { useVaultStore } from '@/store/use-vault-store';
 import { useT } from '@/hooks/use-t';
 import { useMounted } from '@/hooks/use-mounted';
+import { useWalletBalance } from '@/hooks/use-wallet-balance';
 import { formatUsd } from '@/lib/marketplace-logic';
 import type { CatalogFilterState } from '@/types';
 import { ProductCard } from './product-card';
@@ -40,7 +41,7 @@ export function CatalogView({
   const { t } = useT();
   const mounted = useMounted();
   const isAuthenticated = useVaultStore((s) => s.isAuthenticated);
-  const walletAvailableUsd = useVaultStore((s) => s.walletAvailableUsd);
+  const { balanceUsd: walletAvailableUsd } = useWalletBalance();
   const signedIn = mounted && isAuthenticated;
   const addSearchHistory = useVaultStore((s) => s.addSearchHistory);
 

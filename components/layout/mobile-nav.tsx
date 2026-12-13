@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/button';
 import { useVaultStore } from '@/store/use-vault-store';
 import { useT } from '@/hooks/use-t';
 import { useMounted } from '@/hooks/use-mounted';
+import { useWalletBalance } from '@/hooks/use-wallet-balance';
 import { formatUsd } from '@/lib/marketplace-logic';
 import { cn } from '@/lib/utils';
 
@@ -38,7 +39,7 @@ export function MobileNav({ open, onOpenChange }: MobileNavProps) {
 
   const isAuthenticated = useVaultStore((s) => s.isAuthenticated);
   const profile = useVaultStore((s) => s.profile);
-  const walletAvailableUsd = useVaultStore((s) => s.walletAvailableUsd);
+  const { balanceUsd: walletAvailableUsd } = useWalletBalance();
   const signOut = useVaultStore((s) => s.signOut);
 
   const [term, setTerm] = useState('');

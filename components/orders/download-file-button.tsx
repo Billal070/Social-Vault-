@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { Download, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { DeliveryFile } from '@/types';
-import { triggerSampleXlsxDownload } from '@/lib/download-sample';
+import { createDeliverySignedUrl } from '@/services/order-service';
 import { useVaultStore } from '@/store/use-vault-store';
 import { Button, type ButtonProps } from '@/components/ui/button';
 
@@ -37,10 +37,25 @@ export function DownloadFileButton({
     if (downloading) return;
     setDownloading(true);
     try {
-      await new Promise((resolve) => setTimeout(resolve, 350));
-      triggerSampleXlsxDownload(file);
-      recordFileDownload(orderId, file.fileName);
-      toast.success(`Downloaded ${file.fileName}`);
+      if (file.storageBucket && file.storagePath) {
+        const signedUrl = await createDeliverySignedUrl(file.storageBucket, file.storagePath);
+        if (!signedUrl) {
+          toast.error('This delivery file is not available right now. Please try again later.');
+          return;
+        }
+        const link = document.createElement('a');
+        link.href = signedUrl;
+        link.download = file.fileName;
+        link.rel = 'noopener';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        recordFileDownload(orderId, file.fileName);
+        toast.success(`Downloaded ${file.fileName}`);
+        return;
+      }
+
+      toast.error('Your delivery file is still being prepared. Please check back shortly.');
     } catch {
       toast.error('Unable to start download. Please try again.');
     } finally {

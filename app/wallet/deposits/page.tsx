@@ -2,10 +2,16 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ChevronRight, History, PlusCircle } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { ChevronRight, FileText, History, PlusCircle } from 'lucide-react';
 import { useVaultStore } from '@/store/use-vault-store';
 import { formatUsd } from '@/lib/marketplace-logic';
-import type { DepositRecord, DepositStatus } from '@/types';
+import {
+  createDepositProofSignedUrl,
+  listDepositRequests,
+  type DepositRequest,
+  type DepositStatus,
+} from '@/services/wallet-service';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -15,38 +21,65 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 
-const ALL_STATUSES: ('All' | DepositStatus)[] = [
-  'All',
-  'Pending',
-  'Confirming',
-  'Under Review',
-  'Approved',
-  'Rejected',
-  'Expired',
+const STATUS_FILTERS: { label: string; value: 'all' | DepositStatus }[] = [
+  { label: 'All', value: 'all' },
+  { label: 'Under Review', value: 'pending_review' },
+  { label: 'Flagged', value: 'flagged' },
+  { label: 'Approved', value: 'approved' },
+  { label: 'Rejected', value: 'rejected' },
 ];
+
+function statusLabel(status: DepositStatus): string {
+  switch (status) {
+    case 'pending_review':
+      return 'Under Review';
+    case 'flagged':
+      return 'Flagged';
+    case 'approved':
+      return 'Approved';
+    case 'rejected':
+      return 'Rejected';
+    default:
+      return status;
+  }
+}
 
 function statusStyle(status: DepositStatus): string {
   switch (status) {
-    case 'Approved':
+    case 'approved':
       return 'border-sv-secondary/40 bg-sv-secondary/10 text-sv-secondary';
-    case 'Rejected':
-    case 'Expired':
+    case 'rejected':
       return 'border-sv-error/40 bg-sv-error-container/25 text-sv-error';
-    case 'Under Review':
-    case 'Confirming':
-      return 'border-sv-primary/40 bg-sv-primary-container/15 text-sv-primary';
-    default:
+    case 'flagged':
       return 'border-sv-tertiary/40 bg-sv-tertiary-container/15 text-sv-tertiary';
+    default:
+      return 'border-sv-primary/40 bg-sv-primary-container/15 text-sv-primary';
   }
 }
 
 export default function DepositHistoryPage() {
-  const deposits = useVaultStore((s) => s.deposits);
+  const isAuthenticated = useVaultStore((s) => s.isAuthenticated);
+  const [filter, setFilter] = useState<'all' | DepositStatus>('all');
+  const [selected, setSelected] = useState<DepositRequest | null>(null);
+  const [proofUrl, setProofUrl] = useState<string | null>(null);
 
-  const [filter, setFilter] = useState<'All' | DepositStatus>('All');
-  const [selected, setSelected] = useState<DepositRecord | null>(null);
+  const { data: deposits = [], isPending } = useQuery({
+    queryKey: ['buyer-deposits'],
+    queryFn: () => listDepositRequests(100),
+    enabled: isAuthenticated,
+    staleTime: 10_000,
+  });
 
-  const filtered = filter === 'All' ? deposits : deposits.filter((d) => d.status === filter);
+  const filtered = filter === 'all' ? deposits : deposits.filter((dep) => dep.status === filter);
+
+  const inspect = async (dep: DepositRequest) => {
+    setSelected(dep);
+    setProofUrl(null);
+    if (dep.proofStoragePath) {
+      const url = await createDepositProofSignedUrl(dep.proofStoragePath);
+      setProofUrl(url);
+    }
+  };
 
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-8 sm:px-6 lg:px-8">
@@ -76,32 +109,36 @@ export default function DepositHistoryPage() {
 
       {/* Status Filter Tabs */}
       <div className="flex flex-wrap gap-2">
-        {ALL_STATUSES.map((st) => (
+        {STATUS_FILTERS.map((option) => (
           <button
-            key={st}
+            key={option.value}
             type="button"
-            onClick={() => setFilter(st)}
+            onClick={() => setFilter(option.value)}
             className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-              filter === st
+              filter === option.value
                 ? 'border-sv-primary bg-sv-primary-container/15 text-sv-primary'
                 : 'border-sv-outline-variant bg-sv-surface-container text-sv-on-surface-variant hover:text-sv-on-surface'
             }`}
           >
-            {st}
+            {option.label}
           </button>
         ))}
       </div>
 
       {/* Table / Empty State */}
-      {filtered.length === 0 ? (
+      {isPending ? (
+        <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-12 text-center text-sm text-sv-on-surface-variant">
+          Loading deposit history…
+        </div>
+      ) : filtered.length === 0 ? (
         <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-12 text-center">
           <History className="mx-auto h-9 w-9 text-sv-on-surface-variant" />
           <h2 className="mt-3 font-display text-lg font-semibold text-sv-on-surface">
-            {deposits.length === 0 ? 'No deposits yet.' : `No ${filter.toLowerCase()} deposits.`}
+            {deposits.length === 0 ? 'No deposits yet.' : 'No deposits match this status.'}
           </h2>
           <p className="mt-1 text-sm text-sv-on-surface-variant">
             {deposits.length === 0
-              ? 'Your deposit requests and confirmation statuses will appear here once payment channels are active.'
+              ? 'Submit a crypto deposit request to see its review status here.'
               : 'Select another status filter to view your deposit records.'}
           </p>
         </div>
@@ -124,28 +161,30 @@ export default function DepositHistoryPage() {
                 {filtered.map((dep) => (
                   <tr key={dep.id} className="hover:bg-sv-surface-high/40 transition-colors">
                     <td className="px-5 py-4 font-mono text-xs font-semibold text-sv-primary whitespace-nowrap">
-                      {dep.id}
+                      {dep.id.slice(0, 8).toUpperCase()}
                     </td>
-                    <td className="px-5 py-4 text-xs text-sv-on-surface">{dep.channelLabel}</td>
+                    <td className="px-5 py-4 text-xs text-sv-on-surface">
+                      {dep.cryptoAsset} · {dep.network}
+                    </td>
                     <td className="px-5 py-4 font-mono text-xs text-sv-on-surface-variant">
                       {dep.txHash.slice(0, 22)}
                       {dep.txHash.length > 22 ? '…' : ''}
                     </td>
                     <td className="px-5 py-4 text-right tabular-nums whitespace-nowrap">
-                      {formatUsd(dep.amountUsd)}
+                      {formatUsd(dep.expectedUsd)}
                     </td>
                     <td className="px-5 py-4 text-right font-semibold text-sv-secondary tabular-nums whitespace-nowrap">
-                      {formatUsd(dep.creditedUsd)}
+                      {dep.approvedUsd !== null ? formatUsd(dep.approvedUsd) : '—'}
                     </td>
                     <td className="px-5 py-4 whitespace-nowrap">
                       <span
                         className={`inline-flex rounded-md border px-2.5 py-0.5 text-xs font-semibold ${statusStyle(dep.status)}`}
                       >
-                        {dep.status}
+                        {statusLabel(dep.status)}
                       </span>
                     </td>
                     <td className="px-5 py-4 text-right whitespace-nowrap">
-                      <Button size="sm" variant="outline" onClick={() => setSelected(dep)}>
+                      <Button size="sm" variant="outline" onClick={() => void inspect(dep)}>
                         Inspect
                       </Button>
                     </td>
@@ -158,31 +197,47 @@ export default function DepositHistoryPage() {
       )}
 
       {/* Deposit Detail Dialog */}
-      <Dialog open={Boolean(selected)} onOpenChange={(open) => !open && setSelected(null)}>
+      <Dialog
+        open={Boolean(selected)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setSelected(null);
+            setProofUrl(null);
+          }
+        }}
+      >
         <DialogContent>
           {selected && (
             <>
               <DialogHeader>
-                <DialogTitle>Deposit {selected.id}</DialogTitle>
-                <DialogDescription>{selected.channelLabel}</DialogDescription>
+                <DialogTitle>Deposit {selected.id.slice(0, 8).toUpperCase()}</DialogTitle>
+                <DialogDescription>
+                  {selected.cryptoAsset} · {selected.network}
+                </DialogDescription>
               </DialogHeader>
               <div className="space-y-3 text-sm">
                 <div className="space-y-2 rounded-xl border border-sv-outline-variant bg-sv-surface-low p-4 text-xs">
                   <div className="flex justify-between">
                     <span className="text-sv-on-surface-variant">Status</span>
-                    <span className="font-semibold text-sv-primary">{selected.status}</span>
+                    <span className="font-semibold text-sv-primary">
+                      {statusLabel(selected.status)}
+                    </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-sv-on-surface-variant">Amount Sent</span>
-                    <span className="tabular-nums">{formatUsd(selected.amountUsd)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-sv-on-surface-variant">Fee</span>
-                    <span className="tabular-nums">-{formatUsd(selected.feeUsd)}</span>
+                    <span className="text-sv-on-surface-variant">Amount Requested</span>
+                    <span className="tabular-nums">{formatUsd(selected.expectedUsd)}</span>
                   </div>
                   <div className="flex justify-between font-bold text-sv-secondary">
-                    <span>Net Credited USD</span>
-                    <span className="tabular-nums">{formatUsd(selected.creditedUsd)}</span>
+                    <span>Credited USD</span>
+                    <span className="tabular-nums">
+                      {selected.approvedUsd !== null ? formatUsd(selected.approvedUsd) : '—'}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-sv-on-surface-variant">Submitted</span>
+                    <span className="tabular-nums">
+                      {new Date(selected.submittedAt).toLocaleString()}
+                    </span>
                   </div>
                   <div className="border-t border-sv-outline-variant pt-2">
                     <p className="text-sv-on-surface-variant">TxID / Hash</p>
@@ -190,16 +245,34 @@ export default function DepositHistoryPage() {
                       {selected.txHash}
                     </p>
                   </div>
-                  {selected.proofFileName && (
+                  <div>
+                    <p className="text-sv-on-surface-variant">Destination Address</p>
+                    <p className="mt-0.5 break-all font-mono text-sv-on-surface">
+                      {selected.destinationAddress}
+                    </p>
+                  </div>
+                  {selected.proofStoragePath && (
                     <div>
-                      <p className="text-sv-on-surface-variant">Attached Proof</p>
-                      <p className="font-mono text-sv-on-surface">{selected.proofFileName}</p>
+                      <p className="text-sv-on-surface-variant">Payment Proof</p>
+                      {proofUrl ? (
+                        <a
+                          href={proofUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-0.5 inline-flex items-center gap-1.5 font-semibold text-sv-primary hover:underline"
+                        >
+                          <FileText className="h-3.5 w-3.5" />
+                          Open attached proof
+                        </a>
+                      ) : (
+                        <p className="mt-0.5 text-sv-on-surface-variant">Preparing link…</p>
+                      )}
                     </div>
                   )}
-                  {selected.reviewerNote && (
+                  {selected.ownerReviewNote && (
                     <div>
                       <p className="text-sv-on-surface-variant">Reviewer Note</p>
-                      <p className="text-sv-on-surface">{selected.reviewerNote}</p>
+                      <p className="text-sv-on-surface">{selected.ownerReviewNote}</p>
                     </div>
                   )}
                 </div>

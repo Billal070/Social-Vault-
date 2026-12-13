@@ -3,6 +3,7 @@
 import React, { Suspense } from 'react';
 import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
+import { useQuery } from '@tanstack/react-query';
 import {
   CheckCircle2,
   ChevronRight,
@@ -11,6 +12,7 @@ import {
   LifeBuoy,
   XCircle,
 } from 'lucide-react';
+import { getOrder } from '@/services/order-service';
 import { useVaultStore } from '@/store/use-vault-store';
 import { formatUsd } from '@/lib/marketplace-logic';
 import { DownloadFileButton } from '@/components/orders/download-file-button';
@@ -35,10 +37,24 @@ function OrderDetailContent() {
   const searchParams = useSearchParams();
   const isConfirmed = searchParams.get('confirmed') === '1';
 
-  const orders = useVaultStore((s) => s.orders);
   const downloadLogs = useVaultStore((s) => s.downloadLogs);
+  const isAuthenticated = useVaultStore((s) => s.isAuthenticated);
+  const orderId = params?.id ?? '';
 
-  const order = orders.find((o) => o.id === params?.id);
+  const { data: order, isPending } = useQuery({
+    queryKey: ['buyer-order', orderId],
+    queryFn: () => getOrder(orderId),
+    enabled: isAuthenticated && Boolean(orderId),
+    staleTime: 15_000,
+  });
+
+  if (isPending) {
+    return (
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-12 text-sm text-sv-on-surface-variant">
+        Loading order details…
+      </main>
+    );
+  }
 
   if (!order) {
     return (

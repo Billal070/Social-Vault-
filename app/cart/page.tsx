@@ -21,6 +21,7 @@ import {
 import { toast } from 'sonner';
 import { useVaultStore } from '@/store/use-vault-store';
 import { useMounted } from '@/hooks/use-mounted';
+import { useWalletBalance } from '@/hooks/use-wallet-balance';
 import { useT } from '@/hooks/use-t';
 import {
   calculateCartSummary,
@@ -39,7 +40,7 @@ export default function CartPage() {
   const cart = useVaultStore((s) => s.cart);
   const savedForLater = useVaultStore((s) => s.savedForLater);
   const couponCode = useVaultStore((s) => s.couponCode);
-  const walletAvailableUsd = useVaultStore((s) => s.walletAvailableUsd);
+  const { balanceUsd: walletAvailableUsd } = useWalletBalance();
   const signedIn = mounted && isAuthenticated;
   const updateCartQuantity = useVaultStore((s) => s.updateCartQuantity);
   const removeFromCart = useVaultStore((s) => s.removeFromCart);

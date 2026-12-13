@@ -164,6 +164,13 @@ export function AuthSplitView({ defaultMode }: { defaultMode: 'sign-in' | 'regis
     },
   });
 
+  const nextDestination = () => {
+    if (typeof window === 'undefined') return '/dashboard';
+    const next = new URLSearchParams(window.location.search).get('next');
+    if (!next || !next.startsWith('/') || next.startsWith('//')) return '/dashboard';
+    return next;
+  };
+
   const onSignIn = async (values: SignInFormValues) => {
     try {
       const supabase = createSupabaseBrowserClient();
@@ -176,9 +183,9 @@ export function AuthSplitView({ defaultMode }: { defaultMode: 'sign-in' | 'regis
         return;
       }
       toast.success('Signed in successfully.');
-      router.push('/dashboard');
+      router.push(nextDestination());
     } catch {
-      toast.error('Authentication is not configured on this deployment.');
+      toast.error('Sign-in is temporarily unavailable. Please try again.');
     }
   };
 
@@ -196,13 +203,13 @@ export function AuthSplitView({ defaultMode }: { defaultMode: 'sign-in' | 'regis
       }
       if (data.session) {
         toast.success('Account created.');
-        router.push('/dashboard');
+        router.push(nextDestination());
       } else {
         toast.success('Account created. Check your email to confirm your address.');
         router.push('/auth/sign-in');
       }
     } catch {
-      toast.error('Authentication is not configured on this deployment.');
+      toast.error('Registration is temporarily unavailable. Please try again.');
     }
   };
 

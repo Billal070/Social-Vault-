@@ -2,14 +2,22 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { useQuery } from '@tanstack/react-query';
 import { Eye, Package } from 'lucide-react';
+import { listOrders } from '@/services/order-service';
 import { useVaultStore } from '@/store/use-vault-store';
 import { formatUsd } from '@/lib/marketplace-logic';
 import { DownloadFileButton } from '@/components/orders/download-file-button';
 import { Button } from '@/components/ui/button';
 
 export default function OrdersHistoryPage() {
-  const orders = useVaultStore((s) => s.orders);
+  const isAuthenticated = useVaultStore((s) => s.isAuthenticated);
+  const { data: orders = [], isPending } = useQuery({
+    queryKey: ['buyer-orders'],
+    queryFn: () => listOrders(),
+    enabled: isAuthenticated,
+    staleTime: 15_000,
+  });
 
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 space-y-8 px-4 py-10 sm:px-6 lg:px-8">
@@ -27,7 +35,11 @@ export default function OrdersHistoryPage() {
         </Button>
       </div>
 
-      {orders.length === 0 ? (
+      {isPending ? (
+        <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-12 text-center text-sm text-sv-on-surface-variant">
+          Loading your orders…
+        </div>
+      ) : orders.length === 0 ? (
         <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-12 text-center">
           <Package className="mx-auto h-9 w-9 text-sv-on-surface-variant" />
           <h2 className="mt-3 font-display text-lg font-semibold text-sv-on-surface">
@@ -46,7 +58,7 @@ export default function OrdersHistoryPage() {
             <table className="w-full border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-sv-outline-variant bg-sv-surface-low text-xs text-sv-on-surface-variant">
-                  <th className="px-6 py-3.5 font-semibold">Order ID</th>
+                  <th className="px-6 py-3.5 font-semibold">Order</th>
                   <th className="px-6 py-3.5 font-semibold">Products</th>
                   <th className="px-6 py-3.5 font-semibold">Date</th>
                   <th className="px-6 py-3.5 font-semibold text-right">Total</th>
@@ -58,15 +70,15 @@ export default function OrdersHistoryPage() {
                 {orders.map((order) => (
                   <tr key={order.id} className="hover:bg-sv-surface-high/40 transition-colors">
                     <td className="px-6 py-4 font-mono text-xs font-semibold text-sv-primary whitespace-nowrap">
-                      #{order.id}
+                      {order.transactionRef}
                     </td>
                     <td className="px-6 py-4">
                       <p className="font-medium text-sv-on-surface">
-                        {order.items[0]?.productName}
+                        {order.items[0]?.productName ?? 'Order'}
                         {order.items.length > 1 ? ` +${order.items.length - 1} more` : ''}
                       </p>
                       <p className="text-xs text-sv-on-surface-variant">
-                        Ref: {order.transactionRef}
+                        {order.items.reduce((sum, item) => sum + item.quantity, 0)} item(s)
                       </p>
                     </td>
                     <td className="px-6 py-4 text-sv-on-surface-variant whitespace-nowrap tabular-nums">
