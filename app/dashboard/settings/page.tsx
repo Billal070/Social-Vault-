@@ -1,203 +1,180 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { AlertTriangle, Info, KeyRound, Mail, ShieldAlert } from 'lucide-react';
+import Link from 'next/link';
+import { AlertTriangle, CheckCircle2, Eye, EyeOff, Info, KeyRound, Mail, ShieldAlert } from 'lucide-react';
 import { toast } from 'sonner';
 import { useVaultStore } from '@/store/use-vault-store';
 import { useMounted } from '@/hooks/use-mounted';
+import { changePassword, validateNewPassword } from '@/services/auth-service';
 import { DashboardShell } from '@/components/dashboard/dashboard-shell';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/controls';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
-
-const emailSchema = z.object({
-  email: z.string().email('Enter a valid email address'),
-});
-
-const passwordSchema = z
-  .object({
-    currentPassword: z.string().min(6, 'Enter your current password'),
-    newPassword: z.string().min(8, 'New password must be at least 8 characters'),
-    confirmPassword: z.string(),
-  })
-  .refine((v) => v.newPassword === v.confirmPassword, {
-    path: ['confirmPassword'],
-    message: 'New passwords do not match',
-  });
 
 export default function DashboardSettingsPage() {
-  const router = useRouter();
   const mounted = useMounted();
   const isAuthenticated = useVaultStore((s) => s.isAuthenticated);
   const profile = useVaultStore((s) => s.profile);
   const privacy = useVaultStore((s) => s.privacy);
-  const updateProfile = useVaultStore((s) => s.updateProfile);
   const updatePrivacy = useVaultStore((s) => s.updatePrivacy);
-  const signOut = useVaultStore((s) => s.signOut);
 
   const signedIn = mounted && isAuthenticated;
 
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPasswords, setShowPasswords] = useState(false);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [passwordSuccess, setPasswordSuccess] = useState<string | null>(null);
+  const [changingPassword, setChangingPassword] = useState(false);
 
-  const emailForm = useForm<{ email: string }>({
-    resolver: zodResolver(emailSchema),
-    defaultValues: { email: profile.email },
-  });
+  const onSavePassword = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!signedIn || changingPassword) return;
+    setPasswordError(null);
+    setPasswordSuccess(null);
 
-  const passwordForm = useForm<{
-    currentPassword: string;
-    newPassword: string;
-    confirmPassword: string;
-  }>({
-    resolver: zodResolver(passwordSchema),
-  });
+    if (!currentPassword) {
+      setPasswordError('Enter your current password.');
+      return;
+    }
+    const validation = validateNewPassword(newPassword, confirmPassword);
+    if (validation) {
+      setPasswordError(validation);
+      return;
+    }
 
-  const onSaveEmail = (values: { email: string }) => {
-    if (!signedIn) return;
-    updateProfile({ email: values.email });
-    toast.success('Email address updated');
-  };
+    setChangingPassword(true);
+    const res = await changePassword(currentPassword, newPassword);
+    setChangingPassword(false);
 
-  const onSavePassword = () => {
-    if (!signedIn) return;
-    passwordForm.reset();
+    if (!res.ok) {
+      setPasswordError(res.message);
+      return;
+    }
+
+    setCurrentPassword('');
+    setNewPassword('');
+    setConfirmPassword('');
+    setPasswordSuccess('Password updated successfully.');
     toast.success('Password updated');
-  };
-
-  const handleAccountDeletion = () => {
-    if (!signedIn || deleteConfirmText !== 'DELETE') return;
-    setDeleteDialogOpen(false);
-    void signOut();
-    toast.info('Account session closed.');
-    router.push('/');
   };
 
   return (
     <DashboardShell
       title="Account Settings"
-      subtitle="Manage email credentials, password security, privacy preferences, and account controls."
+      subtitle="Manage account credentials, password security, privacy preferences, and account controls."
     >
       {!signedIn && (
         <div className="flex items-start gap-3 rounded-xl border border-sv-outline-variant bg-sv-surface-container p-4 text-sm">
           <Info className="mt-0.5 h-5 w-5 shrink-0 text-sv-primary" />
-          <p className="text-sv-on-surface-variant">
-            Sign in to manage account credentials.
-          </p>
+          <p className="text-sv-on-surface-variant">Sign in to manage account credentials.</p>
         </div>
       )}
 
       {/* Email Management */}
-      <form
-        onSubmit={emailForm.handleSubmit(onSaveEmail)}
-        className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-6 space-y-4"
-      >
+      <div className="space-y-4 rounded-xl border border-sv-outline-variant bg-sv-surface-container p-6">
         <div className="flex items-center gap-2.5">
           <Mail className="h-4 w-4 text-sv-primary" />
           <h2 className="font-display text-base font-semibold text-sv-on-surface">
             Email Management
           </h2>
         </div>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-          <div className="flex-1 space-y-1.5">
-            <Label htmlFor="settings-email">Primary Email Address</Label>
-            <Input
-              id="settings-email"
-              type="email"
-              placeholder="you@example.com"
-              disabled={!signedIn}
-              {...emailForm.register('email')}
-            />
-            {emailForm.formState.errors.email && (
-              <p className="text-xs text-sv-error">
-                {emailForm.formState.errors.email.message}
-              </p>
-            )}
-          </div>
-          <Button type="submit" disabled={!signedIn}>
-            Update Email
-          </Button>
+        <div className="max-w-md space-y-1.5">
+          <Label htmlFor="settings-email">Primary Email Address</Label>
+          <Input
+            id="settings-email"
+            type="email"
+            value={signedIn ? profile.email : ''}
+            placeholder="Not signed in"
+            readOnly
+            disabled
+          />
+          <p className="text-[11px] text-sv-on-surface-variant">
+            Your sign-in email is fixed to your account. Contact support if it needs to change.
+          </p>
         </div>
-      </form>
+      </div>
 
       {/* Password Management */}
       <form
-        onSubmit={passwordForm.handleSubmit(onSavePassword)}
-        className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-6 space-y-4"
+        onSubmit={onSavePassword}
+        className="space-y-4 rounded-xl border border-sv-outline-variant bg-sv-surface-container p-6"
       >
-        <div className="flex items-center gap-2.5">
-          <KeyRound className="h-4 w-4 text-sv-primary" />
-          <h2 className="font-display text-base font-semibold text-sv-on-surface">
-            Password Management
-          </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <KeyRound className="h-4 w-4 text-sv-primary" />
+            <h2 className="font-display text-base font-semibold text-sv-on-surface">
+              Password Management
+            </h2>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setShowPasswords((s) => !s)}
+          >
+            {showPasswords ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+            {showPasswords ? 'Hide' : 'Show'}
+          </Button>
         </div>
+        <p className="text-xs text-sv-on-surface-variant">
+          Your current password is verified before the change is saved.
+        </p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div className="space-y-1.5">
             <Label htmlFor="pwd-current">Current Password</Label>
             <Input
               id="pwd-current"
-              type="password"
+              type={showPasswords ? 'text' : 'password'}
+              autoComplete="current-password"
               placeholder="••••••••"
               disabled={!signedIn}
-              {...passwordForm.register('currentPassword')}
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
             />
-            {passwordForm.formState.errors.currentPassword && (
-              <p className="text-xs text-sv-error">
-                {passwordForm.formState.errors.currentPassword.message}
-              </p>
-            )}
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="pwd-new">New Password</Label>
             <Input
               id="pwd-new"
-              type="password"
+              type={showPasswords ? 'text' : 'password'}
+              autoComplete="new-password"
               placeholder="Min 8 chars"
               disabled={!signedIn}
-              {...passwordForm.register('newPassword')}
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
             />
-            {passwordForm.formState.errors.newPassword && (
-              <p className="text-xs text-sv-error">
-                {passwordForm.formState.errors.newPassword.message}
-              </p>
-            )}
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="pwd-confirm">Confirm New Password</Label>
             <Input
               id="pwd-confirm"
-              type="password"
+              type={showPasswords ? 'text' : 'password'}
+              autoComplete="new-password"
               placeholder="Repeat password"
               disabled={!signedIn}
-              {...passwordForm.register('confirmPassword')}
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
             />
-            {passwordForm.formState.errors.confirmPassword && (
-              <p className="text-xs text-sv-error">
-                {passwordForm.formState.errors.confirmPassword.message}
-              </p>
-            )}
           </div>
         </div>
-        <Button type="submit" disabled={!signedIn}>
-          Update Password
+        {passwordError && <p className="text-xs text-sv-error">{passwordError}</p>}
+        {passwordSuccess && (
+          <p className="inline-flex items-center gap-1.5 text-xs text-sv-secondary">
+            <CheckCircle2 className="h-3.5 w-3.5" />
+            {passwordSuccess}
+          </p>
+        )}
+        <Button type="submit" disabled={!signedIn || changingPassword}>
+          {changingPassword ? 'Updating…' : 'Update Password'}
         </Button>
       </form>
 
       {/* Privacy & Alert Preferences */}
-      <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-6 space-y-4">
+      <div className="space-y-4 rounded-xl border border-sv-outline-variant bg-sv-surface-container p-6">
         <div className="flex items-center gap-2.5">
           <ShieldAlert className="h-4 w-4 text-sv-primary" />
           <h2 className="font-display text-base font-semibold text-sv-on-surface">
@@ -256,50 +233,19 @@ export default function DashboardSettingsPage() {
         </div>
       </div>
 
-      {/* Account Deletion */}
-      <div className="rounded-xl border border-sv-error/35 bg-sv-error-container/15 p-6 space-y-3">
+      {/* Account Closure */}
+      <div className="space-y-3 rounded-xl border border-sv-error/35 bg-sv-error-container/15 p-6">
         <div className="flex items-center gap-2 text-sv-error">
           <AlertTriangle className="h-4 w-4" />
-          <h2 className="font-display text-base font-semibold">Danger Zone — Account Deletion</h2>
+          <h2 className="font-display text-base font-semibold">Closing Your Account</h2>
         </div>
         <p className="text-xs leading-relaxed text-sv-on-surface-variant">
-          Permanently close your Social Vault buyer account. Please withdraw or use remaining USD
-          wallet funds and download your order files before requesting deletion.
+          Account closure is handled by our support team so wallet funds and order files can be
+          settled safely first. Open a support ticket and we will guide you through it.
         </p>
-        <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-          <DialogTrigger asChild>
-            <Button variant="destructive" size="sm" disabled={!signedIn}>
-              Delete Buyer Account
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Confirm Account Deletion</DialogTitle>
-              <DialogDescription>
-                Type <strong>DELETE</strong> below to confirm closing your account.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="space-y-4 pt-2">
-              <Input
-                value={deleteConfirmText}
-                onChange={(e) => setDeleteConfirmText(e.target.value)}
-                placeholder="Type DELETE to confirm"
-              />
-              <div className="flex justify-end gap-2">
-                <Button variant="outline" onClick={() => setDeleteDialogOpen(false)}>
-                  Cancel
-                </Button>
-                <Button
-                  variant="destructive"
-                  disabled={!signedIn || deleteConfirmText !== 'DELETE'}
-                  onClick={handleAccountDeletion}
-                >
-                  Confirm Deletion
-                </Button>
-              </div>
-            </div>
-          </DialogContent>
-        </Dialog>
+        <Button asChild variant="outline" size="sm">
+          <Link href="/dashboard/support">Contact Support</Link>
+        </Button>
       </div>
     </DashboardShell>
   );

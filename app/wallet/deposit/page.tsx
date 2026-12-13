@@ -24,6 +24,7 @@ import {
   getWalletSummary,
   submitDepositRequest,
 } from '@/services/wallet-service';
+import { getMyProfile } from '@/services/profile-service';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -74,6 +75,15 @@ export default function CryptoDepositPage() {
     enabled: signedIn,
     staleTime: 10_000,
   });
+  const profileQuery = useQuery({
+    queryKey: ['buyer-profile'],
+    queryFn: getMyProfile,
+    enabled: signedIn,
+    staleTime: 30_000,
+  });
+
+  const standing = profileQuery.data?.standing ?? 'active';
+  const standingBlocked = signedIn && profileQuery.data !== null && standing !== 'active';
 
   const channels = useMemo(
     () => parseChannels(settingsQuery.data?.acceptedCryptoAssets ?? ''),
@@ -103,6 +113,12 @@ export default function CryptoDepositPage() {
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!signedIn) return;
+    if (standingBlocked) {
+      toast.error('Your account cannot submit new deposit requests right now.', {
+        description: 'Contact support to resolve the open issue on your account.',
+      });
+      return;
+    }
 
     if (!selectedChannel) {
       toast.error('Select a payment channel to continue.');
@@ -325,6 +341,20 @@ export default function CryptoDepositPage() {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-5">
+              {standingBlocked && (
+                <div className="flex items-start gap-2 rounded-lg border border-sv-tertiary/40 bg-sv-tertiary-container/15 p-3 text-xs text-sv-on-surface">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-sv-tertiary" />
+                  <p>
+                    <strong className="font-semibold">
+                      {standing === 'suspended' ? 'Suspended' : 'Restricted'} account.
+                    </strong>{' '}
+                    New deposit requests cannot be submitted right now. Previous requests stay
+                    visible in your deposit history and your wallet balance is unchanged. Contact
+                    support to resolve the open issue.
+                  </p>
+                </div>
+              )}
+
               {/* Presets */}
               <div className="space-y-2">
                 <Label>Quick Amount Presets (USD)</Label>
@@ -433,7 +463,12 @@ export default function CryptoDepositPage() {
                 type="submit"
                 size="lg"
                 className="w-full"
-                disabled={submitting || !selectedChannel || settingsQuery.isPending}
+                disabled={
+                  submitting ||
+                  standingBlocked ||
+                  !selectedChannel ||
+                  settingsQuery.isPending
+                }
               >
                 {submitting ? 'Submitting Deposit…' : 'Submit Deposit for Review'}
               </Button>

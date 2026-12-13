@@ -240,6 +240,13 @@ export async function submitDepositRequest(input: DepositSubmitInput): Promise<
         message: 'This transaction hash has already been submitted for this network.',
       };
     }
+    if (error.code === '42501') {
+      return {
+        ok: false,
+        message:
+          'New deposit requests are blocked while your account is restricted or suspended. Contact support.',
+      };
+    }
     return { ok: false, message: error.message };
   }
 
