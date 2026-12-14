@@ -191,6 +191,7 @@ export interface Order {
   total: number;
   timeline: OrderTimelineEntry[];
   deliveryFile?: DeliveryFile;
+  deliveryFiles?: DeliveryFile[];
 }
 
 export interface ProductReview {

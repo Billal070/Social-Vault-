@@ -5,18 +5,28 @@ import { useQuery } from '@tanstack/react-query';
 import { Search } from 'lucide-react';
 import { useVaultStore } from '@/store/use-vault-store';
 import { formatUsd } from '@/lib/marketplace-logic';
-import { listWalletTransactions, type WalletLedgerEntry } from '@/services/wallet-service';
+import {
+  listFinalizedTransactionHistory,
+  type FinalizedHistoryEntry,
+} from '@/services/wallet-service';
 import { DashboardShell } from '@/components/dashboard/dashboard-shell';
 import { Input } from '@/components/ui/input';
 
-type LedgerFilter = 'all' | WalletLedgerEntry['type'];
+type LedgerFilter = 'all' | 'purchases' | 'deposits' | 'adjustments';
 
 const FILTERS: { label: string; value: LedgerFilter }[] = [
   { label: 'All', value: 'all' },
-  { label: 'Deposits', value: 'crypto_deposit' },
-  { label: 'Purchases', value: 'order_purchase' },
-  { label: 'Refunds', value: 'dispute_refund' },
+  { label: 'Purchases', value: 'purchases' },
+  { label: 'Deposits', value: 'deposits' },
+  { label: 'Adjustments', value: 'adjustments' },
 ];
+
+function matchesFilter(entry: FinalizedHistoryEntry, filter: LedgerFilter): boolean {
+  if (filter === 'all') return true;
+  if (filter === 'purchases') return entry.kind === 'purchase';
+  if (filter === 'deposits') return entry.kind === 'deposit';
+  return entry.kind === 'adjustment';
+}
 
 export default function DashboardTransactionsPage() {
   const isAuthenticated = useVaultStore((s) => s.isAuthenticated);
@@ -24,27 +34,27 @@ export default function DashboardTransactionsPage() {
   const [typeFilter, setTypeFilter] = useState<LedgerFilter>('all');
 
   const { data: transactions = [], isPending } = useQuery({
-    queryKey: ['buyer-transactions'],
-    queryFn: () => listWalletTransactions(100),
+    queryKey: ['buyer-finalized-transactions'],
+    queryFn: listFinalizedTransactionHistory,
     enabled: isAuthenticated,
     staleTime: 10_000,
   });
 
-  const filtered = transactions.filter((t) => {
-    const matchType = typeFilter === 'all' || t.type === typeFilter;
+  const filtered = transactions.filter((entry) => {
+    if (!matchesFilter(entry, typeFilter)) return false;
+    if (!query.trim()) return true;
     const q = query.trim().toLowerCase();
-    const matchSearch =
-      !q ||
-      t.note.toLowerCase().includes(q) ||
-      t.id.toLowerCase().includes(q) ||
-      t.reference.toLowerCase().includes(q);
-    return matchType && matchSearch;
+    return (
+      entry.description.toLowerCase().includes(q) ||
+      entry.publicReference.toLowerCase().includes(q) ||
+      (entry.orderReference ?? '').toLowerCase().includes(q)
+    );
   });
 
   return (
     <DashboardShell
       title="Transactions"
-      subtitle="Full ledger of USD wallet deposits, order purchases, and refunds."
+      subtitle="One finalized entry per purchase, plus deposits and wallet adjustments."
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative max-w-sm flex-1">
@@ -52,11 +62,11 @@ export default function DashboardTransactionsPage() {
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search reference or transaction ID..."
+            placeholder="Search TXN, order or description..."
             className="pl-9"
           />
         </div>
-        <div className="flex gap-1.5">
+        <div className="flex flex-wrap gap-1.5">
           {FILTERS.map((option) => (
             <button
               key={option.value}
@@ -76,7 +86,7 @@ export default function DashboardTransactionsPage() {
 
       {isAuthenticated && isPending ? (
         <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-12 text-center text-sm text-sv-on-surface-variant">
-          Loading wallet ledger…
+          Loading transaction history…
         </div>
       ) : filtered.length === 0 ? (
         <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-12 text-center">
@@ -85,7 +95,7 @@ export default function DashboardTransactionsPage() {
           </p>
           <p className="mt-1 text-sm text-sv-on-surface-variant">
             {transactions.length === 0
-              ? 'Wallet deposits, order purchases, and account refunds will appear here.'
+              ? 'Completed purchases, deposits and adjustments will appear here.'
               : 'Try adjusting your filter or search query.'}
           </p>
         </div>
@@ -97,39 +107,45 @@ export default function DashboardTransactionsPage() {
                 <tr>
                   <th className="px-6 py-3">Transaction ID</th>
                   <th className="px-6 py-3">Description</th>
+                  <th className="px-6 py-3">Status</th>
                   <th className="px-6 py-3">Date</th>
-                  <th className="px-6 py-3 text-right">Amount</th>
-                  <th className="px-6 py-3 text-right">Balance After</th>
+                  <th className="px-6 py-3 text-right">Net</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-sv-outline-variant">
-                {filtered.map((txn) => (
-                  <tr key={txn.id} className="hover:bg-sv-surface-low/50">
-                    <td className="px-6 py-3.5 font-mono text-xs font-semibold text-sv-primary">
-                      {txn.publicReference}
+                {filtered.map((entry) => (
+                  <tr key={entry.key} className="hover:bg-sv-surface-low/50">
+                    <td className="px-6 py-3.5 font-mono text-xs font-semibold text-sv-primary whitespace-nowrap">
+                      {entry.publicReference}
                     </td>
-                    <td className="px-6 py-3.5">
-                      <p className="font-medium text-sv-on-surface">
-                        {txn.note || txn.type.replace('_', ' ')}
-                      </p>
-                      <p className="text-xs text-sv-on-surface-variant">
-                        {txn.type.replace('_', ' ')}
-                        {txn.type !== 'order_purchase' ? ` · Ref ${txn.reference}` : ''}
-                      </p>
+                    <td className="max-w-md px-6 py-3.5">
+                      <p className="font-medium text-sv-on-surface">{entry.description}</p>
+                      {entry.orderReference && (
+                        <p className="font-mono text-[11px] text-sv-on-surface-variant">
+                          Order {entry.orderReference}
+                        </p>
+                      )}
                     </td>
-                    <td className="px-6 py-3.5 text-xs text-sv-on-surface-variant tabular-nums">
-                      {new Date(txn.createdAt).toLocaleString()}
+                    <td className="px-6 py-3.5 text-xs text-sv-on-surface-variant whitespace-nowrap">
+                      {entry.status}
+                    </td>
+                    <td className="px-6 py-3.5 text-xs text-sv-on-surface-variant tabular-nums whitespace-nowrap">
+                      {new Date(entry.createdAt).toLocaleString()}
                     </td>
                     <td
-                      className={`px-6 py-3.5 text-right font-mono font-semibold tabular-nums ${
-                        txn.amountUsd >= 0 ? 'text-sv-secondary' : 'text-sv-on-surface'
+                      className={`px-6 py-3.5 text-right font-mono font-semibold tabular-nums whitespace-nowrap ${
+                        entry.kind === 'purchase'
+                          ? 'text-sv-on-surface'
+                          : entry.netChargeUsd >= 0
+                            ? 'text-sv-secondary'
+                            : 'text-sv-on-surface'
                       }`}
                     >
-                      {txn.amountUsd >= 0 ? '+' : '-'}
-                      {formatUsd(Math.abs(txn.amountUsd))}
-                    </td>
-                    <td className="px-6 py-3.5 text-right font-mono text-xs text-sv-on-surface-variant tabular-nums">
-                      {formatUsd(txn.balanceAfterUsd)}
+                      {entry.kind === 'purchase'
+                        ? formatUsd(entry.netChargeUsd)
+                        : `${entry.netChargeUsd >= 0 ? '+' : '-'}${formatUsd(
+                            Math.abs(entry.netChargeUsd)
+                          )}`}
                     </td>
                   </tr>
                 ))}

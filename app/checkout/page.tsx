@@ -39,11 +39,7 @@ export default function CheckoutPage() {
   const clearCart = useVaultStore((s) => s.clearCart);
   const products = useVaultStore((s) => s.catalogProducts);
   const signedIn = mounted && isAuthenticated;
-  const idempotencyKeyRef = React.useRef(
-    typeof crypto !== 'undefined' && 'randomUUID' in crypto
-      ? crypto.randomUUID()
-      : `ck-${Date.now()}-${Math.random().toString(36).slice(2)}`,
-  );
+  const idempotencyKeyRef = React.useRef<string | null>(null);
 
   const walletQuery = useQuery({
     queryKey: ['buyer-wallet'],
@@ -90,13 +86,18 @@ export default function CheckoutPage() {
 
     setSubmitting(true);
     try {
+      // Generated in the submit handler (never during render) and reused for
+      // retries of the same checkout attempt.
+      const idempotencyKey =
+        idempotencyKeyRef.current ?? (idempotencyKeyRef.current = crypto.randomUUID());
+
       const result = await checkoutCreateOrder(
         summary.lines.map((line) => ({
           productId: line.product.id,
           quantity: line.quantity,
         })),
         couponCode ?? null,
-        idempotencyKeyRef.current,
+        idempotencyKey,
       );
 
       if (!result.ok || !result.orderId) {

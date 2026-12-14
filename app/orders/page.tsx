@@ -5,12 +5,14 @@ import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { Eye, Package } from 'lucide-react';
 import { listOrders } from '@/services/order-service';
-import { listPlatformDeliveries } from '@/services/delivery-service';
 import { useVaultStore } from '@/store/use-vault-store';
 import { formatUsd } from '@/lib/marketplace-logic';
 import { DownloadFileButton } from '@/components/orders/download-file-button';
-import { PlatformDeliveryCards } from '@/components/orders/platform-delivery-cards';
 import { Button } from '@/components/ui/button';
+
+function shortFileLabel(fileName: string): string {
+  return fileName.length > 24 ? `${fileName.slice(0, 21)}…` : fileName;
+}
 
 export default function OrdersHistoryPage() {
   const isAuthenticated = useVaultStore((s) => s.isAuthenticated);
@@ -19,27 +21,6 @@ export default function OrdersHistoryPage() {
     queryFn: () => listOrders(),
     enabled: isAuthenticated,
     staleTime: 15_000,
-  });
-  const {
-    data: deliveries = [],
-    isPending: deliveriesPending,
-    isError: deliveriesError,
-    refetch: refetchDeliveries,
-  } = useQuery({
-    queryKey: ['buyer-deliveries'],
-    queryFn: listPlatformDeliveries,
-    enabled: isAuthenticated,
-    staleTime: 15_000,
-    // Lightweight refresh only while a platform is still working.
-    refetchInterval: (query) => {
-      const items = query.state.data;
-      const pending = items?.some((order) =>
-        order.children.some(
-          (child) => child.deliveryState === 'Pending' || child.deliveryState === 'Processing'
-        )
-      );
-      return pending ? 15_000 : false;
-    },
   });
 
   return (
@@ -53,49 +34,7 @@ export default function OrdersHistoryPage() {
             View your order status, purchase details, and available digital downloads.
           </p>
         </div>
-        <Button asChild variant="outline">
-          <Link href="/dashboard/downloads">View Download History</Link>
-        </Button>
       </div>
-
-      {isAuthenticated && (
-        <section className="space-y-4">
-          <div className="flex items-end justify-between gap-3">
-            <div>
-              <h2 className="font-display text-xl font-semibold text-sv-on-surface">
-                My Deliveries
-              </h2>
-              <p className="text-xs text-sv-on-surface-variant">
-                One card per platform order. Each product type has its own XLSX file.
-              </p>
-            </div>
-          </div>
-
-          {deliveriesPending ? (
-            <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-10 text-center text-sm text-sv-on-surface-variant">
-              Loading your deliveries…
-            </div>
-          ) : deliveriesError ? (
-            <div className="rounded-xl border border-sv-error/30 bg-sv-error-container/15 p-6 text-center text-sm text-sv-on-surface">
-              <p>We could not load your delivery files.</p>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="mt-3"
-                onClick={() => void refetchDeliveries()}
-              >
-                Try again
-              </Button>
-            </div>
-          ) : (
-            <PlatformDeliveryCards
-              deliveries={deliveries}
-              emptyMessage="No delivery files yet. They appear here after an order is fulfilled."
-            />
-          )}
-        </section>
-      )}
 
       {isAuthenticated && isPending ? (
         <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-12 text-center text-sm text-sv-on-surface-variant">
@@ -125,6 +64,7 @@ export default function OrdersHistoryPage() {
                   <th className="px-6 py-3.5 font-semibold">Date</th>
                   <th className="px-6 py-3.5 font-semibold text-right">Total</th>
                   <th className="px-6 py-3.5 font-semibold">Status</th>
+                  <th className="px-6 py-3.5 font-semibold">Delivery Files</th>
                   <th className="px-6 py-3.5 font-semibold text-right">Actions</th>
                 </tr>
               </thead>
@@ -162,22 +102,32 @@ export default function OrdersHistoryPage() {
                         {order.status}
                       </span>
                     </td>
+                    <td className="px-6 py-4">
+                      {(order.deliveryFiles ?? []).length > 0 ? (
+                        <div className="flex flex-col items-start gap-1.5">
+                          {(order.deliveryFiles ?? []).map((file) => (
+                            <DownloadFileButton
+                              key={file.id}
+                              orderId={order.publicOrderReference}
+                              file={file}
+                              label={shortFileLabel(file.fileName)}
+                              variant="outline"
+                            />
+                          ))}
+                        </div>
+                      ) : (
+                        <span className="text-xs text-sv-on-surface-variant">
+                          {order.status === 'Delivered' ? 'No file' : 'Preparing…'}
+                        </span>
+                      )}
+                    </td>
                     <td className="px-6 py-4 text-right whitespace-nowrap">
-                      <div className="inline-flex items-center gap-2">
-                        <Button asChild size="sm" variant="outline">
-                          <Link href={`/orders/${order.publicOrderReference}`}>
-                            <Eye className="h-3.5 w-3.5" />
-                            Details
-                          </Link>
-                        </Button>
-                        {order.deliveryFile && (
-                          <DownloadFileButton
-                            orderId={order.publicOrderReference}
-                            file={order.deliveryFile}
-                            label="Download"
-                          />
-                        )}
-                      </div>
+                      <Button asChild size="sm" variant="outline">
+                        <Link href={`/orders/${order.publicOrderReference}`}>
+                          <Eye className="h-3.5 w-3.5" />
+                          Details
+                        </Link>
+                      </Button>
                     </td>
                   </tr>
                 ))}

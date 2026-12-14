@@ -1,4 +1,8 @@
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
+import {
+  buildFinalizedTransactionHistory,
+  type FinalizedHistoryEntry,
+} from '@/lib/transaction-history';
 
 /**
  * Buyer wallet & deposit data-access layer backed by Supabase.
@@ -12,13 +16,21 @@ export interface WalletSummary {
 export interface WalletLedgerEntry {
   id: string;
   publicReference: string;
-  type: 'crypto_deposit' | 'order_purchase' | 'dispute_refund' | 'owner_adjustment';
+  type:
+    | 'crypto_deposit'
+    | 'order_purchase'
+    | 'order_refund'
+    | 'dispute_refund'
+    | 'owner_adjustment';
   amountUsd: number;
   balanceAfterUsd: number;
   reference: string;
   note: string;
+  orderId: string | null;
   createdAt: string;
 }
+
+export type { FinalizedHistoryEntry };
 
 export type DepositStatus = 'pending_review' | 'approved' | 'rejected' | 'flagged';
 
@@ -78,7 +90,7 @@ export async function listWalletTransactions(limit = 100): Promise<WalletLedgerE
   const { data, error } = await supabase
     .from('wallet_transactions')
     .select(
-      'id, public_reference, type, amount_usd_cents, balance_after_usd_cents, reference, note, created_at',
+      'id, public_reference, type, amount_usd_cents, balance_after_usd_cents, reference, note, order_id, created_at',
     )
     .eq('user_id', userId)
     .order('created_at', { ascending: false })
@@ -94,8 +106,66 @@ export async function listWalletTransactions(limit = 100): Promise<WalletLedgerE
     balanceAfterUsd: Number(row.balance_after_usd_cents) / 100,
     reference: row.reference as string,
     note: (row.note as string) ?? '',
+    orderId: (row.order_id as string | null) ?? null,
     createdAt: row.created_at as string,
   }));
+}
+
+/**
+ * One visible entry per purchase: internal debit and refund credits are grouped
+ * by checkout. Pending purchases stay in Order History only.
+ */
+export async function listFinalizedTransactionHistory(): Promise<FinalizedHistoryEntry[]> {
+  const supabase = createSupabaseBrowserClient();
+  const { data: userData } = await supabase.auth.getUser();
+  const userId = userData.user?.id;
+  if (!userId) return [];
+
+  const [{ data: txRows }, { data: orderRows }] = await Promise.all([
+    supabase
+      .from('wallet_transactions')
+      .select(
+        'id, public_reference, type, amount_usd_cents, note, order_id, created_at',
+      )
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
+      .limit(250),
+    supabase
+      .from('orders')
+      .select(
+        'id, reference, fulfillment_status, order_items(product_title_snapshot, quantity, refunded_quantity)',
+      )
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
+      .limit(100),
+  ]);
+
+  const orders = (orderRows ?? []).map((row) => {
+    const items = Array.isArray(row.order_items) ? row.order_items : [];
+    return {
+      id: row.id as string,
+      publicOrderReference: row.reference as string,
+      fulfillmentStatus: row.fulfillment_status as string,
+      items: items.map((item) => ({
+        productTitle: (item as { product_title_snapshot?: string }).product_title_snapshot ?? 'Product',
+        quantity: Number((item as { quantity?: number }).quantity ?? 0),
+        refundedQuantity: Number((item as { refunded_quantity?: number }).refunded_quantity ?? 0),
+      })),
+    };
+  });
+
+  return buildFinalizedTransactionHistory({
+    walletTransactions: (txRows ?? []).map((row) => ({
+      id: row.id as string,
+      publicReference: (row.public_reference as string) ?? '',
+      type: row.type as string,
+      amountUsd: Number(row.amount_usd_cents) / 100,
+      note: (row.note as string) ?? '',
+      orderId: (row.order_id as string | null) ?? null,
+      createdAt: row.created_at as string,
+    })),
+    orders,
+  });
 }
 
 export async function listDepositRequests(limit = 50): Promise<DepositRequest[]> {

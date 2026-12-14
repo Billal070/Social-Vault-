@@ -173,23 +173,20 @@ function mapOrder(
     };
   });
 
-  // Legacy single-file shortcut only. Multi-file platform orders are rendered
-  // per Delivery Type by the delivery cards, never collapsed into one button.
-  const file = files.length === 1 ? files[0] : undefined;
-  const deliveryFile: DeliveryFile | undefined = file
-    ? {
-        id: file.id,
-        orderId: orderIdOf(file),
-        fileName: file.file_name,
-        format: '.xlsx',
-        generatedAt: file.created_at,
-        fileSize: formatBytes(Number(file.size_bytes)),
-        downloadCount: 0,
-        sampleRows: [],
-        storageBucket: file.storage_bucket,
-        storagePath: file.storage_path,
-      }
-    : undefined;
+  // Every Delivery Type file stays individually downloadable. The legacy
+  // single-file shortcut is kept only for older screens.
+  const deliveryFiles: DeliveryFile[] = files.map((file) => ({
+    id: file.id,
+    orderId: orderIdOf(file),
+    fileName: file.file_name,
+    format: '.xlsx',
+    generatedAt: file.created_at,
+    fileSize: formatBytes(Number(file.size_bytes)),
+    downloadCount: 0,
+    sampleRows: [],
+    storageBucket: file.storage_bucket,
+    storagePath: file.storage_path,
+  }));
 
   return {
     id: row.id,
@@ -203,7 +200,8 @@ function mapOrder(
     discount: row.discount_usd_cents / 100,
     total: row.total_usd_cents / 100,
     timeline,
-    deliveryFile,
+    deliveryFile: deliveryFiles.length === 1 ? deliveryFiles[0] : undefined,
+    deliveryFiles,
   };
 }
 

@@ -6,31 +6,38 @@ import { useQuery } from '@tanstack/react-query';
 import { ChevronRight, Receipt, Search } from 'lucide-react';
 import { useVaultStore } from '@/store/use-vault-store';
 import { formatUsd } from '@/lib/marketplace-logic';
-import { listWalletTransactions, type WalletLedgerEntry } from '@/services/wallet-service';
+import {
+  listFinalizedTransactionHistory,
+  type FinalizedHistoryEntry,
+} from '@/services/wallet-service';
 import { Input } from '@/components/ui/input';
 
-type LedgerFilter = 'all' | WalletLedgerEntry['type'];
+type LedgerFilter = 'all' | 'purchases' | 'deposits' | 'adjustments';
 
 const FILTERS: { label: string; value: LedgerFilter }[] = [
   { label: 'All', value: 'all' },
-  { label: 'Deposits', value: 'crypto_deposit' },
-  { label: 'Purchases', value: 'order_purchase' },
-  { label: 'Refunds', value: 'dispute_refund' },
-  { label: 'Adjustments', value: 'owner_adjustment' },
+  { label: 'Purchases', value: 'purchases' },
+  { label: 'Deposits', value: 'deposits' },
+  { label: 'Adjustments', value: 'adjustments' },
 ];
 
-function typeLabel(type: WalletLedgerEntry['type']): string {
-  switch (type) {
-    case 'crypto_deposit':
-      return 'Crypto Deposit';
-    case 'order_purchase':
-      return 'Order Purchase';
-    case 'dispute_refund':
-      return 'Refund';
-    case 'owner_adjustment':
-      return 'Adjustment';
+function matchesFilter(entry: FinalizedHistoryEntry, filter: LedgerFilter): boolean {
+  if (filter === 'all') return true;
+  if (filter === 'purchases') return entry.kind === 'purchase';
+  if (filter === 'deposits') return entry.kind === 'deposit';
+  return entry.kind === 'adjustment';
+}
+
+function statusTone(status: FinalizedHistoryEntry['status']): string {
+  switch (status) {
+    case 'Completed':
+      return 'border-sv-secondary/40 bg-sv-secondary/10 text-sv-secondary';
+    case 'Refunded':
+      return 'border-sv-outline-variant bg-sv-surface-low text-sv-on-surface-variant';
+    case 'Partially Refunded':
+      return 'border-sv-primary/40 bg-sv-primary-container/15 text-sv-primary';
     default:
-      return type;
+      return 'border-sv-outline-variant bg-sv-surface-low text-sv-on-surface-variant';
   }
 }
 
@@ -40,23 +47,21 @@ export default function WalletTransactionsPage() {
   const [query, setQuery] = useState('');
 
   const { data: transactions = [], isPending } = useQuery({
-    queryKey: ['buyer-transactions'],
-    queryFn: () => listWalletTransactions(100),
+    queryKey: ['buyer-finalized-transactions'],
+    queryFn: listFinalizedTransactionHistory,
     enabled: isAuthenticated,
     staleTime: 10_000,
   });
 
-  const filtered = transactions.filter((txn) => {
-    if (typeFilter !== 'all' && txn.type !== typeFilter) return false;
-    if (query.trim()) {
-      const q = query.trim().toLowerCase();
-      return (
-        txn.note.toLowerCase().includes(q) ||
-        txn.publicReference.toLowerCase().includes(q) ||
-        txn.reference.toLowerCase().includes(q)
-      );
-    }
-    return true;
+  const filtered = transactions.filter((entry) => {
+    if (!matchesFilter(entry, typeFilter)) return false;
+    if (!query.trim()) return true;
+    const q = query.trim().toLowerCase();
+    return (
+      entry.description.toLowerCase().includes(q) ||
+      entry.publicReference.toLowerCase().includes(q) ||
+      (entry.orderReference ?? '').toLowerCase().includes(q)
+    );
   });
 
   return (
@@ -73,7 +78,7 @@ export default function WalletTransactionsPage() {
           Wallet Transaction History
         </h1>
         <p className="mt-1 text-sm text-sv-on-surface-variant">
-          Complete USD wallet ledger across approved deposits, order purchases, and account refunds.
+          One finalized entry per purchase, with deposits and adjustments listed separately.
         </p>
       </div>
 
@@ -100,7 +105,7 @@ export default function WalletTransactionsPage() {
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search reference or transaction ID..."
+            placeholder="Search TXN, order or description..."
             className="h-9 pl-9 text-xs"
           />
         </div>
@@ -108,7 +113,7 @@ export default function WalletTransactionsPage() {
 
       {isAuthenticated && isPending ? (
         <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-12 text-center text-sm text-sv-on-surface-variant">
-          Loading wallet ledger…
+          Loading transaction history…
         </div>
       ) : filtered.length === 0 ? (
         <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-12 text-center">
@@ -118,7 +123,7 @@ export default function WalletTransactionsPage() {
           </h2>
           <p className="mt-1 text-sm text-sv-on-surface-variant">
             {transactions.length === 0
-              ? 'Approved deposits, purchases, and refunds will appear here once account activity begins.'
+              ? 'Completed purchases, deposits and adjustments will appear here.'
               : 'Try adjusting your filter or search query.'}
           </p>
         </div>
@@ -130,44 +135,61 @@ export default function WalletTransactionsPage() {
                 <tr className="border-b border-sv-outline-variant bg-sv-surface-low text-xs text-sv-on-surface-variant">
                   <th className="px-6 py-3.5 font-semibold">Transaction ID</th>
                   <th className="px-6 py-3.5 font-semibold">Description</th>
-                  <th className="px-6 py-3.5 font-semibold">Type</th>
+                  <th className="px-6 py-3.5 font-semibold">Status</th>
                   <th className="px-6 py-3.5 font-semibold">Date</th>
-                  <th className="px-6 py-3.5 font-semibold text-right">Amount</th>
-                  <th className="px-6 py-3.5 font-semibold text-right">Balance After</th>
+                  <th className="px-6 py-3.5 font-semibold text-right">Paid</th>
+                  <th className="px-6 py-3.5 font-semibold text-right">Returned</th>
+                  <th className="px-6 py-3.5 font-semibold text-right">Net</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-sv-outline-variant">
-                {filtered.map((txn) => (
-                  <tr key={txn.id} className="hover:bg-sv-surface-high/40 transition-colors">
+                {filtered.map((entry) => (
+                  <tr key={entry.key} className="hover:bg-sv-surface-high/40 transition-colors">
                     <td className="px-6 py-4 font-mono text-xs font-semibold text-sv-primary whitespace-nowrap">
-                      {txn.publicReference}
+                      {entry.publicReference}
                     </td>
-                    <td className="px-6 py-4">
-                      <p className="font-medium text-sv-on-surface">
-                        {txn.note || typeLabel(txn.type)}
-                      </p>
-                      {txn.type !== 'order_purchase' && (
+                    <td className="max-w-md px-6 py-4">
+                      <p className="text-sv-on-surface">{entry.description}</p>
+                      {entry.orderReference && (
                         <p className="font-mono text-[11px] text-sv-on-surface-variant">
-                          Ref: {txn.reference}
+                          Order {entry.orderReference}
                         </p>
                       )}
                     </td>
-                    <td className="px-6 py-4 text-xs text-sv-on-surface-variant">
-                      {typeLabel(txn.type)}
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <span
+                        className={`inline-flex rounded-md border px-2 py-0.5 text-[11px] font-semibold ${statusTone(
+                          entry.status
+                        )}`}
+                      >
+                        {entry.status}
+                      </span>
                     </td>
                     <td className="px-6 py-4 text-xs text-sv-on-surface-variant tabular-nums whitespace-nowrap">
-                      {new Date(txn.createdAt).toLocaleString()}
+                      {new Date(entry.createdAt).toLocaleString()}
+                    </td>
+                    <td className="px-6 py-4 text-right text-xs tabular-nums whitespace-nowrap">
+                      {entry.kind === 'purchase' ? formatUsd(entry.originalPaidUsd) : '—'}
+                    </td>
+                    <td className="px-6 py-4 text-right text-xs tabular-nums whitespace-nowrap">
+                      {entry.kind === 'purchase' && entry.returnedUsd > 0
+                        ? `+${formatUsd(entry.returnedUsd)}`
+                        : '—'}
                     </td>
                     <td
                       className={`px-6 py-4 text-right font-semibold tabular-nums whitespace-nowrap ${
-                        txn.amountUsd >= 0 ? 'text-sv-secondary' : 'text-sv-on-surface'
+                        entry.kind === 'purchase'
+                          ? 'text-sv-on-surface'
+                          : entry.netChargeUsd >= 0
+                            ? 'text-sv-secondary'
+                            : 'text-sv-on-surface'
                       }`}
                     >
-                      {txn.amountUsd >= 0 ? '+' : ''}
-                      {formatUsd(txn.amountUsd)}
-                    </td>
-                    <td className="px-6 py-4 text-right text-xs text-sv-on-surface-variant tabular-nums whitespace-nowrap">
-                      {formatUsd(txn.balanceAfterUsd)}
+                      {entry.kind === 'purchase'
+                        ? formatUsd(entry.netChargeUsd)
+                        : `${entry.netChargeUsd >= 0 ? '+' : '-'}${formatUsd(
+                            Math.abs(entry.netChargeUsd)
+                          )}`}
                     </td>
                   </tr>
                 ))}

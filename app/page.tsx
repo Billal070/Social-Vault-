@@ -267,7 +267,7 @@ export default function HomePage() {
 
             <div className="mt-4 space-y-2">
               <Link
-                href="/dashboard/downloads"
+                href="/orders"
                 className="flex items-center justify-between rounded-xl bg-sv-surface-low p-3.5 transition-colors hover:bg-sv-surface-high"
               >
                 <div className="flex items-center gap-3">

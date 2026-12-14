@@ -8,7 +8,6 @@ import {
   CheckCircle2,
   ChevronRight,
   Clock,
-  FileText,
   LifeBuoy,
   XCircle,
 } from 'lucide-react';
@@ -16,7 +15,6 @@ import { getOrder } from '@/services/order-service';
 import { listPlatformDeliveries } from '@/services/delivery-service';
 import { useVaultStore } from '@/store/use-vault-store';
 import { formatUsd } from '@/lib/marketplace-logic';
-import { DownloadFileButton } from '@/components/orders/download-file-button';
 import { PlatformDeliveryCards } from '@/components/orders/platform-delivery-cards';
 import { Button } from '@/components/ui/button';
 
@@ -39,7 +37,6 @@ function OrderDetailContent() {
   const searchParams = useSearchParams();
   const isConfirmed = searchParams.get('confirmed') === '1';
 
-  const downloadLogs = useVaultStore((s) => s.downloadLogs);
   const isAuthenticated = useVaultStore((s) => s.isAuthenticated);
   const orderId = params?.id ?? '';
 
@@ -50,7 +47,7 @@ function OrderDetailContent() {
     staleTime: 15_000,
   });
 
-  const { data: deliveries = [] } = useQuery({
+  const { data: deliveries = [], isPending: deliveriesPending } = useQuery({
     queryKey: ['buyer-deliveries'],
     queryFn: listPlatformDeliveries,
     enabled: isAuthenticated,
@@ -76,14 +73,7 @@ function OrderDetailContent() {
     );
   }
 
-  const orderDownloads = downloadLogs.filter(
-    (d) =>
-      d.orderId === order.id ||
-      d.orderId === order.transactionRef ||
-      d.orderId === order.publicOrderReference,
-  );
   const platformDelivery = deliveries.find((delivery) => delivery.orderId === order.id);
-  const hasPlatformChildren = (platformDelivery?.children.length ?? 0) > 0;
 
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-4 py-8 sm:px-6 lg:px-8">
@@ -106,17 +96,10 @@ function OrderDetailContent() {
               </h2>
               <p className="mt-0.5 text-xs text-sv-on-surface">
                 USD wallet payment recorded ({formatUsd(order.total)}). Your order summary and
-                available download are shown below.
+                delivery files are shown below.
               </p>
             </div>
           </div>
-          {order.deliveryFile && !hasPlatformChildren && (
-            <DownloadFileButton
-              orderId={order.publicOrderReference}
-              file={order.deliveryFile}
-              label="Download File"
-            />
-          )}
         </div>
       )}
 
@@ -138,15 +121,6 @@ function OrderDetailContent() {
           </Link>
         </Button>
       </div>
-
-      {platformDelivery && hasPlatformChildren && (
-        <section className="space-y-3">
-          <h2 className="font-display text-xl font-semibold text-sv-on-surface">
-            Platform Deliveries
-          </h2>
-          <PlatformDeliveryCards deliveries={[platformDelivery]} />
-        </section>
-      )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left: 7-Step Order Status Timeline + Demo Simulator */}
@@ -237,58 +211,8 @@ function OrderDetailContent() {
           </div>
         </section>
 
-        {/* Right: Delivery File Download & Price Summary */}
+        {/* Right: Price Summary */}
         <aside className="space-y-6 lg:col-span-5">
-          {/* Delivery File Card (legacy single-file orders only) */}
-          {!hasPlatformChildren && (
-          <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-6 space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sv-secondary/15 text-sv-secondary">
-                <FileText className="h-5 w-5" />
-              </div>
-              <div>
-                <h2 className="font-display text-base font-semibold text-sv-on-surface">
-                  Order Download (.xlsx)
-                </h2>
-                <p className="text-xs text-sv-on-surface-variant">
-                  Click Download to save your order file locally
-                </p>
-              </div>
-            </div>
-
-            {order.deliveryFile ? (
-              <>
-                <div className="space-y-1.5 rounded-xl border border-sv-outline-variant bg-sv-surface-lowest p-4 text-xs">
-                  <div className="flex justify-between">
-                    <span className="text-sv-on-surface-variant">File Name</span>
-                    <span className="font-mono font-semibold text-sv-on-surface">
-                      {order.deliveryFile.fileName}
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-sv-on-surface-variant">File Size</span>
-                    <span className="tabular-nums">{order.deliveryFile.fileSize}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-sv-on-surface-variant">Downloads</span>
-                    <span className="tabular-nums">{order.deliveryFile.downloadCount}</span>
-                  </div>
-                </div>
-                <DownloadFileButton
-                  orderId={order.publicOrderReference}
-                  file={order.deliveryFile}
-                  label="Download File (.xlsx)"
-                  className="w-full"
-                />
-              </>
-            ) : (
-              <p className="rounded-xl border border-sv-outline-variant bg-sv-surface-low p-4 text-xs text-sv-on-surface-variant">
-                Your download file is not yet available for status &ldquo;{order.status}&rdquo;.
-              </p>
-            )}
-          </div>
-          )}
-
           {/* Payment Summary */}
           <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-6 space-y-3 text-sm">
             <h2 className="font-display text-base font-semibold text-sv-on-surface">
@@ -310,31 +234,33 @@ function OrderDetailContent() {
             </div>
           </div>
 
-          {/* Download History */}
-          <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-6 space-y-3">
-            <h2 className="font-display text-base font-semibold text-sv-on-surface">
-              Download History ({orderDownloads.length})
-            </h2>
-            {orderDownloads.length === 0 ? (
-              <p className="text-xs text-sv-on-surface-variant">No downloads recorded yet.</p>
-            ) : (
-              <ul className="divide-y divide-sv-outline-variant text-xs">
-                {orderDownloads.map((log) => (
-                  <li key={log.id} className="flex justify-between py-2.5">
-                    <div>
-                      <p className="font-mono text-sv-on-surface">{log.fileName}</p>
-                      <p className="text-sv-on-surface-variant">{log.device}</p>
-                    </div>
-                    <span className="text-sv-on-surface-variant tabular-nums">
-                      {new Date(log.downloadedAt).toLocaleString()}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
         </aside>
       </div>
+
+      {/* Always rendered below the grid with reserved space: no layout jump. */}
+      <section className="space-y-3">
+        <div>
+          <h2 className="font-display text-xl font-semibold text-sv-on-surface">
+            Delivery Files
+          </h2>
+          <p className="text-xs text-sv-on-surface-variant">
+            One entry per platform order and Account Type. Files remain available after delivery.
+          </p>
+        </div>
+
+        {deliveriesPending ? (
+          <div
+            className="h-40 animate-pulse rounded-xl border border-sv-outline-variant bg-sv-surface-container"
+            aria-hidden
+          />
+        ) : platformDelivery ? (
+          <PlatformDeliveryCards deliveries={[platformDelivery]} />
+        ) : (
+          <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-8 text-center text-sm text-sv-on-surface-variant">
+            Your delivery files will appear here once fulfillment completes.
+          </div>
+        )}
+      </section>
     </main>
   );
 }

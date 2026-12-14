@@ -7,7 +7,6 @@ import { useQuery } from '@tanstack/react-query';
 import {
   ArrowLeftRight,
   Bell,
-  Download,
   Heart,
   LayoutGrid,
   LifeBuoy,
@@ -94,7 +93,6 @@ export function DashboardShell({
       icon: Package,
       badge: mounted && ordersCount > 0 ? ordersCount : undefined,
     },
-    { href: '/dashboard/downloads', label: 'Downloads', icon: Download },
     { href: '/dashboard/wallet', label: 'Wallet', icon: Wallet },
     { href: '/dashboard/transactions', label: 'Transactions', icon: ArrowLeftRight },
     {
@@ -126,13 +124,13 @@ export function DashboardShell({
     { href: '/dashboard/security', label: 'Security & Login', icon: Lock },
   ];
 
-  const [overview, ordersItem, downloads, wallet, transactions, wishlist, reviews, notifications, support] =
+  const [overview, ordersItem, wallet, transactions, wishlist, reviews, notifications, support] =
     primaryNav;
 
   const mobileGroups: DashboardNavGroup[] = [
     {
       title: 'Marketplace',
-      items: [overview, ordersItem, downloads, wishlist].map(toMobileItem),
+      items: [overview, ordersItem, wishlist].map(toMobileItem),
     },
     {
       title: 'Money',
