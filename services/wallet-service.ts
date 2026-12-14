@@ -336,3 +336,387 @@ export async function createDepositProofSignedUrl(
   if (error || !data?.signedUrl) return null;
   return data.signedUrl;
 }
+
+/* ------------------------------------------------------------------------- */
+/* Deposit wizard: public config, secure quotes and submission               */
+/* ------------------------------------------------------------------------- */
+
+export type DepositMethodType = 'crypto' | 'binance_pay';
+export type DepositFeeType = 'none' | 'fixed' | 'percent';
+
+export interface PublicDepositMethod {
+  id: string;
+  methodType: DepositMethodType;
+  asset: string;
+  network: string;
+  networkDisplayName: string;
+  minUsd: number;
+  maxUsd: number;
+  avgProcessingMinutes: number | null;
+  feeType: DepositFeeType;
+  feeFixedUsd: number;
+  feePercent: number;
+  feeMinUsd: number;
+  feeMaxUsd: number | null;
+  proofRequired: boolean;
+  instructions: string;
+  sortOrder: number;
+}
+
+export interface PublicDepositConfig {
+  rate: number;
+  quoteDurationSeconds: number;
+  minUsd: number;
+  maxUsd: number;
+  methods: PublicDepositMethod[];
+}
+
+export interface DepositMethodSnapshot {
+  methodId: string;
+  methodType: DepositMethodType;
+  asset: string;
+  network: string;
+  networkDisplayName: string;
+  walletAddress: string | null;
+  payIdentifier: string | null;
+  payEmail: string | null;
+  memo: string | null;
+  instructions: string;
+  avgProcessingMinutes: number | null;
+  qrPayload: string | null;
+  feeType: DepositFeeType;
+  proofRequired: boolean;
+}
+
+export interface DepositQuote {
+  quoteId: string;
+  createdAt: string;
+  expiresAt: string;
+  rate: number;
+  usd: number;
+  feeUsd: number;
+  totalUsd: number;
+  usdtAmount: number;
+  method: DepositMethodSnapshot;
+}
+
+export interface DepositPaymentResult {
+  requestId: string;
+  reference: string;
+  status: DepositStatus;
+  submittedAt: string;
+  idempotent: boolean;
+}
+
+export interface DepositRequestDetail {
+  id: string;
+  reference: string;
+  status: DepositStatus;
+  asset: string;
+  network: string;
+  txHash: string;
+  destinationAddress: string;
+  expectedUsd: number;
+  approvedUsd: number | null;
+  feeUsd: number;
+  totalUsd: number | null;
+  usdtAmount: number | null;
+  rateUsdtUsd: number | null;
+  submittedAt: string;
+  reviewedAt: string | null;
+  ownerReviewNote: string | null;
+  proofStoragePath: string | null;
+  quoteExpiresAt: string | null;
+  methodSnapshot: DepositMethodSnapshot | null;
+}
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
+function asString(value: unknown): string | null {
+  return typeof value === 'string' && value.trim() ? value : null;
+}
+
+function asNumber(value: unknown): number | null {
+  if (value === null || value === undefined || value === '') return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function centsToUsd(value: unknown): number {
+  const cents = asNumber(value);
+  return cents === null ? 0 : cents / 100;
+}
+
+function parseFeeType(value: unknown): DepositFeeType {
+  return value === 'fixed' || value === 'percent' ? value : 'none';
+}
+
+function parseMethodType(value: unknown): DepositMethodType {
+  return value === 'binance_pay' ? 'binance_pay' : 'crypto';
+}
+
+function parsePublicMethod(value: unknown): PublicDepositMethod | null {
+  const raw = asRecord(value);
+  const id = asString(raw?.id);
+  if (!raw || !id) return null;
+  return {
+    id,
+    methodType: parseMethodType(raw.methodType),
+    asset: asString(raw.asset) ?? 'USDT',
+    network: asString(raw.network) ?? '',
+    networkDisplayName: asString(raw.networkDisplayName) ?? '',
+    minUsd: centsToUsd(raw.minUsdCents),
+    maxUsd: centsToUsd(raw.maxUsdCents),
+    avgProcessingMinutes: asNumber(raw.avgProcessingMinutes),
+    feeType: parseFeeType(raw.feeType),
+    feeFixedUsd: centsToUsd(raw.feeFixedUsdCents),
+    feePercent: asNumber(raw.feePercent) ?? 0,
+    feeMinUsd: centsToUsd(raw.feeMinUsdCents),
+    feeMaxUsd: raw.feeMaxUsdCents === null ? null : centsToUsd(raw.feeMaxUsdCents),
+    proofRequired: raw.proofRequired === true,
+    instructions: asString(raw.instructions) ?? '',
+    sortOrder: asNumber(raw.sortOrder) ?? 0,
+  };
+}
+
+function parseMethodSnapshot(value: unknown): DepositMethodSnapshot | null {
+  const raw = asRecord(value);
+  const methodId = asString(raw?.methodId);
+  if (!raw || !methodId) return null;
+  return {
+    methodId,
+    methodType: parseMethodType(raw.methodType),
+    asset: asString(raw.asset) ?? 'USDT',
+    network: asString(raw.network) ?? '',
+    networkDisplayName: asString(raw.networkDisplayName) ?? '',
+    walletAddress: asString(raw.walletAddress),
+    payIdentifier: asString(raw.payIdentifier),
+    payEmail: asString(raw.payEmail),
+    memo: asString(raw.memo),
+    instructions: asString(raw.instructions) ?? '',
+    avgProcessingMinutes: asNumber(raw.avgProcessingMinutes),
+    qrPayload: asString(raw.qrPayload),
+    feeType: parseFeeType(raw.feeType),
+    proofRequired: raw.proofRequired === true,
+  };
+}
+
+/** Public methods + rate + quote duration. Contains no addresses or IDs. */
+export async function getPublicDepositConfig(): Promise<PublicDepositConfig | null> {
+  const supabase = createSupabaseBrowserClient();
+  const { data, error } = await supabase.rpc('get_public_deposit_config');
+  if (error || !data) return null;
+
+  const raw = asRecord(data);
+  if (!raw) return null;
+
+  const methods = Array.isArray(raw.methods)
+    ? raw.methods
+        .map(parsePublicMethod)
+        .filter((method): method is PublicDepositMethod => method !== null)
+    : [];
+
+  return {
+    rate: asNumber(raw.rate) ?? 1,
+    quoteDurationSeconds: asNumber(raw.quoteDurationSeconds) ?? 600,
+    minUsd: centsToUsd(raw.minUsdCents),
+    maxUsd: centsToUsd(raw.maxUsdCents),
+    methods: methods.sort((a, b) => a.sortOrder - b.sortOrder),
+  };
+}
+
+function friendlyDepositError(message: string): string {
+  const normalized = message.toLowerCase();
+  if (normalized.includes('expired')) {
+    return 'This deposit quote expired. Start a new deposit.';
+  }
+  if (
+    normalized.includes('already been submitted') ||
+    normalized.includes('duplicate') ||
+    normalized.includes('23505')
+  ) {
+    return 'This transaction reference has already been submitted.';
+  }
+  if (normalized.includes('restricted or suspended')) {
+    return 'Deposits are blocked while your account is restricted or suspended. Contact support.';
+  }
+  if (normalized.includes('proof')) {
+    return 'Attach a valid payment proof and try again.';
+  }
+  if (normalized.includes('no longer available')) {
+    return 'This payment method is no longer available. Choose another method.';
+  }
+  if (normalized.includes('already been used')) {
+    return 'This quote was already used. Start a new deposit.';
+  }
+  return message;
+}
+
+export async function createDepositQuote(
+  paymentMethodId: string,
+  usd: number,
+): Promise<{ ok: true; quote: DepositQuote } | { ok: false; message: string }> {
+  const supabase = createSupabaseBrowserClient();
+  const usdCents = Math.round(usd * 100);
+  if (!Number.isFinite(usdCents) || usdCents <= 0) {
+    return { ok: false, message: 'Enter a deposit amount greater than zero.' };
+  }
+
+  const { data, error } = await supabase.rpc('create_deposit_quote', {
+    p_payment_method_id: paymentMethodId,
+    p_usd_cents: usdCents,
+  });
+
+  if (error) return { ok: false, message: friendlyDepositError(error.message) };
+
+  const raw = asRecord(data);
+  const method = parseMethodSnapshot(raw?.method);
+  const quoteId = asString(raw?.quoteId);
+  const createdAt = asString(raw?.createdAt);
+  const expiresAt = asString(raw?.expiresAt);
+
+  if (!raw || !method || !quoteId || !createdAt || !expiresAt) {
+    return { ok: false, message: 'Could not read the deposit quote. Please try again.' };
+  }
+
+  return {
+    ok: true,
+    quote: {
+      quoteId,
+      createdAt,
+      expiresAt,
+      rate: asNumber(raw.rate) ?? 1,
+      usd: centsToUsd(raw.usdCents),
+      feeUsd: centsToUsd(raw.feeUsdCents),
+      totalUsd: centsToUsd(raw.totalUsdCents),
+      usdtAmount: asNumber(raw.usdtAmount) ?? 0,
+      method,
+    },
+  };
+}
+
+export interface DepositPaymentInput {
+  quoteId: string;
+  txReference: string;
+  proofFile?: File | null;
+}
+
+export async function submitDepositPayment(
+  input: DepositPaymentInput,
+): Promise<{ ok: true; payment: DepositPaymentResult } | { ok: false; message: string }> {
+  const supabase = createSupabaseBrowserClient();
+  const { data: userData } = await supabase.auth.getUser();
+  const userId = userData.user?.id;
+  if (!userId) return { ok: false, message: 'Please sign in again to submit a deposit.' };
+
+  const txReference = input.txReference.trim();
+  if (!/^[A-Za-z0-9_-]{8,128}$/.test(txReference)) {
+    return {
+      ok: false,
+      message:
+        'Enter a valid transaction ID or reference (8-128 letters, numbers, underscores or hyphens).',
+    };
+  }
+
+  let proofPath: string | null = null;
+  const file = input.proofFile;
+  if (file) {
+    if (file.size > MAX_PROOF_BYTES) {
+      return { ok: false, message: 'Payment proof must be 10 MB or smaller.' };
+    }
+    if (!ALLOWED_PROOF_TYPES.includes(file.type)) {
+      return { ok: false, message: 'Payment proof must be a PNG, JPG, WebP, or PDF file.' };
+    }
+
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-80);
+    const path = `${userId}/${Date.now()}-${safeName}`;
+    const { error: uploadError } = await supabase.storage
+      .from(PROOF_BUCKET)
+      .upload(path, file, { upsert: false, contentType: file.type || undefined });
+
+    if (uploadError) {
+      return { ok: false, message: 'Could not upload payment proof. Please try again.' };
+    }
+    proofPath = path;
+  }
+
+  const { data, error } = await supabase.rpc('submit_deposit_payment', {
+    p_quote_id: input.quoteId,
+    p_tx_reference: txReference,
+    p_proof_path: proofPath,
+  });
+
+  if (error) {
+    if (proofPath) await supabase.storage.from(PROOF_BUCKET).remove([proofPath]);
+    return { ok: false, message: friendlyDepositError(error.message) };
+  }
+
+  const raw = asRecord(data);
+  const requestId = asString(raw?.requestId);
+  const reference = asString(raw?.reference);
+  if (!raw || !requestId || !reference) {
+    return { ok: false, message: 'The deposit was submitted, but the response was unreadable.' };
+  }
+
+  return {
+    ok: true,
+    payment: {
+      requestId,
+      reference,
+      status: (asString(raw.status) as DepositStatus | null) ?? 'pending_review',
+      submittedAt: asString(raw.submittedAt) ?? new Date().toISOString(),
+      idempotent: raw.idempotent === true,
+    },
+  };
+}
+
+export async function getDepositRequest(id: string): Promise<DepositRequestDetail | null> {
+  const supabase = createSupabaseBrowserClient();
+  const { data, error } = await supabase
+    .from('crypto_deposit_requests')
+    .select(
+      'id, public_deposit_reference, status, crypto_asset, network, tx_hash, destination_address, expected_usd_cents, approved_usd_cents, fee_usd_cents, total_usd_cents, expected_usdt_amount, rate_usdt_usd_snapshot, submitted_at, reviewed_at, owner_review_note, proof_storage_path, payment_method_snapshot, quote_expires_at',
+    )
+    .eq('id', id)
+    .maybeSingle();
+
+  if (error || !data) return null;
+
+  return {
+    id: data.id as string,
+    reference: (data.public_deposit_reference as string) ?? '',
+    status: data.status as DepositStatus,
+    asset: data.crypto_asset as string,
+    network: data.network as string,
+    txHash: data.tx_hash as string,
+    destinationAddress: data.destination_address as string,
+    expectedUsd: Number(data.expected_usd_cents) / 100,
+    approvedUsd:
+      data.approved_usd_cents === null || data.approved_usd_cents === undefined
+        ? null
+        : Number(data.approved_usd_cents) / 100,
+    feeUsd: Number(data.fee_usd_cents ?? 0) / 100,
+    totalUsd:
+      data.total_usd_cents === null || data.total_usd_cents === undefined
+        ? null
+        : Number(data.total_usd_cents) / 100,
+    usdtAmount:
+      data.expected_usdt_amount === null || data.expected_usdt_amount === undefined
+        ? null
+        : Number(data.expected_usdt_amount),
+    rateUsdtUsd:
+      data.rate_usdt_usd_snapshot === null || data.rate_usdt_usd_snapshot === undefined
+        ? null
+        : Number(data.rate_usdt_usd_snapshot),
+    submittedAt: data.submitted_at as string,
+    reviewedAt: (data.reviewed_at as string | null) ?? null,
+    ownerReviewNote: (data.owner_review_note as string | null) ?? null,
+    proofStoragePath: (data.proof_storage_path as string | null) ?? null,
+    quoteExpiresAt: (data.quote_expires_at as string | null) ?? null,
+    methodSnapshot: parseMethodSnapshot(data.payment_method_snapshot),
+  };
+}
