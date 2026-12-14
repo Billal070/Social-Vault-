@@ -276,10 +276,12 @@ export function PlatformDeliveryCards({
   deliveries,
   emptyMessage = 'No delivery files yet.',
   showOrderLink = true,
+  singleColumn = false,
 }: {
   deliveries: BuyerOrderDeliveries[];
   emptyMessage?: string;
   showOrderLink?: boolean;
+  singleColumn?: boolean;
 }) {
   const visible = deliveries.filter(
     (delivery) => delivery.children.length > 0 || delivery.legacyFiles.length > 0,
@@ -316,7 +318,9 @@ export function PlatformDeliveryCards({
             )}
           </div>
 
-          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+          <div
+            className={`grid grid-cols-1 gap-4 ${singleColumn ? '' : 'xl:grid-cols-2'}`}
+          >
             {delivery.children.map((child) => (
               <ChildCard
               key={child.id}

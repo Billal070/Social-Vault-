@@ -211,8 +211,39 @@ function OrderDetailContent() {
           </div>
         </section>
 
-        {/* Right: Price Summary */}
+        {/* Right: Download & Delivery + Price Summary */}
         <aside className="space-y-6 lg:col-span-5">
+          {/* Download & Delivery (stable top slot in the right column) */}
+          <div className="space-y-3">
+            <div>
+              <h2 className="font-display text-base font-semibold text-sv-on-surface">
+                Download &amp; Delivery
+              </h2>
+              <p className="text-xs text-sv-on-surface-variant">
+                One file per Account Type. Downloads are private and expire quickly.
+              </p>
+            </div>
+
+            <div className="min-h-[220px]">
+              {deliveriesPending ? (
+                <div
+                  className="h-[220px] animate-pulse rounded-xl border border-sv-outline-variant bg-sv-surface-container"
+                  aria-hidden
+                />
+              ) : platformDelivery ? (
+                <PlatformDeliveryCards
+                  deliveries={[platformDelivery]}
+                  showOrderLink={false}
+                  singleColumn
+                />
+              ) : (
+                <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-6 text-center text-sm text-sv-on-surface-variant">
+                  Your delivery files will appear here once fulfillment completes.
+                </div>
+              )}
+            </div>
+          </div>
+
           {/* Payment Summary */}
           <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-6 space-y-3 text-sm">
             <h2 className="font-display text-base font-semibold text-sv-on-surface">
@@ -236,31 +267,6 @@ function OrderDetailContent() {
 
         </aside>
       </div>
-
-      {/* Always rendered below the grid with reserved space: no layout jump. */}
-      <section className="space-y-3">
-        <div>
-          <h2 className="font-display text-xl font-semibold text-sv-on-surface">
-            Delivery Files
-          </h2>
-          <p className="text-xs text-sv-on-surface-variant">
-            One entry per platform order and Account Type. Files remain available after delivery.
-          </p>
-        </div>
-
-        {deliveriesPending ? (
-          <div
-            className="h-40 animate-pulse rounded-xl border border-sv-outline-variant bg-sv-surface-container"
-            aria-hidden
-          />
-        ) : platformDelivery ? (
-          <PlatformDeliveryCards deliveries={[platformDelivery]} showOrderLink={false} />
-        ) : (
-          <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-8 text-center text-sm text-sv-on-surface-variant">
-            Your delivery files will appear here once fulfillment completes.
-          </div>
-        )}
-      </section>
     </main>
   );
 }
