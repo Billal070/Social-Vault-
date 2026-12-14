@@ -110,7 +110,9 @@ export default function DashboardOrdersPage() {
                         className={`inline-flex rounded-md border px-2 py-0.5 text-xs font-semibold ${
                           order.status === 'Delivered'
                             ? 'border-sv-secondary/35 bg-sv-secondary/10 text-sv-secondary'
-                            : 'border-sv-primary/35 bg-sv-primary-container/15 text-sv-primary'
+                            : order.status === 'Cancelled'
+                              ? 'border-sv-error/40 bg-sv-error-container/25 text-sv-error'
+                              : 'border-sv-primary/35 bg-sv-primary-container/15 text-sv-primary'
                         }`}
                       >
                         {order.status}

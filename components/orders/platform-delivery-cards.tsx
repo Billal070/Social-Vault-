@@ -133,47 +133,110 @@ function ChildCard({
         </span>
       </header>
 
-      {child.productTypes.length > 0 && (
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {child.productTypes.map((type, index) => (
-            <span
-              key={`${type.name}-${index}`}
-              className="rounded-md bg-sv-surface-low px-2 py-0.5 text-[11px] text-sv-on-surface-variant"
-            >
-              {type.name}
-              {type.quantity > 1 ? ` × ${type.quantity}` : ''}
-            </span>
-          ))}
-        </div>
-      )}
+      {(() => {
+        const fileByType = new Map(
+          child.files
+            .filter((file) => file.deliveryTypeId)
+            .map((file) => [file.deliveryTypeId as string, file])
+        );
+        const unmatchedFiles = child.files.filter(
+          (file) =>
+            !file.deliveryTypeId ||
+            !child.productTypes.some((type) => type.deliveryTypeId === file.deliveryTypeId)
+        );
+        const hasUnreadyType = child.productTypes.some(
+          (type) => !fileByType.get(type.deliveryTypeId ?? '')?.downloadable
+        );
 
-      {child.files.length > 0 ? (
-        <ul className="mt-3">
-          {child.files.map((file) => (
-            <FileRow key={file.id} orderReference={orderReference} file={file} />
-          ))}
-        </ul>
-      ) : child.deliveryState === 'Failed' ? (
-        <div className="mt-3 rounded-lg border border-sv-error/30 bg-sv-error-container/15 p-3 text-xs text-sv-on-surface">
-          Delivery failed for this platform. Contact support with reference{' '}
-          <span className="font-mono font-semibold">{child.reference}</span>.
-        </div>
-      ) : child.deliveryState === 'Delivered' ? (
-        <p className="mt-3 rounded-lg border border-sv-outline-variant bg-sv-surface-low p-3 text-xs text-sv-on-surface-variant">
-          This delivery file is no longer available (expired or revoked). Contact support with
-          reference <span className="font-mono font-semibold">{child.reference}</span> if you
-          need it again.
-        </p>
-      ) : child.deliveryState === 'Refunded' ? (
-        <p className="mt-3 rounded-lg border border-sv-outline-variant bg-sv-surface-low p-3 text-xs text-sv-on-surface-variant">
-          This platform order was refunded to your USD wallet.
-        </p>
-      ) : (
-        <p className="mt-3 rounded-lg border border-sv-outline-variant bg-sv-surface-low p-3 text-xs text-sv-on-surface-variant">
-          Preparing your {child.platformLabel} delivery file. It will appear here automatically
-          once ready.
-        </p>
-      )}
+        const statusText =
+          child.deliveryState === 'Failed'
+            ? 'Delivery failed'
+            : child.deliveryState === 'Refunded'
+              ? 'Refunded'
+              : child.deliveryState === 'Delivered'
+                ? 'File unavailable'
+                : 'Pending';
+
+        const message =
+          child.deliveryState === 'Failed'
+            ? `Delivery failed for this platform. Contact support with reference ${child.reference}.`
+            : child.deliveryState === 'Refunded'
+              ? 'This platform order was refunded to your USD wallet.'
+              : child.deliveryState === 'Delivered' && hasUnreadyType
+                ? 'Some files are no longer available (expired or revoked). Contact support if you need them again.'
+                : (child.deliveryState === 'Pending' || child.deliveryState === 'Processing') &&
+                    hasUnreadyType
+                  ? `Preparing remaining ${child.platformLabel} file(s). They appear here automatically when ready.`
+                  : null;
+
+        return (
+          <>
+            {child.productTypes.length > 0 && (
+              <ul className="mt-3">
+                {child.productTypes.map((type, index) => {
+                  const file = type.deliveryTypeId
+                    ? fileByType.get(type.deliveryTypeId)
+                    : undefined;
+                  return (
+                    <li
+                      key={`${type.name}-${index}`}
+                      className="flex flex-col justify-between gap-2 border-t border-sv-outline-variant/60 py-3 sm:flex-row sm:items-center"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-sv-on-surface">
+                          {type.name}
+                          <span className="ml-1 font-normal text-sv-on-surface-variant">
+                            × {type.quantity}
+                          </span>
+                        </p>
+                        <p className="truncate font-mono text-[11px] text-sv-on-surface-variant">
+                          {file?.fileName ?? statusText}
+                        </p>
+                      </div>
+                      {file?.downloadable ? (
+                        <DownloadFileButton
+                          orderId={orderReference}
+                          file={toDeliveryFile(orderReference, file)}
+                          label="Download XLSX"
+                          className="shrink-0"
+                        />
+                      ) : (
+                        <span className="text-[11px] font-medium text-sv-on-surface-variant">
+                          {file
+                            ? file.state === 'expired'
+                              ? 'Download expired'
+                              : 'File revoked'
+                            : statusText}
+                        </span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+
+            {unmatchedFiles.length > 0 && (
+              <ul className="mt-3">
+                {unmatchedFiles.map((file) => (
+                  <FileRow key={file.id} orderReference={orderReference} file={file} />
+                ))}
+              </ul>
+            )}
+
+            {message && (
+              <p
+                className={`mt-3 rounded-lg border p-3 text-xs ${
+                  child.deliveryState === 'Failed'
+                    ? 'border-sv-error/30 bg-sv-error-container/15 text-sv-on-surface'
+                    : 'border-sv-outline-variant bg-sv-surface-low text-sv-on-surface-variant'
+                }`}
+              >
+                {message}
+              </p>
+            )}
+          </>
+        );
+      })()}
     </article>
   );
 }
@@ -212,9 +275,11 @@ function LegacyCard({ delivery }: { delivery: BuyerOrderDeliveries }) {
 export function PlatformDeliveryCards({
   deliveries,
   emptyMessage = 'No delivery files yet.',
+  showOrderLink = true,
 }: {
   deliveries: BuyerOrderDeliveries[];
   emptyMessage?: string;
+  showOrderLink?: boolean;
 }) {
   const visible = deliveries.filter(
     (delivery) => delivery.children.length > 0 || delivery.legacyFiles.length > 0,
@@ -244,9 +309,11 @@ export function PlatformDeliveryCards({
                 {new Date(delivery.createdAt).toLocaleString()}
               </span>
             </div>
-            <Button asChild variant="ghost" size="sm" className="h-7 text-xs">
-              <Link href={`/orders/${delivery.orderReference}`}>View order details</Link>
-            </Button>
+            {showOrderLink && (
+              <Button asChild variant="ghost" size="sm" className="h-7 text-xs">
+                <Link href={`/orders/${delivery.publicOrderReference}`}>View order details</Link>
+              </Button>
+            )}
           </div>
 
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">

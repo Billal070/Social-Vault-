@@ -39,6 +39,7 @@ interface DbOrderItemRow {
   product_title_snapshot: string;
   unit_price_usd_cents: number;
   quantity: number;
+  refunded_quantity?: number;
   products: { slug: string } | { slug: string }[] | null;
 }
 
@@ -167,6 +168,7 @@ function mapOrder(
       variantName: 'Default',
       sku: item.product_id.slice(0, 8).toUpperCase(),
       quantity: item.quantity,
+      refundedQuantity: Number(item.refunded_quantity ?? 0),
       unitPrice,
       lineTotal: unitPrice * item.quantity,
       image: '/images/products/vault-xlsx-box.jpg',
@@ -283,7 +285,7 @@ const ORDER_SELECT = `
   id, reference, subtotal_usd_cents, discount_usd_cents, total_usd_cents,
   fulfillment_status, created_at,
   order_items (
-    id, product_id, product_title_snapshot, unit_price_usd_cents, quantity,
+    id, product_id, product_title_snapshot, unit_price_usd_cents, quantity, refunded_quantity,
     products ( slug )
   )
 `;

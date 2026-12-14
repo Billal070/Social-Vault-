@@ -6,6 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import {
   ArrowDownLeft,
   ArrowRight,
+  Eye,
   LifeBuoy,
   ShoppingBag,
   ShoppingCart,
@@ -64,6 +65,7 @@ export default function DashboardOverviewPage() {
   const tickets = ticketsQuery.data ?? [];
 
   const deliveredCount = orders.filter((o) => o.status === 'Delivered').length;
+  const cancelledCount = orders.filter((o) => o.status === 'Cancelled').length;
   const processingCount = orders.filter(
     (o) => o.status !== 'Delivered' && o.status !== 'Failed' && o.status !== 'Cancelled',
   ).length;
@@ -134,7 +136,7 @@ export default function DashboardOverviewPage() {
               <ShoppingBag className="h-5 w-5" />
             </div>
           </div>
-          <div className="flex items-center gap-4 border-t border-sv-outline-variant pt-4 text-xs">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-sv-outline-variant pt-4 text-xs">
             <span className="inline-flex items-center gap-1.5 text-sv-secondary font-medium">
               <span className="h-1.5 w-1.5 rounded-full bg-sv-secondary" />
               {deliveredCount} Delivered
@@ -142,6 +144,10 @@ export default function DashboardOverviewPage() {
             <span className="inline-flex items-center gap-1.5 text-sv-primary font-medium">
               <span className="h-1.5 w-1.5 rounded-full bg-sv-primary" />
               {processingCount} In Progress
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-sv-error font-medium">
+              <span className="h-1.5 w-1.5 rounded-full bg-sv-error" />
+              {cancelledCount} Cancelled
             </span>
           </div>
         </div>
@@ -244,12 +250,18 @@ export default function DashboardOverviewPage() {
                         className={`inline-flex whitespace-nowrap items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium ${
                           order.status === 'Delivered'
                             ? 'border-sv-secondary/30 bg-sv-secondary/10 text-sv-secondary'
-                            : 'border-sv-primary/35 bg-sv-primary-container/15 text-sv-primary'
+                            : order.status === 'Cancelled'
+                              ? 'border-sv-error/40 bg-sv-error-container/25 text-sv-error'
+                              : 'border-sv-primary/35 bg-sv-primary-container/15 text-sv-primary'
                         }`}
                       >
                         <span
                           className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                            order.status === 'Delivered' ? 'bg-sv-secondary' : 'bg-sv-primary'
+                            order.status === 'Delivered'
+                              ? 'bg-sv-secondary'
+                              : order.status === 'Cancelled'
+                                ? 'bg-sv-error'
+                                : 'bg-sv-primary'
                           }`}
                         />
                         {order.status}
@@ -263,6 +275,13 @@ export default function DashboardOverviewPage() {
                           label="Download .XLSX"
                           className="whitespace-nowrap"
                         />
+                      ) : order.status === 'Cancelled' ? (
+                        <Button asChild variant="outline" size="sm">
+                          <Link href={`/orders/${order.publicOrderReference}`}>
+                            <Eye className="h-3.5 w-3.5" />
+                            Details
+                          </Link>
+                        </Button>
                       ) : (
                         <Button asChild variant="outline" size="sm">
                           <Link href={`/orders/${order.publicOrderReference}`}>Track</Link>

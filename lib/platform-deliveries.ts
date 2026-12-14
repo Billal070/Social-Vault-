@@ -80,7 +80,11 @@ export interface BuyerChildOrder {
   platformLabel: string;
   deliveryState: DeliveryState;
   deliveredAt: string | null;
-  productTypes: Array<{ name: string; quantity: number }>;
+  productTypes: Array<{
+    name: string;
+    quantity: number;
+    deliveryTypeId: string | null;
+  }>;
   files: BuyerDeliveryFile[];
 }
 
@@ -242,6 +246,7 @@ export function buildBuyerDeliveries(input: {
       const productTypes = childItems.map((item) => ({
         name: item.product_title_snapshot,
         quantity: item.quantity,
+        deliveryTypeId: productTypeByProduct.get(item.product_id) ?? null,
       }));
 
       const files = childFiles.map((file) => {

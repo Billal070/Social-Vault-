@@ -254,7 +254,7 @@ function OrderDetailContent() {
             aria-hidden
           />
         ) : platformDelivery ? (
-          <PlatformDeliveryCards deliveries={[platformDelivery]} />
+          <PlatformDeliveryCards deliveries={[platformDelivery]} showOrderLink={false} />
         ) : (
           <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-8 text-center text-sm text-sv-on-surface-variant">
             Your delivery files will appear here once fulfillment completes.

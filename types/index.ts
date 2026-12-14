@@ -149,6 +149,7 @@ export interface OrderItem {
   variantName: string;
   sku: string;
   quantity: number;
+  refundedQuantity?: number;
   unitPrice: number;
   lineTotal: number;
   image: string;

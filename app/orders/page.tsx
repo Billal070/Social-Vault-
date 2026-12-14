@@ -9,9 +9,58 @@ import { useVaultStore } from '@/store/use-vault-store';
 import { formatUsd } from '@/lib/marketplace-logic';
 import { DownloadFileButton } from '@/components/orders/download-file-button';
 import { Button } from '@/components/ui/button';
+import type { Order } from '@/types';
 
 function shortFileLabel(fileName: string): string {
   return fileName.length > 24 ? `${fileName.slice(0, 21)}…` : fileName;
+}
+
+/**
+ * Status-aware delivery hint. Never says "Preparing" for cancelled, refunded,
+ * failed or delivered orders, and never implies a refunded item is in progress.
+ */
+function deliverySummary(order: Order): { text: string; tone: 'muted' | 'error' } | null {
+  if ((order.deliveryFiles ?? []).length > 0) return null;
+
+  const items = order.items;
+  const allRefunded =
+    items.length > 0 &&
+    items.every((item) => (item.refundedQuantity ?? 0) >= item.quantity);
+  const someRefunded = items.some((item) => (item.refundedQuantity ?? 0) > 0);
+
+  switch (order.status) {
+    case 'Delivered':
+      return { text: 'No file available', tone: 'muted' };
+    case 'Cancelled':
+      return { text: allRefunded ? 'Refunded' : 'Cancelled', tone: 'muted' };
+    case 'Failed':
+      return { text: 'Delivery failed', tone: 'error' };
+    case 'Processing':
+      // The Buyer row cannot distinguish "worker running" from "waiting for
+      // inventory", so never claim something is being prepared.
+      return {
+        text: someRefunded ? 'Awaiting inventory for remaining items' : 'Awaiting inventory',
+        tone: 'muted',
+      };
+    default:
+      return { text: 'Awaiting inventory', tone: 'muted' };
+  }
+}
+
+function DeliveryNote({ order }: { order: Order }) {
+  const note = deliverySummary(order);
+  if (!note) return null;
+  return (
+    <span
+      className={
+        note.tone === 'error'
+          ? 'text-xs font-medium text-sv-error'
+          : 'text-xs text-sv-on-surface-variant'
+      }
+    >
+      {note.text}
+    </span>
+  );
 }
 
 export default function OrdersHistoryPage() {
@@ -111,14 +160,11 @@ export default function OrdersHistoryPage() {
                               orderId={order.publicOrderReference}
                               file={file}
                               label={shortFileLabel(file.fileName)}
-                              variant="outline"
                             />
                           ))}
                         </div>
                       ) : (
-                        <span className="text-xs text-sv-on-surface-variant">
-                          {order.status === 'Delivered' ? 'No file' : 'Preparing…'}
-                        </span>
+                        <DeliveryNote order={order} />
                       )}
                     </td>
                     <td className="px-6 py-4 text-right whitespace-nowrap">
