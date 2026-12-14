@@ -537,15 +537,21 @@ export default function DashboardSupportPage() {
                                     · {formatBytes(attachment.sizeBytes)}
                                   </span>
                                 </span>
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="sm"
-                                  className="h-6 shrink-0 px-2 text-[11px]"
-                                  onClick={() => handleDownloadAttachment(attachment.id)}
-                                >
-                                  Download
-                                </Button>
+                                {attachment.deletedAt ? (
+                                  <span className="shrink-0 text-[11px] text-sv-on-surface-variant">
+                                    Expired — Retention Period Ended
+                                  </span>
+                                ) : (
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    className="h-6 shrink-0 px-2 text-[11px]"
+                                    onClick={() => handleDownloadAttachment(attachment.id)}
+                                  >
+                                    Download
+                                  </Button>
+                                )}
                               </li>
                             ))}
                           </ul>

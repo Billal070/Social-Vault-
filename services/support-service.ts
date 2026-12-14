@@ -38,6 +38,7 @@ export interface TicketAttachment {
   sizeBytes: number;
   mimeType: string;
   createdAt: string;
+  deletedAt: string | null;
 }
 
 export interface TicketMessage {
@@ -110,7 +111,7 @@ export async function listTicketMessages(ticketId: string): Promise<TicketMessag
   const { data, error } = await supabase
     .from('ticket_messages')
     .select(
-      'id, sender_role, body, created_at, ticket_attachments(id, original_filename, file_size_bytes, mime_type, created_at)',
+      'id, sender_role, body, created_at, ticket_attachments(id, original_filename, file_size_bytes, mime_type, created_at, deleted_at)',
     )
     .eq('ticket_id', ticketId)
     .order('created_at', { ascending: true });
@@ -130,6 +131,7 @@ export async function listTicketMessages(ticketId: string): Promise<TicketMessag
         sizeBytes: Number((attachment as { file_size_bytes: number }).file_size_bytes),
         mimeType: (attachment as { mime_type: string }).mime_type,
         createdAt: (attachment as { created_at: string }).created_at,
+        deletedAt: (attachment as { deleted_at: string | null }).deleted_at ?? null,
       })),
     };
   });

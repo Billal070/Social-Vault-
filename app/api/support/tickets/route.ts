@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { createSupabaseServiceClient } from '@/lib/supabase/admin';
 import {
   prepareAttachments,
   removeUploadedAttachments,
@@ -68,7 +69,17 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const upload = await uploadAttachments(supabase, user.id, prepared.items);
+  // Browser Storage writes are denied by RLS; this server route holds the
+  // privileged client after authenticating and authorizing the Buyer.
+  const storage = createSupabaseServiceClient();
+  if (!storage) {
+    return NextResponse.json(
+      { error: 'STORAGE_NOT_CONFIGURED', message: 'Attachment storage is not configured.' },
+      { status: 503, headers: NO_STORE }
+    );
+  }
+
+  const upload = await uploadAttachments(storage, user.id, prepared.items);
   if (!upload.ok) {
     return NextResponse.json(
       { error: 'UPLOAD_FAILED', message: upload.message },
@@ -88,7 +99,7 @@ export async function POST(req: NextRequest) {
 
   if (error || !data) {
     await removeUploadedAttachments(
-      supabase,
+      storage,
       upload.uploaded.map((file) => file.path)
     );
     return NextResponse.json(

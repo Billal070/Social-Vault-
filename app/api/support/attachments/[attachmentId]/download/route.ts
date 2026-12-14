@@ -43,6 +43,7 @@ export async function POST(
     .from('ticket_attachments')
     .select('id, ticket_id, storage_path, original_filename, mime_type')
     .eq('id', attachmentId)
+    .is('deleted_at', null)
     .maybeSingle();
 
   if (!attachment) {
