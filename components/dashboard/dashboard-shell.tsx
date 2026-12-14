@@ -21,7 +21,7 @@ import {
 import { useVaultStore } from '@/store/use-vault-store';
 import { useMounted } from '@/hooks/use-mounted';
 import { listOrders } from '@/services/order-service';
-import { listMyTickets } from '@/services/support-service';
+import { isTerminalTicketStatus, listMyTickets } from '@/services/support-service';
 import { cn } from '@/lib/utils';
 import {
   DashboardMobileNav,
@@ -82,7 +82,7 @@ export function DashboardShell({
 
   const ordersCount = ordersQuery.data?.length ?? 0;
   const openTickets = (ticketsQuery.data ?? []).filter(
-    (t) => t.status === 'open' || t.status === 'awaiting_buyer',
+    (t) => !isTerminalTicketStatus(t.status),
   ).length;
 
   const primaryNav = [

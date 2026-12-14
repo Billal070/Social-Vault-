@@ -21,7 +21,11 @@ import {
   listDepositRequests,
   listWalletTransactions,
 } from '@/services/wallet-service';
-import { listMyTickets, TICKET_STATUS_LABELS } from '@/services/support-service';
+import {
+  isTerminalTicketStatus,
+  listMyTickets,
+  TICKET_STATUS_LABELS,
+} from '@/services/support-service';
 import { DownloadFileButton } from '@/components/orders/download-file-button';
 import { DashboardShell } from '@/components/dashboard/dashboard-shell';
 import { Button } from '@/components/ui/button';
@@ -70,7 +74,7 @@ export default function DashboardOverviewPage() {
     (o) => o.status !== 'Delivered' && o.status !== 'Failed' && o.status !== 'Cancelled',
   ).length;
   const activeTickets = tickets.filter(
-    (t) => t.status === 'open' || t.status === 'awaiting_buyer',
+    (t) => !isTerminalTicketStatus(t.status),
   );
   const latestTicket = activeTickets[0] ?? tickets[0];
 

@@ -12,6 +12,7 @@ import {
   TICKET_STATUS_LABELS,
   closeTicket,
   createSupportTicket,
+  isTerminalTicketStatus,
   listMyTickets,
   listTicketMessages,
   replyToTicket,
@@ -32,8 +33,11 @@ import {
 
 const STATUS_STYLES: Record<string, string> = {
   open: 'border-sv-primary/35 bg-sv-primary-container/15 text-sv-primary',
+  in_progress: 'border-sv-primary/35 bg-sv-primary-container/15 text-sv-primary',
   awaiting_buyer: 'border-sv-tertiary/35 bg-sv-tertiary/10 text-sv-tertiary',
+  waiting_for_support: 'border-sv-tertiary/35 bg-sv-tertiary/10 text-sv-tertiary',
   resolved: 'border-sv-secondary/35 bg-sv-secondary/10 text-sv-secondary',
+  closed: 'border-sv-outline-variant bg-sv-surface-low text-sv-on-surface-variant',
 };
 
 export default function DashboardSupportPage() {
@@ -51,6 +55,7 @@ export default function DashboardSupportPage() {
   const [subject, setSubject] = useState('');
   const [priority, setPriority] = useState<TicketPriority>('normal');
   const [relatedOrderId, setRelatedOrderId] = useState('');
+  const [relatedTicketId, setRelatedTicketId] = useState('');
   const [message, setMessage] = useState('');
 
   const ticketsQuery = useQuery({
@@ -70,6 +75,12 @@ export default function DashboardSupportPage() {
   const orders = ordersQuery.data ?? [];
 
   const activeTicket = tickets.find((t) => t.id === selectedId) ?? tickets[0];
+  const activeIsTerminal = activeTicket
+    ? isTerminalTicketStatus(activeTicket.status)
+    : false;
+  const resolvedTickets = tickets.filter((t) =>
+    isTerminalTicketStatus(t.status),
+  );
 
   useEffect(() => {
     if (!selectedId && tickets[0]) setSelectedId(tickets[0].id);
@@ -97,6 +108,7 @@ export default function DashboardSupportPage() {
       message,
       priority,
       orderId: relatedOrderId || null,
+      relatedTicketId: relatedTicketId || null,
     });
     setSubmitting(false);
     if (!res.ok) {
@@ -107,6 +119,7 @@ export default function DashboardSupportPage() {
     setSubject('');
     setPriority('normal');
     setRelatedOrderId('');
+    setRelatedTicketId('');
     setMessage('');
     setDialogOpen(false);
     await refreshTicket(res.ticketId);
@@ -115,7 +128,7 @@ export default function DashboardSupportPage() {
 
   const handleReply = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!activeTicket || !replyBody.trim() || submitting) return;
+    if (!activeTicket || activeIsTerminal || !replyBody.trim() || submitting) return;
     setSubmitting(true);
     const res = await replyToTicket(activeTicket.id, replyBody);
     setSubmitting(false);
@@ -128,7 +141,7 @@ export default function DashboardSupportPage() {
   };
 
   const handleClose = async () => {
-    if (!activeTicket) return;
+    if (!activeTicket || activeIsTerminal) return;
     const res = await closeTicket(activeTicket.id);
     if (!res.ok) {
       toast.error('Ticket could not be closed', { description: res.message });
@@ -200,6 +213,27 @@ export default function DashboardSupportPage() {
                     ))}
                   </select>
                 </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="tk-related-ticket">Related Resolved Ticket (Optional)</Label>
+                <select
+                  id="tk-related-ticket"
+                  value={relatedTicketId}
+                  onChange={(e) => setRelatedTicketId(e.target.value)}
+                  className="flex h-10 w-full rounded-lg border border-sv-outline-variant bg-sv-surface-lowest px-3 text-sm text-sv-on-surface"
+                >
+                  <option value="">None</option>
+                  {resolvedTickets.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      #{t.id.slice(0, 8)} · {t.subject}
+                    </option>
+                  ))}
+                </select>
+                <p className="text-[11px] text-sv-on-surface-variant">
+                  Resolved and closed tickets are read-only. Reference one here when you need
+                  follow-up help.
+                </p>
               </div>
 
               <div className="space-y-1.5">
@@ -315,7 +349,7 @@ export default function DashboardSupportPage() {
                       {activeTicket.subject}
                     </h2>
                   </div>
-                  {activeTicket.status !== 'resolved' && (
+                  {!activeIsTerminal && (
                     <Button variant="outline" size="sm" onClick={handleClose}>
                       <CheckCircle2 className="h-3.5 w-3.5" />
                       Mark Resolved
@@ -358,24 +392,45 @@ export default function DashboardSupportPage() {
                   )}
                 </div>
 
-                <form
-                  onSubmit={handleReply}
-                  className="space-y-3 border-t border-sv-outline-variant p-4"
-                >
-                  <textarea
-                    rows={2}
-                    value={replyBody}
-                    onChange={(e) => setReplyBody(e.target.value)}
-                    placeholder="Write a reply to Social Vault Support..."
-                    className="w-full rounded-lg border border-sv-outline-variant bg-sv-surface-lowest p-3 text-sm text-sv-on-surface placeholder:text-sv-outline focus:border-sv-primary focus:outline-none"
-                  />
-                  <div className="flex justify-end">
-                    <Button type="submit" size="sm" disabled={!replyBody.trim() || submitting}>
-                      <Send className="h-3.5 w-3.5" />
-                      Send Reply
+                {activeIsTerminal ? (
+                  <div className="space-y-3 border-t border-sv-outline-variant p-4">
+                    <p className="text-xs text-sv-on-surface-variant">
+                      This conversation is read-only (
+                      {activeTicket ? TICKET_STATUS_LABELS[activeTicket.status] : 'closed'}).
+                      Open a new ticket for further help.
+                    </p>
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => {
+                        setRelatedTicketId(activeTicket?.id ?? '');
+                        setDialogOpen(true);
+                      }}
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      Open New Ticket
                     </Button>
                   </div>
-                </form>
+                ) : (
+                  <form
+                    onSubmit={handleReply}
+                    className="space-y-3 border-t border-sv-outline-variant p-4"
+                  >
+                    <textarea
+                      rows={2}
+                      value={replyBody}
+                      onChange={(e) => setReplyBody(e.target.value)}
+                      placeholder="Write a reply to Social Vault Support..."
+                      className="w-full rounded-lg border border-sv-outline-variant bg-sv-surface-lowest p-3 text-sm text-sv-on-surface placeholder:text-sv-outline focus:border-sv-primary focus:outline-none"
+                    />
+                    <div className="flex justify-end">
+                      <Button type="submit" size="sm" disabled={!replyBody.trim() || submitting}>
+                        <Send className="h-3.5 w-3.5" />
+                        Send Reply
+                      </Button>
+                    </div>
+                  </form>
+                )}
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center py-16 text-center">

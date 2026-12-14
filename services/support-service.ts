@@ -6,8 +6,19 @@ import { createSupabaseBrowserClient } from '@/lib/supabase/client';
  * the buyer_* security-definer RPCs so status changes stay constrained.
  */
 
-export type TicketStatus = 'open' | 'awaiting_buyer' | 'resolved';
+export type TicketStatus =
+  | 'open'
+  | 'in_progress'
+  | 'awaiting_buyer'
+  | 'waiting_for_support'
+  | 'resolved'
+  | 'closed';
 export type TicketPriority = 'low' | 'normal' | 'high' | 'urgent';
+
+/** Resolved and Closed conversations are read-only; there is no reopen. */
+export function isTerminalTicketStatus(status: TicketStatus): boolean {
+  return status === 'resolved' || status === 'closed';
+}
 
 export interface SupportTicketSummary {
   id: string;
@@ -16,6 +27,7 @@ export interface SupportTicketSummary {
   priority: TicketPriority;
   orderId: string | null;
   orderReference: string | null;
+  relatedTicketId: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -32,12 +44,16 @@ export interface NewTicketInput {
   message: string;
   priority: TicketPriority;
   orderId?: string | null;
+  relatedTicketId?: string | null;
 }
 
 export const TICKET_STATUS_LABELS: Record<TicketStatus, string> = {
   open: 'Open',
-  awaiting_buyer: 'Awaiting Your Reply',
+  in_progress: 'In Progress',
+  awaiting_buyer: 'Waiting for Your Reply',
+  waiting_for_support: 'Waiting for Support',
   resolved: 'Resolved',
+  closed: 'Closed',
 };
 
 export const TICKET_PRIORITY_LABELS: Record<TicketPriority, string> = {
@@ -55,7 +71,7 @@ export async function listMyTickets(limit = 50): Promise<SupportTicketSummary[]>
   const { data, error } = await supabase
     .from('support_tickets')
     .select(
-      'id, subject, status, priority, order_id, created_at, updated_at, orders(reference)',
+      'id, subject, status, priority, order_id, related_ticket_id, created_at, updated_at, orders(reference)',
     )
     .order('updated_at', { ascending: false })
     .limit(limit);
@@ -71,6 +87,7 @@ export async function listMyTickets(limit = 50): Promise<SupportTicketSummary[]>
       priority: row.priority as TicketPriority,
       orderId: (row.order_id as string | null) ?? null,
       orderReference: (order as { reference?: string } | null)?.reference ?? null,
+      relatedTicketId: (row.related_ticket_id as string | null) ?? null,
       createdAt: row.created_at as string,
       updatedAt: row.updated_at as string,
     };
@@ -111,6 +128,7 @@ export async function createSupportTicket(
     p_message: message,
     p_priority: input.priority,
     p_order_id: input.orderId || null,
+    p_related_ticket_id: input.relatedTicketId || null,
   });
 
   if (error || !data) {
