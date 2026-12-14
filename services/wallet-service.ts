@@ -11,6 +11,7 @@ export interface WalletSummary {
 
 export interface WalletLedgerEntry {
   id: string;
+  publicReference: string;
   type: 'crypto_deposit' | 'order_purchase' | 'dispute_refund' | 'owner_adjustment';
   amountUsd: number;
   balanceAfterUsd: number;
@@ -77,7 +78,7 @@ export async function listWalletTransactions(limit = 100): Promise<WalletLedgerE
   const { data, error } = await supabase
     .from('wallet_transactions')
     .select(
-      'id, type, amount_usd_cents, balance_after_usd_cents, reference, note, created_at',
+      'id, public_reference, type, amount_usd_cents, balance_after_usd_cents, reference, note, created_at',
     )
     .eq('user_id', userId)
     .order('created_at', { ascending: false })
@@ -87,6 +88,7 @@ export async function listWalletTransactions(limit = 100): Promise<WalletLedgerE
 
   return data.map((row) => ({
     id: row.id as string,
+    publicReference: (row.public_reference as string) ?? '',
     type: row.type as WalletLedgerEntry['type'],
     amountUsd: Number(row.amount_usd_cents) / 100,
     balanceAfterUsd: Number(row.balance_after_usd_cents) / 100,

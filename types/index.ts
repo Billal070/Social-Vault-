@@ -179,6 +179,9 @@ export interface DownloadLogEntry {
 export interface Order {
   id: string;
   transactionRef: string;
+  /** Single public Order ID shown in the UI (platform ref or SV parent). */
+  publicOrderReference: string;
+  isMultiProduct: boolean;
   createdAt: string;
   status: OrderTimelineStage;
   items: OrderItem[];

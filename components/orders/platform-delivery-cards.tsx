@@ -51,12 +51,12 @@ function StateIcon({ state }: { state: DeliveryState }) {
 }
 
 function toDeliveryFile(
-  orderId: string,
+  orderReference: string,
   file: BuyerDeliveryFile,
 ): DeliveryFile {
   return {
     id: file.id,
-    orderId,
+    orderId: orderReference,
     fileName: file.fileName,
     format: '.xlsx',
     generatedAt: file.createdAt,
@@ -66,7 +66,13 @@ function toDeliveryFile(
   };
 }
 
-function FileRow({ orderId, file }: { orderId: string; file: BuyerDeliveryFile }) {
+function FileRow({
+  orderReference,
+  file,
+}: {
+  orderReference: string;
+  file: BuyerDeliveryFile;
+}) {
   return (
     <li className="flex flex-col justify-between gap-3 border-t border-sv-outline-variant/60 py-3 sm:flex-row sm:items-center">
       <div className="flex min-w-0 items-start gap-2.5">
@@ -82,8 +88,8 @@ function FileRow({ orderId, file }: { orderId: string; file: BuyerDeliveryFile }
       </div>
       {file.downloadable ? (
         <DownloadFileButton
-          orderId={orderId}
-          file={toDeliveryFile(orderId, file)}
+          orderId={orderReference}
+          file={toDeliveryFile(orderReference, file)}
           label="Download XLSX"
           className="shrink-0"
         />
@@ -97,10 +103,10 @@ function FileRow({ orderId, file }: { orderId: string; file: BuyerDeliveryFile }
 }
 
 function ChildCard({
-  orderId,
+  orderReference,
   child,
 }: {
-  orderId: string;
+  orderReference: string;
   child: BuyerChildOrder;
 }) {
   const Icon = PLATFORM_ICONS[child.platform] ?? Package;
@@ -144,7 +150,7 @@ function ChildCard({
       {child.files.length > 0 ? (
         <ul className="mt-3">
           {child.files.map((file) => (
-            <FileRow key={file.id} orderId={orderId} file={file} />
+            <FileRow key={file.id} orderReference={orderReference} file={file} />
           ))}
         </ul>
       ) : child.deliveryState === 'Failed' ? (
@@ -192,7 +198,11 @@ function LegacyCard({ delivery }: { delivery: BuyerOrderDeliveries }) {
       </header>
       <ul className="mt-3">
         {delivery.legacyFiles.map((file) => (
-          <FileRow key={file.id} orderId={delivery.orderId} file={file} />
+          <FileRow
+            key={file.id}
+            orderReference={delivery.publicOrderReference}
+            file={file}
+          />
         ))}
       </ul>
     </article>
@@ -226,7 +236,8 @@ export function PlatformDeliveryCards({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2 text-xs text-sv-on-surface-variant">
               <span className="font-mono font-semibold text-sv-on-surface">
-                {delivery.orderReference}
+                {delivery.isMultiProduct ? 'Parent Order ' : 'Order '}
+                {delivery.publicOrderReference}
               </span>
               <span>·</span>
               <span className="tabular-nums">
@@ -234,13 +245,17 @@ export function PlatformDeliveryCards({
               </span>
             </div>
             <Button asChild variant="ghost" size="sm" className="h-7 text-xs">
-              <Link href={`/orders/${delivery.orderId}`}>View order details</Link>
+              <Link href={`/orders/${delivery.orderReference}`}>View order details</Link>
             </Button>
           </div>
 
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
             {delivery.children.map((child) => (
-              <ChildCard key={child.id} orderId={delivery.orderId} child={child} />
+              <ChildCard
+              key={child.id}
+              orderReference={delivery.publicOrderReference}
+              child={child}
+            />
             ))}
             {delivery.legacyFiles.length > 0 && <LegacyCard delivery={delivery} />}
           </div>

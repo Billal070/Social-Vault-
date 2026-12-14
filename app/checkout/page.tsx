@@ -21,7 +21,7 @@ import {
   calculateCartSummary,
   formatUsd,
 } from '@/lib/marketplace-logic';
-import { checkoutCreateOrder } from '@/services/order-service';
+import { checkoutCreateOrder, getPublicOrderReference } from '@/services/order-service';
 import { getWalletSummary } from '@/services/wallet-service';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -114,8 +114,24 @@ export default function CheckoutPage() {
       }
 
       clearCart();
-      toast.success(`Order ${result.orderReference ?? ''} confirmed!`);
-      router.push(`/orders/${result.orderId}?confirmed=1`);
+
+      // Best-effort immediate worker wake-up. keepalive lets it survive the
+      // redirect; the durable outbox job remains if it does not.
+      void fetch('/api/orders/dispatch', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orderId: result.orderId }),
+        cache: 'no-store',
+        keepalive: true,
+      }).catch(() => undefined);
+
+      const publicReference =
+        (await getPublicOrderReference(result.orderId)) ??
+        result.orderReference ??
+        result.orderId;
+
+      toast.success(`Order ${publicReference} confirmed!`);
+      router.push(`/orders/${publicReference}?confirmed=1`);
     } catch {
       toast.error('Checkout failed', {
         description: 'Please try again. No payment was taken.',

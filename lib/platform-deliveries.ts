@@ -86,7 +86,16 @@ export interface BuyerChildOrder {
 
 export interface BuyerOrderDeliveries {
   orderId: string;
+  /** Internal Parent reference; only public for multi-product checkouts. */
   orderReference: string;
+  /**
+   * The one public Order ID for this checkout:
+   *   * single distinct product  -> its platform child reference (e.g. FB-A7K92P)
+   *   * multiple distinct products -> SV Parent reference
+   * Quantity never changes this decision.
+   */
+  publicOrderReference: string;
+  isMultiProduct: boolean;
   createdAt: string;
   totalUsdCents: number;
   fulfillmentStatus: string;
@@ -129,6 +138,19 @@ const PLATFORM_LABELS: Record<DeliveryPlatform, string> = {
 
 export function platformLabel(platform: string): string {
   return PLATFORM_LABELS[platform as DeliveryPlatform] ?? 'Platform';
+}
+
+/**
+ * File names are `<childRef>-<Account Type>.xlsx`, so a hidden/archived product
+ * can still show a meaningful type name without exposing any credentials.
+ */
+export function fallbackProductTypeName(fileName: string): string {
+  const base = fileName.replace(/\.xlsx$/i, '');
+  const parts = base.split('-');
+  if (parts.length > 2 && /^[A-Z]{2}$/.test(parts[0]) && /^[A-Z0-9]{6}$/.test(parts[1])) {
+    return parts.slice(2).join(' ') || 'Delivery file';
+  }
+  return base || 'Delivery file';
 }
 
 export function childDeliveryState(status: string, filesCount: number): DeliveryState {
@@ -228,7 +250,9 @@ export function buildBuyerDeliveries(input: {
         );
         const label =
           matchingItem?.product_title_snapshot ??
-          (childItems.length === 1 ? childItems[0].product_title_snapshot : 'Delivery file');
+          (childItems.length === 1
+            ? childItems[0].product_title_snapshot
+            : fallbackProductTypeName(file.file_name));
         return mapFile(file, label, nowIso);
       });
 
@@ -248,9 +272,19 @@ export function buildBuyerDeliveries(input: {
       .filter((file) => !file.child_order_id)
       .map((file) => mapFile(file, 'Order delivery file', nowIso));
 
+    const distinctProducts = new Set(orderItems.map((item) => item.product_id)).size;
+    const isMultiProduct = distinctProducts > 1;
+    const childReference = children[0]?.reference ?? null;
+    const publicOrderReference =
+      !isMultiProduct && childReference ? childReference : order.reference;
+
     return {
       orderId: order.id,
-      orderReference: order.reference,
+      // The internal SV Parent reference is intentionally not sent to the
+      // Buyer when a single product's platform reference is the public ID.
+      orderReference: publicOrderReference,
+      publicOrderReference,
+      isMultiProduct,
       createdAt: order.created_at,
       totalUsdCents: Number(order.total_usd_cents ?? 0),
       fulfillmentStatus: order.fulfillment_status,

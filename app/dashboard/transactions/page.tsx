@@ -106,14 +106,15 @@ export default function DashboardTransactionsPage() {
                 {filtered.map((txn) => (
                   <tr key={txn.id} className="hover:bg-sv-surface-low/50">
                     <td className="px-6 py-3.5 font-mono text-xs font-semibold text-sv-primary">
-                      {txn.id}
+                      {txn.publicReference}
                     </td>
                     <td className="px-6 py-3.5">
                       <p className="font-medium text-sv-on-surface">
                         {txn.note || txn.type.replace('_', ' ')}
                       </p>
                       <p className="text-xs text-sv-on-surface-variant">
-                        {txn.type.replace('_', ' ')} · Ref {txn.reference}
+                        {txn.type.replace('_', ' ')}
+                        {txn.type !== 'order_purchase' ? ` · Ref ${txn.reference}` : ''}
                       </p>
                     </td>
                     <td className="px-6 py-3.5 text-xs text-sv-on-surface-variant tabular-nums">

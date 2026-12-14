@@ -30,6 +30,16 @@ export default function OrdersHistoryPage() {
     queryFn: listPlatformDeliveries,
     enabled: isAuthenticated,
     staleTime: 15_000,
+    // Lightweight refresh only while a platform is still working.
+    refetchInterval: (query) => {
+      const items = query.state.data;
+      const pending = items?.some((order) =>
+        order.children.some(
+          (child) => child.deliveryState === 'Pending' || child.deliveryState === 'Processing'
+        )
+      );
+      return pending ? 15_000 : false;
+    },
   });
 
   return (
@@ -122,7 +132,7 @@ export default function OrdersHistoryPage() {
                 {orders.map((order) => (
                   <tr key={order.id} className="hover:bg-sv-surface-high/40 transition-colors">
                     <td className="px-6 py-4 font-mono text-xs font-semibold text-sv-primary whitespace-nowrap">
-                      {order.transactionRef}
+                      {order.publicOrderReference}
                     </td>
                     <td className="px-6 py-4">
                       <p className="font-medium text-sv-on-surface">
@@ -155,14 +165,14 @@ export default function OrdersHistoryPage() {
                     <td className="px-6 py-4 text-right whitespace-nowrap">
                       <div className="inline-flex items-center gap-2">
                         <Button asChild size="sm" variant="outline">
-                          <Link href={`/orders/${order.id}`}>
+                          <Link href={`/orders/${order.publicOrderReference}`}>
                             <Eye className="h-3.5 w-3.5" />
                             Details
                           </Link>
                         </Button>
                         {order.deliveryFile && (
                           <DownloadFileButton
-                            orderId={order.id}
+                            orderId={order.publicOrderReference}
                             file={order.deliveryFile}
                             label="Download"
                           />

@@ -42,6 +42,11 @@ interface DbOrderItemRow {
   products: { slug: string } | { slug: string }[] | null;
 }
 
+interface DbChildOrderRow {
+  parent_order_id: string;
+  reference: string;
+}
+
 interface DbDeliveryFileRow {
   id: string;
   order_id: string;
@@ -144,8 +149,13 @@ function mapOrder(
   row: DbOrderRow,
   items: DbOrderItemRow[],
   files: DbDeliveryFileRow[],
+  children: DbChildOrderRow[] = [],
 ): Order {
   const { stage, timeline } = statusCopy(row.fulfillment_status);
+  const isMultiProduct = new Set(items.map((item) => item.product_id)).size > 1;
+  const childReference = children[0]?.reference;
+  const publicOrderReference =
+    !isMultiProduct && childReference ? childReference : row.reference;
 
   const orderItems: OrderItem[] = items.map((item) => {
     const unitPrice = item.unit_price_usd_cents / 100;
@@ -183,7 +193,9 @@ function mapOrder(
 
   return {
     id: row.id,
-    transactionRef: row.reference,
+    transactionRef: publicOrderReference,
+    publicOrderReference,
+    isMultiProduct,
     createdAt: row.created_at,
     status: stage,
     items: orderItems,
@@ -235,6 +247,40 @@ export async function checkoutCreateOrder(
   };
 }
 
+/**
+ * Public Order ID for a just-created checkout: the platform child reference
+ * when exactly one distinct product was bought, otherwise the SV Parent
+ * reference. Quantity never changes the decision.
+ */
+export async function getPublicOrderReference(orderId: string): Promise<string | null> {
+  const supabase = createSupabaseBrowserClient();
+
+  const { data: items } = await supabase
+    .from('order_items')
+    .select('product_id')
+    .eq('order_id', orderId);
+
+  const distinctProducts = new Set((items ?? []).map((item) => item.product_id as string)).size;
+
+  if (distinctProducts <= 1) {
+    const { data: children } = await supabase
+      .from('platform_child_orders')
+      .select('reference')
+      .eq('parent_order_id', orderId)
+      .order('reference', { ascending: true })
+      .limit(1);
+    if (children?.[0]?.reference) return children[0].reference as string;
+  }
+
+  const { data: order } = await supabase
+    .from('orders')
+    .select('reference')
+    .eq('id', orderId)
+    .maybeSingle();
+
+  return (order?.reference as string | undefined) ?? null;
+}
+
 const ORDER_SELECT = `
   id, reference, subtotal_usd_cents, discount_usd_cents, total_usd_cents,
   fulfillment_status, created_at,
@@ -272,29 +318,94 @@ export async function listOrders(limit = 50): Promise<Order[]> {
     filesByOrder.set(file.order_id, list);
   }
 
+  const { data: childRows } = await supabase
+    .from('platform_child_orders')
+    .select('parent_order_id, reference')
+    .in(
+      'parent_order_id',
+      rows.map((row) => row.id),
+    )
+    .order('reference', { ascending: true });
+
+  const childrenByOrder = new Map<string, DbChildOrderRow[]>();
+  for (const child of (childRows ?? []) as unknown as DbChildOrderRow[]) {
+    const list = childrenByOrder.get(child.parent_order_id) ?? [];
+    list.push(child);
+    childrenByOrder.set(child.parent_order_id, list);
+  }
+
   return rows.map((row) =>
-    mapOrder(row, row.order_items ?? [], filesByOrder.get(row.id) ?? []),
+    mapOrder(
+      row,
+      row.order_items ?? [],
+      filesByOrder.get(row.id) ?? [],
+      childrenByOrder.get(row.id) ?? [],
+    ),
   );
 }
 
-export async function getOrder(orderId: string): Promise<Order | null> {
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export async function getOrder(orderIdOrReference: string): Promise<Order | null> {
   const supabase = createSupabaseBrowserClient();
+  const ref = orderIdOrReference.trim();
+  if (!ref) return null;
+
+  // Accept an internal UUID (legacy links), the SV Parent reference, or a
+  // platform child reference (FB-/IG-/TW-/GM-).
+  let parentId: string | null = null;
+  if (UUID_PATTERN.test(ref)) {
+    parentId = ref;
+  } else {
+    const { data: parent } = await supabase
+      .from('orders')
+      .select('id')
+      .eq('reference', ref)
+      .maybeSingle();
+
+    if (parent) {
+      parentId = parent.id as string;
+    } else {
+      const { data: child } = await supabase
+        .from('platform_child_orders')
+        .select('parent_order_id')
+        .eq('reference', ref)
+        .maybeSingle();
+      parentId = (child?.parent_order_id as string | undefined) ?? null;
+    }
+  }
+
+  if (!parentId) return null;
+
   const { data, error } = await supabase
     .from('orders')
     .select(ORDER_SELECT)
-    .eq('id', orderId)
+    .eq('id', parentId)
     .maybeSingle();
 
   if (error || !data) return null;
 
   const row = data as unknown as DbOrderRow & { order_items: DbOrderItemRow[] };
 
-  const { data: fileRows } = await supabase
-    .from('private_delivery_files')
-    .select('id, order_id, storage_bucket, storage_path, file_name, size_bytes, created_at')
-    .eq('order_id', orderId);
+  const [{ data: fileRows }, { data: childRows }] = await Promise.all([
+    supabase
+      .from('private_delivery_files')
+      .select('id, order_id, storage_bucket, storage_path, file_name, size_bytes, created_at')
+      .eq('order_id', row.id),
+    supabase
+      .from('platform_child_orders')
+      .select('parent_order_id, reference')
+      .eq('parent_order_id', row.id)
+      .order('reference', { ascending: true }),
+  ]);
 
-  return mapOrder(row, row.order_items ?? [], (fileRows ?? []) as unknown as DbDeliveryFileRow[]);
+  return mapOrder(
+    row,
+    row.order_items ?? [],
+    (fileRows ?? []) as unknown as DbDeliveryFileRow[],
+    (childRows ?? []) as unknown as DbChildOrderRow[],
+  );
 }
 
 export async function createDeliverySignedUrl(

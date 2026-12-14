@@ -220,8 +220,8 @@ export default function DashboardOverviewPage() {
                 {orders.slice(0, 5).map((order) => (
                   <tr key={order.id} className="hover:bg-sv-surface-low/60 transition-colors">
                     <td className="whitespace-nowrap px-6 py-4 font-mono text-xs font-semibold text-sv-primary">
-                      <Link href={`/orders/${order.id}`} className="hover:underline">
-                        #{order.id}
+                      <Link href={`/orders/${order.publicOrderReference}`} className="hover:underline">
+                        #{order.publicOrderReference}
                       </Link>
                     </td>
                     <td className="px-6 py-4">
@@ -258,14 +258,14 @@ export default function DashboardOverviewPage() {
                     <td className="whitespace-nowrap px-6 py-4 text-right">
                       {order.deliveryFile ? (
                         <DownloadFileButton
-                          orderId={order.id}
+                          orderId={order.publicOrderReference}
                           file={order.deliveryFile}
                           label="Download .XLSX"
                           className="whitespace-nowrap"
                         />
                       ) : (
                         <Button asChild variant="outline" size="sm">
-                          <Link href={`/orders/${order.id}`}>Track</Link>
+                          <Link href={`/orders/${order.publicOrderReference}`}>Track</Link>
                         </Button>
                       )}
                     </td>

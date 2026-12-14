@@ -4,6 +4,7 @@ import {
   buildBuyerDeliveries,
   childDeliveryState,
   fetchWithFreshSignedUrl,
+  fallbackProductTypeName,
   fileState,
   isFileAccessAuthorized,
   isFileDownloadable,
@@ -38,7 +39,7 @@ function item(overrides: Partial<RawOrderItemRow>): RawOrderItemRow {
   };
 }
 
-function child(overrides: Partial<RawChildOrderRow>): RawChildOrderRow {
+function child(overrides: Partial<RawChildOrderRow> = {}): RawChildOrderRow {
   return {
     id: 'child-fb',
     parent_order_id: 'order-1',
@@ -174,6 +175,63 @@ test('FB + IG + TW child orders in one parent stay independent', () => {
   assert.equal(parent.children[2].files.length, 0);
 });
 
+test('single distinct product uses the platform reference regardless of quantity', () => {
+  const deliveries = buildBuyerDeliveries({
+    orders: [order()],
+    items: [item({ id: 'i1', product_id: 'p1', quantity: 100 })],
+    children: [child({ delivery_status: 'delivered' })],
+    files: [file({ id: 'f1', delivery_type_id: 'type-a' })],
+    products: [{ id: 'p1', delivery_type_id: 'type-a' }],
+    nowIso: NOW,
+  });
+
+  assert.equal(deliveries[0].isMultiProduct, false);
+  assert.equal(deliveries[0].publicOrderReference, 'FB-A7K92P');
+});
+
+test('two distinct products require the SV Parent reference even on one platform', () => {
+  const deliveries = buildBuyerDeliveries({
+    orders: [order()],
+    items: [
+      item({ id: 'i1', product_id: 'p1' }),
+      item({ id: 'i2', product_id: 'p2', product_title_snapshot: 'ID + BM' }),
+    ],
+    children: [child()],
+    files: [],
+    products: [
+      { id: 'p1', delivery_type_id: 'type-a' },
+      { id: 'p2', delivery_type_id: 'type-b' },
+    ],
+    nowIso: NOW,
+  });
+
+  assert.equal(deliveries[0].isMultiProduct, true);
+  assert.equal(deliveries[0].publicOrderReference, 'SV-PARENT01');
+});
+
+test('FB + IG stays multi-product with one SV Parent and separate child references', () => {
+  const deliveries = buildBuyerDeliveries({
+    orders: [order()],
+    items: [
+      item({ id: 'i1', product_id: 'p1' }),
+      item({ id: 'i2', product_id: 'p2', child_order_id: 'child-ig' }),
+    ],
+    children: [child(), child({ id: 'child-ig', platform: 'instagram', reference: 'IG-B4M82Q' })],
+    files: [],
+    products: [
+      { id: 'p1', delivery_type_id: 'type-a' },
+      { id: 'p2', delivery_type_id: 'type-b' },
+    ],
+    nowIso: NOW,
+  });
+
+  assert.equal(deliveries[0].publicOrderReference, 'SV-PARENT01');
+  assert.deepEqual(
+    deliveries[0].children.map((c) => c.reference),
+    ['FB-A7K92P', 'IG-B4M82Q']
+  );
+});
+
 test('every file is listed under its own platform child', () => {
   const deliveries = buildBuyerDeliveries({
     orders: [order()],
@@ -210,6 +268,12 @@ test('every file is listed under its own platform child', () => {
   const byChild = new Map(parent.children.map((c) => [c.id, c.files.map((f) => f.id)]));
   assert.deepEqual(byChild.get('child-fb'), ['f1']);
   assert.deepEqual(byChild.get('child-tw'), ['f2']);
+});
+
+test('a hidden product still gets a readable Account Type name from the file name', () => {
+  assert.equal(fallbackProductTypeName('FB-A7K92P-ID-BM.xlsx'), 'ID BM');
+  assert.equal(fallbackProductTypeName('IG-B4M82Q-Instagram.xlsx'), 'Instagram');
+  assert.equal(fallbackProductTypeName('delivery.xlsx'), 'delivery');
 });
 
 test('file availability honours revocation and expiry', () => {

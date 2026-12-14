@@ -76,7 +76,12 @@ function OrderDetailContent() {
     );
   }
 
-  const orderDownloads = downloadLogs.filter((d) => d.orderId === order.id);
+  const orderDownloads = downloadLogs.filter(
+    (d) =>
+      d.orderId === order.id ||
+      d.orderId === order.transactionRef ||
+      d.orderId === order.publicOrderReference,
+  );
   const platformDelivery = deliveries.find((delivery) => delivery.orderId === order.id);
   const hasPlatformChildren = (platformDelivery?.children.length ?? 0) > 0;
 
@@ -88,7 +93,7 @@ function OrderDetailContent() {
           Orders
         </Link>
         <ChevronRight className="h-3.5 w-3.5" />
-        <span className="font-mono font-semibold text-sv-primary">#{order.id}</span>
+        <span className="font-mono font-semibold text-sv-primary">#{order.publicOrderReference}</span>
       </div>
 
       {isConfirmed && (
@@ -97,7 +102,7 @@ function OrderDetailContent() {
             <CheckCircle2 className="mt-0.5 h-5 w-5 text-sv-secondary shrink-0" />
             <div>
               <h2 className="font-display text-base font-bold text-sv-secondary">
-                Order #{order.id} Confirmed
+                Order #{order.publicOrderReference} Confirmed
               </h2>
               <p className="mt-0.5 text-xs text-sv-on-surface">
                 USD wallet payment recorded ({formatUsd(order.total)}). Your order summary and
@@ -107,7 +112,7 @@ function OrderDetailContent() {
           </div>
           {order.deliveryFile && !hasPlatformChildren && (
             <DownloadFileButton
-              orderId={order.id}
+              orderId={order.publicOrderReference}
               file={order.deliveryFile}
               label="Download File"
             />
@@ -119,11 +124,11 @@ function OrderDetailContent() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <h1 className="font-display text-3xl font-bold text-sv-on-surface">
-            Order <span className="font-mono text-sv-primary">#{order.id}</span>
+            {order.isMultiProduct ? 'Parent Order' : 'Order'}{' '}
+            <span className="font-mono text-sv-primary">#{order.publicOrderReference}</span>
           </h1>
           <p className="mt-1 text-sm text-sv-on-surface-variant tabular-nums">
-            Placed {new Date(order.createdAt).toLocaleString()} · Transaction Ref:{' '}
-            <span className="font-mono text-sv-on-surface">{order.transactionRef}</span>
+            Placed {new Date(order.createdAt).toLocaleString()}
           </p>
         </div>
         <Button asChild variant="outline" size="sm">
@@ -270,7 +275,7 @@ function OrderDetailContent() {
                   </div>
                 </div>
                 <DownloadFileButton
-                  orderId={order.id}
+                  orderId={order.publicOrderReference}
                   file={order.deliveryFile}
                   label="Download File (.xlsx)"
                   className="w-full"

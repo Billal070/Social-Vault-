@@ -89,7 +89,7 @@ export default function DashboardOrdersPage() {
                 {filtered.map((order) => (
                   <tr key={order.id} className="hover:bg-sv-surface-low/60">
                     <td className="px-6 py-4 font-mono text-xs font-semibold text-sv-primary">
-                      #{order.id}
+                      #{order.publicOrderReference}
                     </td>
                     <td className="px-6 py-4">
                       <p className="font-semibold text-sv-on-surface">
@@ -120,13 +120,13 @@ export default function DashboardOrdersPage() {
                       <div className="inline-flex items-center gap-2">
                         {order.deliveryFile && (
                           <DownloadFileButton
-                            orderId={order.id}
+                            orderId={order.publicOrderReference}
                             file={order.deliveryFile}
                             label="Download"
                           />
                         )}
                         <Button asChild variant="outline" size="sm">
-                          <Link href={`/orders/${order.id}`}>
+                          <Link href={`/orders/${order.publicOrderReference}`}>
                             <Eye className="h-3.5 w-3.5" />
                             Details
                           </Link>

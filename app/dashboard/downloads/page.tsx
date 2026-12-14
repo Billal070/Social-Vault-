@@ -24,6 +24,15 @@ export default function DashboardDownloadsPage() {
     queryFn: listPlatformDeliveries,
     enabled: isAuthenticated,
     staleTime: 15_000,
+    refetchInterval: (query) => {
+      const items = query.state.data;
+      const pending = items?.some((order) =>
+        order.children.some(
+          (child) => child.deliveryState === 'Pending' || child.deliveryState === 'Processing'
+        )
+      );
+      return pending ? 15_000 : false;
+    },
   });
 
   return (

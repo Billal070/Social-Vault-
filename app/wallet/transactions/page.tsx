@@ -52,7 +52,7 @@ export default function WalletTransactionsPage() {
       const q = query.trim().toLowerCase();
       return (
         txn.note.toLowerCase().includes(q) ||
-        txn.id.toLowerCase().includes(q) ||
+        txn.publicReference.toLowerCase().includes(q) ||
         txn.reference.toLowerCase().includes(q)
       );
     }
@@ -140,15 +140,17 @@ export default function WalletTransactionsPage() {
                 {filtered.map((txn) => (
                   <tr key={txn.id} className="hover:bg-sv-surface-high/40 transition-colors">
                     <td className="px-6 py-4 font-mono text-xs font-semibold text-sv-primary whitespace-nowrap">
-                      {txn.id.slice(0, 8).toUpperCase()}
+                      {txn.publicReference}
                     </td>
                     <td className="px-6 py-4">
                       <p className="font-medium text-sv-on-surface">
                         {txn.note || typeLabel(txn.type)}
                       </p>
-                      <p className="font-mono text-[11px] text-sv-on-surface-variant">
-                        Ref: {txn.reference}
-                      </p>
+                      {txn.type !== 'order_purchase' && (
+                        <p className="font-mono text-[11px] text-sv-on-surface-variant">
+                          Ref: {txn.reference}
+                        </p>
+                      )}
                     </td>
                     <td className="px-6 py-4 text-xs text-sv-on-surface-variant">
                       {typeLabel(txn.type)}
