@@ -32,11 +32,20 @@ export interface SupportTicketSummary {
   updatedAt: string;
 }
 
+export interface TicketAttachment {
+  id: string;
+  fileName: string;
+  sizeBytes: number;
+  mimeType: string;
+  createdAt: string;
+}
+
 export interface TicketMessage {
   id: string;
   senderRole: 'buyer' | 'owner';
   body: string;
   createdAt: string;
+  attachments: TicketAttachment[];
 }
 
 export interface NewTicketInput {
@@ -45,6 +54,8 @@ export interface NewTicketInput {
   priority: TicketPriority;
   orderId?: string | null;
   relatedTicketId?: string | null;
+  files?: File[];
+  requestId?: string;
 }
 
 export const TICKET_STATUS_LABELS: Record<TicketStatus, string> = {
@@ -98,18 +109,48 @@ export async function listTicketMessages(ticketId: string): Promise<TicketMessag
   const supabase = createSupabaseBrowserClient();
   const { data, error } = await supabase
     .from('ticket_messages')
-    .select('id, sender_role, body, created_at')
+    .select(
+      'id, sender_role, body, created_at, ticket_attachments(id, original_filename, file_size_bytes, mime_type, created_at)',
+    )
     .eq('ticket_id', ticketId)
     .order('created_at', { ascending: true });
 
   if (error || !data) return [];
 
-  return data.map((row) => ({
-    id: row.id as string,
-    senderRole: row.sender_role as 'buyer' | 'owner',
-    body: row.body as string,
-    createdAt: row.created_at as string,
-  }));
+  return data.map((row) => {
+    const attachments = Array.isArray(row.ticket_attachments) ? row.ticket_attachments : [];
+    return {
+      id: row.id as string,
+      senderRole: row.sender_role as 'buyer' | 'owner',
+      body: row.body as string,
+      createdAt: row.created_at as string,
+      attachments: attachments.map((attachment) => ({
+        id: (attachment as { id: string }).id,
+        fileName: (attachment as { original_filename: string }).original_filename,
+        sizeBytes: Number((attachment as { file_size_bytes: number }).file_size_bytes),
+        mimeType: (attachment as { mime_type: string }).mime_type,
+        createdAt: (attachment as { created_at: string }).created_at,
+      })),
+    };
+  });
+}
+
+export async function downloadTicketAttachment(
+  attachmentId: string,
+): Promise<{ signedUrl: string; fileName: string } | null> {
+  const response = await fetch(
+    `/api/support/attachments/${encodeURIComponent(attachmentId)}/download`,
+    { method: 'POST', cache: 'no-store' },
+  );
+  if (!response.ok) return null;
+  const json = (await response.json().catch(() => ({}))) as {
+    data?: { signedUrl?: string; fileName?: string };
+  };
+  if (!json.data?.signedUrl) return null;
+  return {
+    signedUrl: json.data.signedUrl,
+    fileName: json.data.fileName ?? 'attachment',
+  };
 }
 
 export async function createSupportTicket(
@@ -122,34 +163,51 @@ export async function createSupportTicket(
     return { ok: false, message: 'Describe your issue in at least 10 characters.' };
   }
 
-  const supabase = createSupabaseBrowserClient();
-  const { data, error } = await supabase.rpc('buyer_create_support_ticket', {
-    p_subject: subject,
-    p_message: message,
-    p_priority: input.priority,
-    p_order_id: input.orderId || null,
-    p_related_ticket_id: input.relatedTicketId || null,
-  });
+  const form = new FormData();
+  form.set('subject', subject);
+  form.set('message', message);
+  form.set('priority', input.priority);
+  if (input.orderId) form.set('orderId', input.orderId);
+  if (input.relatedTicketId) form.set('relatedTicketId', input.relatedTicketId);
+  if (input.requestId) form.set('requestId', input.requestId);
+  for (const file of input.files ?? []) form.append('files', file);
 
-  if (error || !data) {
-    return { ok: false, message: error?.message ?? 'Ticket could not be created.' };
+  const response = await fetch('/api/support/tickets', { method: 'POST', body: form });
+  const json = (await response.json().catch(() => ({}))) as {
+    data?: { ticketId?: string };
+    message?: string;
+  };
+
+  if (!response.ok || !json.data?.ticketId) {
+    return { ok: false, message: json.message ?? 'Ticket could not be created.' };
   }
-  return { ok: true, ticketId: String(data) };
+  return { ok: true, ticketId: json.data.ticketId };
 }
 
 export async function replyToTicket(
   ticketId: string,
   body: string,
+  options: { files?: File[]; requestId?: string } = {},
 ): Promise<{ ok: true } | { ok: false; message: string }> {
-  if (!body.trim()) return { ok: false, message: 'Reply cannot be empty.' };
+  const files = options.files ?? [];
+  if (!body.trim() && files.length === 0) {
+    return { ok: false, message: 'Write a message or attach a file.' };
+  }
 
-  const supabase = createSupabaseBrowserClient();
-  const { error } = await supabase.rpc('buyer_reply_support_ticket', {
-    p_ticket_id: ticketId,
-    p_body: body.trim(),
-  });
+  const form = new FormData();
+  form.set('body', body.trim());
+  if (options.requestId) form.set('requestId', options.requestId);
+  for (const file of files) form.append('files', file);
 
-  if (error) return { ok: false, message: error.message };
+  const response = await fetch(
+    `/api/support/tickets/${encodeURIComponent(ticketId)}/messages`,
+    { method: 'POST', body: form },
+  );
+  const json = (await response.json().catch(() => ({}))) as { message?: string };
+
+  if (!response.ok) {
+    return { ok: false, message: json.message ?? 'Reply could not be sent.' };
+  }
   return { ok: true };
 }
 

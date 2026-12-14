@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, Info, MessageSquare, Plus, Send } from 'lucide-react';
+import { CheckCircle2, Info, MessageSquare, Paperclip, Plus, Send, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useVaultStore } from '@/store/use-vault-store';
 import { useMounted } from '@/hooks/use-mounted';
@@ -12,12 +12,18 @@ import {
   TICKET_STATUS_LABELS,
   closeTicket,
   createSupportTicket,
+  downloadTicketAttachment,
   isTerminalTicketStatus,
   listMyTickets,
   listTicketMessages,
   replyToTicket,
   type TicketPriority,
 } from '@/services/support-service';
+import {
+  SUPPORT_ATTACHMENT_EXTENSIONS,
+  SUPPORT_ATTACHMENT_LIMITS,
+  validateAttachmentBatch,
+} from '@/lib/support-attachments';
 import { DashboardShell } from '@/components/dashboard/dashboard-shell';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -30,6 +36,26 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+
+const ACCEPT_ATTACHMENTS = SUPPORT_ATTACHMENT_EXTENSIONS.map((ext) => `.${ext}`).join(',');
+
+function formatBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+  const mb = bytes / (1024 * 1024);
+  if (mb >= 1) return `${mb.toFixed(2)} MB`;
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
+function mergeFiles(
+  current: File[],
+  incoming: FileList | null
+): { files: File[]; error: string | null } {
+  const next = [...current, ...Array.from(incoming ?? [])];
+  const error = validateAttachmentBatch(
+    next.map((file) => ({ name: file.name, size: file.size, type: file.type }))
+  );
+  return error ? { files: current, error } : { files: next, error: null };
+}
 
 const STATUS_STYLES: Record<string, string> = {
   open: 'border-sv-primary/35 bg-sv-primary-container/15 text-sv-primary',
@@ -57,6 +83,15 @@ export default function DashboardSupportPage() {
   const [relatedOrderId, setRelatedOrderId] = useState('');
   const [relatedTicketId, setRelatedTicketId] = useState('');
   const [message, setMessage] = useState('');
+
+  const [newTicketFiles, setNewTicketFiles] = useState<File[]>([]);
+  const [composerFiles, setComposerFiles] = useState<File[]>([]);
+  const [attachmentError, setAttachmentError] = useState<string | null>(null);
+  const [composerError, setComposerError] = useState<string | null>(null);
+  const newTicketInputRef = useRef<HTMLInputElement>(null);
+  const composerInputRef = useRef<HTMLInputElement>(null);
+  const newTicketRequestId = useRef<string | null>(null);
+  const replyRequestId = useRef<string | null>(null);
 
   const ticketsQuery = useQuery({
     queryKey: ['buyer-support-tickets'],
@@ -103,24 +138,32 @@ export default function DashboardSupportPage() {
     event.preventDefault();
     if (!signedIn || submitting) return;
     setSubmitting(true);
+    const requestId =
+      newTicketRequestId.current ?? (newTicketRequestId.current = crypto.randomUUID());
+
     const res = await createSupportTicket({
       subject,
       message,
       priority,
       orderId: relatedOrderId || null,
       relatedTicketId: relatedTicketId || null,
+      files: newTicketFiles,
+      requestId,
     });
     setSubmitting(false);
     if (!res.ok) {
       toast.error('Ticket could not be created', { description: res.message });
       return;
     }
+    newTicketRequestId.current = null;
     setSelectedId(res.ticketId);
     setSubject('');
     setPriority('normal');
     setRelatedOrderId('');
     setRelatedTicketId('');
     setMessage('');
+    setNewTicketFiles([]);
+    setAttachmentError(null);
     setDialogOpen(false);
     await refreshTicket(res.ticketId);
     toast.success('Support ticket created');
@@ -128,16 +171,45 @@ export default function DashboardSupportPage() {
 
   const handleReply = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!activeTicket || activeIsTerminal || !replyBody.trim() || submitting) return;
+    if (
+      !activeTicket ||
+      activeIsTerminal ||
+      (!replyBody.trim() && composerFiles.length === 0) ||
+      submitting
+    )
+      return;
     setSubmitting(true);
-    const res = await replyToTicket(activeTicket.id, replyBody);
+    const requestId =
+      replyRequestId.current ?? (replyRequestId.current = crypto.randomUUID());
+    const res = await replyToTicket(activeTicket.id, replyBody, {
+      files: composerFiles,
+      requestId,
+    });
     setSubmitting(false);
     if (!res.ok) {
       toast.error('Reply could not be sent', { description: res.message });
       return;
     }
+    replyRequestId.current = null;
     setReplyBody('');
+    setComposerFiles([]);
+    setComposerError(null);
     await refreshTicket(activeTicket.id);
+  };
+
+  const handleDownloadAttachment = async (attachmentId: string) => {
+    const file = await downloadTicketAttachment(attachmentId);
+    if (!file) {
+      toast.error('This attachment could not be downloaded right now.');
+      return;
+    }
+    const link = document.createElement('a');
+    link.href = file.signedUrl;
+    link.download = file.fileName;
+    link.rel = 'noopener';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
   };
 
   const handleClose = async () => {
@@ -248,12 +320,74 @@ export default function DashboardSupportPage() {
                 />
               </div>
 
+              <div className="space-y-2">
+                <Label>Attachments (optional)</Label>
+                <input
+                  ref={newTicketInputRef}
+                  type="file"
+                  multiple
+                  accept={ACCEPT_ATTACHMENTS}
+                  className="hidden"
+                  onChange={(event) => {
+                    const merged = mergeFiles(newTicketFiles, event.target.files);
+                    setNewTicketFiles(merged.files);
+                    setAttachmentError(merged.error);
+                    event.target.value = '';
+                  }}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => newTicketInputRef.current?.click()}
+                >
+                  <Paperclip className="h-3.5 w-3.5" />
+                  Add files
+                </Button>
+                <p className="text-[11px] text-sv-on-surface-variant">
+                  Screenshots and documents: PNG, JPG, WEBP, PDF, TXT, DOCX, XLSX, XLS, CSV.
+                  Up to {SUPPORT_ATTACHMENT_LIMITS.maxFilesForNewTicket} files, 10 MB each.
+                </p>
+
+                {newTicketFiles.length > 0 && (
+                  <ul className="space-y-1.5">
+                    {newTicketFiles.map((file, index) => (
+                      <li
+                        key={`${file.name}-${index}`}
+                        className="flex items-center justify-between gap-2 rounded-lg border border-sv-outline-variant bg-sv-surface-low px-3 py-2 text-xs"
+                      >
+                        <span className="min-w-0 truncate font-mono text-sv-on-surface">
+                          {file.name}{' '}
+                          <span className="text-sv-on-surface-variant">
+                            · {formatBytes(file.size)}
+                          </span>
+                        </span>
+                        <button
+                          type="button"
+                          aria-label={`Remove ${file.name}`}
+                          className="shrink-0 text-sv-on-surface-variant hover:text-sv-error"
+                          onClick={() =>
+                            setNewTicketFiles((current) =>
+                              current.filter((_, fileIndex) => fileIndex !== index)
+                            )
+                          }
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                {attachmentError && <p className="text-xs text-sv-error">{attachmentError}</p>}
+              </div>
+
               <div className="flex justify-end gap-2 pt-2">
                 <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
                   Cancel
                 </Button>
                 <Button type="submit" disabled={submitting}>
-                  {submitting ? 'Submitting…' : 'Submit Ticket'}
+                  {submitting ? 'Uploading…' : 'Submit Ticket'}
                 </Button>
               </div>
             </form>
@@ -384,9 +518,38 @@ export default function DashboardSupportPage() {
                             {new Date(msg.createdAt).toLocaleString()}
                           </span>
                         </div>
-                        <p className="mt-2 whitespace-pre-wrap leading-relaxed text-sv-on-surface">
-                          {msg.body}
-                        </p>
+                        {msg.body && (
+                          <p className="mt-2 whitespace-pre-wrap leading-relaxed text-sv-on-surface">
+                            {msg.body}
+                          </p>
+                        )}
+
+                        {msg.attachments.length > 0 && (
+                          <ul className="mt-2 space-y-1.5">
+                            {msg.attachments.map((attachment) => (
+                              <li
+                                key={attachment.id}
+                                className="flex items-center justify-between gap-2 rounded-md border border-sv-outline-variant bg-sv-surface-lowest px-2.5 py-1.5"
+                              >
+                                <span className="min-w-0 truncate font-mono text-[11px] text-sv-on-surface">
+                                  {attachment.fileName}{' '}
+                                  <span className="text-sv-on-surface-variant">
+                                    · {formatBytes(attachment.sizeBytes)}
+                                  </span>
+                                </span>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  className="h-6 shrink-0 px-2 text-[11px]"
+                                  onClick={() => handleDownloadAttachment(attachment.id)}
+                                >
+                                  Download
+                                </Button>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
                       </div>
                     ))
                   )}
@@ -414,19 +577,80 @@ export default function DashboardSupportPage() {
                 ) : (
                   <form
                     onSubmit={handleReply}
-                    className="space-y-3 border-t border-sv-outline-variant p-4"
+                    className="space-y-2.5 border-t border-sv-outline-variant p-4"
                   >
-                    <textarea
-                      rows={2}
-                      value={replyBody}
-                      onChange={(e) => setReplyBody(e.target.value)}
-                      placeholder="Write a reply to Social Vault Support..."
-                      className="w-full rounded-lg border border-sv-outline-variant bg-sv-surface-lowest p-3 text-sm text-sv-on-surface placeholder:text-sv-outline focus:border-sv-primary focus:outline-none"
+                    <input
+                      ref={composerInputRef}
+                      type="file"
+                      multiple
+                      accept={ACCEPT_ATTACHMENTS}
+                      className="hidden"
+                      onChange={(event) => {
+                        const merged = mergeFiles(composerFiles, event.target.files);
+                        setComposerFiles(merged.files);
+                        setComposerError(merged.error);
+                        event.target.value = '';
+                      }}
                     />
-                    <div className="flex justify-end">
-                      <Button type="submit" size="sm" disabled={!replyBody.trim() || submitting}>
+
+                    {composerFiles.length > 0 && (
+                      <ul className="flex flex-wrap gap-1.5">
+                        {composerFiles.map((file, index) => (
+                          <li
+                            key={`${file.name}-${index}`}
+                            className="flex max-w-full items-center gap-1.5 rounded-md border border-sv-outline-variant bg-sv-surface-low px-2 py-1 text-[11px]"
+                          >
+                            <span className="max-w-[180px] truncate font-mono text-sv-on-surface">
+                              {file.name}
+                            </span>
+                            <span className="shrink-0 text-sv-on-surface-variant">
+                              {formatBytes(file.size)}
+                            </span>
+                            <button
+                              type="button"
+                              aria-label={`Remove ${file.name}`}
+                              className="shrink-0 text-sv-on-surface-variant hover:text-sv-error"
+                              onClick={() =>
+                                setComposerFiles((current) =>
+                                  current.filter((_, fileIndex) => fileIndex !== index)
+                                )
+                              }
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
+                    {composerError && <p className="text-xs text-sv-error">{composerError}</p>}
+
+                    <div className="flex items-end gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        aria-label="Attach files"
+                        className="h-10 w-10 shrink-0 rounded-full"
+                        onClick={() => composerInputRef.current?.click()}
+                      >
+                        <Plus className="h-4 w-4" />
+                      </Button>
+                      <textarea
+                        rows={2}
+                        value={replyBody}
+                        onChange={(e) => setReplyBody(e.target.value)}
+                        placeholder="Write a reply to Social Vault Support..."
+                        className="min-w-0 flex-1 rounded-lg border border-sv-outline-variant bg-sv-surface-lowest p-3 text-sm text-sv-on-surface placeholder:text-sv-outline focus:border-sv-primary focus:outline-none"
+                      />
+                      <Button
+                        type="submit"
+                        size="sm"
+                        className="h-10 shrink-0"
+                        disabled={(!replyBody.trim() && composerFiles.length === 0) || submitting}
+                      >
                         <Send className="h-3.5 w-3.5" />
-                        Send Reply
+                        {submitting ? 'Sending…' : 'Send'}
                       </Button>
                     </div>
                   </form>
