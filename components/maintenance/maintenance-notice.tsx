@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Clock, RefreshCw, Shield } from 'lucide-react';
+import { Clock, RefreshCw } from 'lucide-react';
 import { DEFAULT_MAINTENANCE, fetchMaintenanceConfig } from '@/lib/maintenance';
 
 /**
@@ -26,9 +26,15 @@ export function MaintenanceNotice() {
       className="fixed inset-0 z-[100] flex min-h-screen flex-col items-center justify-center overflow-y-auto bg-sv-surface px-6 py-16 text-center"
     >
       <div className="flex items-center gap-2.5 text-sv-on-surface">
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sv-primary-container text-sv-on-primary-container shadow-sv-sm">
-          <Shield className="h-5 w-5 stroke-[2.4]" />
-        </span>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/brand/logo.webp"
+          alt=""
+          width={40}
+          height={40}
+          fetchPriority="high"
+          className="h-10 w-10 shrink-0 rounded-xl object-contain"
+        />
         <span className="font-display text-xl font-bold tracking-tight">Social Vault</span>
       </div>
 

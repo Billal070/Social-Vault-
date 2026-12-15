@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
@@ -20,7 +20,6 @@ import {
   Plus,
   Search,
   Settings,
-  Shield,
   ShoppingCart,
   Sun,
   User,
@@ -73,9 +72,34 @@ export function Header() {
 
   const mounted = useMounted();
   const [searchTerm, setSearchTerm] = useState('');
-  const [searchFocused, setSearchFocused] = useState(false);
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const [notifOpen, setNotifOpen] = useState(false);
+  // Path-scoped so navigation closes them without a setState-in-effect.
+  const [searchFocusState, setSearchFocusState] = useState<{
+    focused: boolean;
+    path: string;
+  }>({ focused: false, path: '' });
+  const searchFocused = searchFocusState.focused && searchFocusState.path === pathname;
+  const setSearchFocused = useCallback(
+    (focused: boolean) => setSearchFocusState({ focused, path: pathname }),
+    [pathname]
+  );
+  const [mobileNavState, setMobileNavState] = useState<{ open: boolean; path: string }>({
+    open: false,
+    path: '',
+  });
+  const mobileNavOpen = mobileNavState.open && mobileNavState.path === pathname;
+  const setMobileNavOpen = useCallback(
+    (open: boolean) => setMobileNavState({ open, path: pathname }),
+    [pathname]
+  );
+  const [notifPanel, setNotifPanel] = useState<{ open: boolean; path: string }>({
+    open: false,
+    path: '',
+  });
+  const notifOpen = notifPanel.open && notifPanel.path === pathname;
+  const setNotifOpen = useCallback(
+    (open: boolean) => setNotifPanel({ open, path: pathname }),
+    [pathname]
+  );
   const [notifLimit, setNotifLimit] = useState(10);
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const notifContainerRef = useRef<HTMLDivElement>(null);
@@ -105,13 +129,7 @@ export function Header() {
     };
     document.addEventListener('mousedown', onClickOutside);
     return () => document.removeEventListener('mousedown', onClickOutside);
-  }, []);
-
-  useEffect(() => {
-    setMobileNavOpen(false);
-    setSearchFocused(false);
-    setNotifOpen(false);
-  }, [pathname]);
+  }, [setNotifOpen, setSearchFocused]);
 
   const { data: suggestions = [] } = useQuery({
     queryKey: ['search-suggestions', searchTerm],
@@ -173,9 +191,16 @@ export function Header() {
           href="/"
           className="flex shrink-0 items-center gap-2.5 text-sv-on-surface transition-opacity hover:opacity-90"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sv-primary-container text-sv-on-primary-container shadow-sv-sm">
-            <Shield className="h-4 w-4 stroke-[2.4]" />
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/logo.webp"
+            alt=""
+            width={36}
+            height={36}
+            fetchPriority="high"
+            decoding="async"
+            className="h-9 w-9 shrink-0 rounded-xl object-contain"
+          />
           <span className="font-display text-lg font-bold tracking-tight whitespace-nowrap">
             {t('brand')}
           </span>
@@ -366,7 +391,7 @@ export function Header() {
                 type="button"
                 aria-label={`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ''}`}
                 aria-expanded={notifOpen}
-                onClick={() => setNotifOpen((open) => !open)}
+                onClick={() => setNotifOpen(!notifOpen)}
                 className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl text-sv-on-surface-variant transition-colors hover:bg-sv-surface-high hover:text-sv-on-surface cursor-pointer"
               >
                 <Bell className="h-4 w-4" />

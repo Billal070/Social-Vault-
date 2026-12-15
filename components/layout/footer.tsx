@@ -2,7 +2,6 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Shield } from 'lucide-react';
 import { useT } from '@/hooks/use-t';
 
 export function Footer() {
@@ -13,9 +12,16 @@ export function Footer() {
       <div className="sv-shell grid grid-cols-1 gap-8 py-14 md:grid-cols-2 lg:grid-cols-5">
         <div className="space-y-3 lg:col-span-2">
           <Link href="/" className="inline-flex items-center gap-2.5 text-sv-on-surface">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-sv-primary-container text-sv-on-primary-container">
-              <Shield className="h-4 w-4 stroke-[2.2]" />
-            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/logo.webp"
+              alt=""
+              width={28}
+              height={28}
+              loading="lazy"
+              decoding="async"
+              className="h-7 w-7 shrink-0 rounded-lg object-contain"
+            />
             <span className="font-display text-lg font-bold tracking-tight">Social Vault</span>
           </Link>
           <p className="max-w-md text-sm text-sv-on-surface-variant leading-relaxed">
