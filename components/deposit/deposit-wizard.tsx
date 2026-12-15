@@ -222,10 +222,12 @@ function CopyButton({
 
 function MethodCard({
   method,
+  effectiveMinUsd,
   selected,
   onSelect,
 }: {
   method: PublicDepositMethod;
+  effectiveMinUsd: number;
   selected: boolean;
   onSelect: () => void;
 }) {
@@ -281,25 +283,6 @@ function MethodCard({
         </span>
       </span>
 
-      <span className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]">
-        <span className="font-semibold tabular-nums text-sv-on-surface">
-          1 {method.asset} = ${formatCoinRate(method.activeRateUsd)}
-        </span>
-        <span
-          className={cn(
-            'rounded border px-1.5 py-0.5 text-[10px] font-semibold',
-            method.rateSource === 'live'
-              ? 'border-sv-secondary/40 bg-sv-secondary/10 text-sv-secondary'
-              : 'border-sv-outline-variant bg-sv-surface-container text-sv-on-surface-variant',
-          )}
-        >
-          {method.rateSource === 'live' ? 'Live rate' : 'Fixed rate'}
-        </span>
-        {rateUnavailable && (
-          <span className="text-sv-tertiary">Live rate unavailable - try again later</span>
-        )}
-      </span>
-
       <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-sv-on-surface-variant">
         {processing && (
           <span className="inline-flex items-center gap-1 font-medium text-sv-secondary">
@@ -308,7 +291,10 @@ function MethodCard({
           </span>
         )}
         {feeLabel && <span className="font-medium text-sv-on-surface">{feeLabel}</span>}
-        <span>Min {formatUsd(method.minUsd)}</span>
+        <span>Min {formatUsd(effectiveMinUsd)}</span>
+        {rateUnavailable && (
+          <span className="font-medium text-sv-on-surface-variant">Temporarily unavailable</span>
+        )}
       </span>
     </button>
   );
@@ -473,7 +459,8 @@ export function DepositWizard({
   const configQuery = useQuery({
     queryKey: ['public-deposit-config'],
     queryFn: getPublicDepositConfig,
-    staleTime: 60_000,
+    staleTime: 15_000,
+    refetchOnWindowFocus: true,
     retry: 1,
   });
   const config = configQuery.data ?? null;
@@ -481,8 +468,7 @@ export function DepositWizard({
   const selectedMethod: PublicDepositMethod | null =
     methods.find((method) => method.id === selectedMethodId) ?? null;
 
-  const rate = selectedMethod?.activeRateUsd ?? 0;
-  const rateAvailable = rate > 0;
+  const rateAvailable = (selectedMethod?.activeRateUsd ?? 0) > 0;
   const minAmount = Math.max(config?.minUsd ?? 0, selectedMethod?.minUsd ?? 0);
   const maxAmount = Math.min(
     config?.maxUsd ?? Number.POSITIVE_INFINITY,
@@ -505,7 +491,6 @@ export function DepositWizard({
       ? computeDepositFeeUsd(selectedMethod, amountNumber)
       : 0;
   const previewTotal = amountValid ? amountNumber + previewFee : 0;
-  const previewUsdt = rateAvailable ? previewTotal / rate : 0;
 
   const secondsLeft =
     quoteDeadline === null ? 0 : Math.max(0, Math.ceil((quoteDeadline - now) / 1000));
@@ -749,6 +734,7 @@ export function DepositWizard({
                     <MethodCard
                       key={method.id}
                       method={method}
+                      effectiveMinUsd={Math.max(config?.minUsd ?? 0, method.minUsd)}
                       selected={selectedMethodId === method.id}
                       onSelect={() => {
                         setSelectedMethodId(method.id);
@@ -816,41 +802,27 @@ export function DepositWizard({
                   )}
                 </div>
 
-                {selectedMethod && amountValid && (
+                {selectedMethod && amountValid && previewFee > 0 && (
                   <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-low p-4">
-                    <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
-                      <div>
-                        <p className="text-sv-on-surface-variant">Rate</p>
-                        <p className="mt-0.5 font-semibold tabular-nums text-sv-on-surface">
-                          1 {selectedMethod.asset} = ${formatCoinRate(rate)}
-                        </p>
-                      </div>
+                    <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-3">
                       <div>
                         <p className="text-sv-on-surface-variant">Deposit</p>
                         <p className="mt-0.5 font-semibold tabular-nums text-sv-on-surface">
                           {formatUsd(amountNumber)}
                         </p>
                       </div>
-                      {previewFee > 0 && (
-                        <div>
-                          <p className="text-sv-on-surface-variant">Fee</p>
-                          <p className="mt-0.5 font-semibold tabular-nums text-sv-on-surface">
-                            {formatUsd(previewFee)}
-                          </p>
-                        </div>
-                      )}
                       <div>
-                        <p className="text-sv-on-surface-variant">You pay</p>
-                        <p className="mt-0.5 font-semibold tabular-nums text-sv-secondary">
-                          {formatUsdt(previewUsdt)} {selectedMethod.asset}
+                        <p className="text-sv-on-surface-variant">Fee</p>
+                        <p className="mt-0.5 font-semibold tabular-nums text-sv-on-surface">
+                          {formatUsd(previewFee)}
                         </p>
                       </div>
-                    </div>
-                    <div className="mt-3 flex items-center justify-between gap-3 border-t border-sv-hairline pt-2.5 text-xs">
-                      <span className="text-sv-on-surface-variant">Total payable</span>
-                      <span className="font-bold tabular-nums text-sv-on-surface">
-                        {formatUsd(previewTotal)}
-                      </span>
+                      <div>
+                        <p className="text-sv-on-surface-variant">Total payable</p>
+                        <p className="mt-0.5 font-semibold tabular-nums text-sv-secondary">
+                          {formatUsd(previewTotal)}
+                        </p>
+                      </div>
                     </div>
                   </div>
                 )}
@@ -961,18 +933,12 @@ export function DepositWizard({
                 <span className="inline-flex items-center gap-2 rounded-md border border-sv-primary/40 bg-sv-primary/5 px-2 py-1 text-[11px] font-bold text-sv-primary">
                   {depositMethodLabel(quote.method)}
                 </span>
-                <span className="text-[11px] text-sv-on-surface-variant">
-                  Rate 1 {quote.method.asset} = ${formatCoinRate(quote.rate)}
-                  <span className="ml-1.5 rounded border border-sv-outline-variant bg-sv-surface-container px-1.5 py-0.5 text-[10px] font-semibold">
-                    {quote.rateSource === 'binance_live' ? 'Live rate' : 'Fixed rate'}
-                  </span>
-                </span>
               </div>
 
               <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-wide text-sv-on-surface-variant">
-                    Pay exactly
+                    You send
                   </p>
                   <p className="mt-0.5 font-display text-2xl font-bold tabular-nums text-sv-on-surface">
                     {formatUsdt(quote.usdtAmount)} {quote.method.asset}
@@ -994,6 +960,12 @@ export function DepositWizard({
                     {formatUsd(quote.usd)}
                   </span>
                 </div>
+                <div className="flex justify-between gap-3">
+                  <span className="text-sv-on-surface-variant">Exchange rate</span>
+                  <span className="tabular-nums text-sv-on-surface">
+                    1 {quote.method.asset} = ${formatCoinRate(quote.rate)}
+                  </span>
+                </div>
                 {quote.feeUsd > 0 && (
                   <div className="flex justify-between gap-3">
                     <span className="text-sv-on-surface-variant">Fee</span>
@@ -1002,12 +974,14 @@ export function DepositWizard({
                     </span>
                   </div>
                 )}
-                <div className="flex justify-between gap-3 border-t border-sv-hairline pt-1.5 font-semibold">
-                  <span>Total payable</span>
-                  <span className="tabular-nums text-sv-on-surface">
-                    {formatUsd(quote.totalUsd)}
-                  </span>
-                </div>
+                {quote.feeUsd > 0 && (
+                  <div className="flex justify-between gap-3 border-t border-sv-hairline pt-1.5 font-semibold">
+                    <span>Total payable</span>
+                    <span className="tabular-nums text-sv-on-surface">
+                      {formatUsd(quote.totalUsd)}
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
 
