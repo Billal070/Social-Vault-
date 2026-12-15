@@ -7,9 +7,11 @@ import { Footer } from './footer';
 
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isAuthPage = pathname.startsWith('/auth');
+  // Auth and maintenance pages render without the storefront chrome.
+  const isBarePage =
+    pathname.startsWith('/auth') || pathname.startsWith('/maintenance');
 
-  if (isAuthPage) {
+  if (isBarePage) {
     return <div className="min-h-screen flex flex-col bg-sv-surface">{children}</div>;
   }
 
