@@ -24,6 +24,7 @@ import { marketplaceService } from '@/services/marketplace-service';
 import { useVaultStore } from '@/store/use-vault-store';
 import { useT } from '@/hooks/use-t';
 import { useMounted } from '@/hooks/use-mounted';
+import { useWalletBalance } from '@/hooks/use-wallet-balance';
 import { formatUsd } from '@/lib/marketplace-logic';
 import { ProductCard } from '@/components/products/product-card';
 import { Button } from '@/components/ui/button';
@@ -80,7 +81,7 @@ function SectionHeading({
 export default function HomePage() {
   const { t } = useT();
   const isAuthenticated = useVaultStore((s) => s.isAuthenticated);
-  const walletAvailableUsd = useVaultStore((s) => s.walletAvailableUsd);
+  const { balanceUsd: walletAvailableUsd } = useWalletBalance();
   const recentlyViewedIds = useVaultStore((s) => s.recentlyViewed);
   const catalogProducts = useVaultStore((s) => s.catalogProducts);
   const mounted = useMounted();
