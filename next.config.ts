@@ -1,5 +1,11 @@
 import type {NextConfig} from 'next';
 
+// Product images are served from Supabase Storage through short-lived signed
+// URLs, so the project host must be allowed by next/image.
+const supabaseHostname = process.env.NEXT_PUBLIC_SUPABASE_URL
+  ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname
+  : null;
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   eslint: {
@@ -17,6 +23,16 @@ const nextConfig: NextConfig = {
         port: '',
         pathname: '/**', // This allows any path under the hostname
       },
+      ...(supabaseHostname
+        ? [
+            {
+              protocol: 'https' as const,
+              hostname: supabaseHostname,
+              port: '',
+              pathname: '/storage/v1/**',
+            },
+          ]
+        : []),
     ],
   },
   output: 'standalone',

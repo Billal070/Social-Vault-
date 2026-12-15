@@ -445,7 +445,12 @@ export default function ProductDetailPage() {
           {/* Description */}
           <TabsContent value="description" className="pt-4">
             <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-              <div className="space-y-4 md:col-span-2">
+              <div
+                className={cn(
+                  'space-y-4',
+                  product.specs.length > 0 ? 'md:col-span-2' : 'md:col-span-3',
+                )}
+              >
                 <h2 className="font-display text-xl font-semibold text-sv-on-surface">
                   Product Overview &amp; Highlights
                 </h2>
@@ -468,19 +473,21 @@ export default function ProductDetailPage() {
                 </ul>
               </div>
 
-              <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-low p-5 space-y-3">
-                <h3 className="text-sm font-semibold text-sv-on-surface">Specifications</h3>
-                <div className="divide-y divide-sv-outline-variant text-sm">
-                  {product.specs.map((spec) => (
-                    <div key={spec.label} className="flex justify-between gap-3 py-2">
-                      <span className="text-sv-on-surface-variant">{spec.label}</span>
-                      <span className="text-right font-medium text-sv-on-surface">
-                        {spec.value}
-                      </span>
-                    </div>
-                  ))}
+              {product.specs.length > 0 && (
+                <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-low p-5 space-y-3">
+                  <h3 className="text-sm font-semibold text-sv-on-surface">Specifications</h3>
+                  <div className="divide-y divide-sv-outline-variant text-sm">
+                    {product.specs.map((spec) => (
+                      <div key={spec.label} className="flex justify-between gap-3 py-2">
+                        <span className="text-sv-on-surface-variant">{spec.label}</span>
+                        <span className="text-right font-medium text-sv-on-surface">
+                          {spec.value}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </TabsContent>
 

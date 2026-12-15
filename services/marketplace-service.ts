@@ -18,14 +18,30 @@ import type {
 const PRODUCT_SELECT = `
   id, title, slug, category_id, platform_name, price_usd_cents,
   warranty_hours, status, buyer_summary, created_at,
-  categories!inner(name, slug)
+  categories!inner(name, slug),
+  product_images(storage_path, alt_text, sort_order, is_primary),
+  product_specs(label, value, sort_order)
 `;
 
 const FALLBACK_IMAGE = '/images/products/vault-xlsx-box.jpg';
+const PRODUCT_IMAGE_BUCKET = 'product-images';
 
 interface DbCategoryRef {
   name: string;
   slug: string;
+}
+
+interface DbProductImage {
+  storage_path: string;
+  alt_text: string | null;
+  sort_order: number;
+  is_primary: boolean;
+}
+
+interface DbProductSpec {
+  label: string;
+  value: string;
+  sort_order: number;
 }
 
 interface DbProductRow {
@@ -40,6 +56,8 @@ interface DbProductRow {
   buyer_summary: string;
   created_at: string;
   categories: DbCategoryRef | DbCategoryRef[] | null;
+  product_images: DbProductImage[] | null;
+  product_specs: DbProductSpec[] | null;
 }
 
 function firstCategory(row: DbProductRow): DbCategoryRef | null {
@@ -47,10 +65,25 @@ function firstCategory(row: DbProductRow): DbCategoryRef | null {
   return Array.isArray(row.categories) ? (row.categories[0] ?? null) : row.categories;
 }
 
-function mapProduct(row: DbProductRow, stock: number): Product {
+function mapProduct(
+  row: DbProductRow,
+  stock: number,
+  imageUrls: Map<string, string>,
+): Product {
   const category = firstCategory(row);
   const price = row.price_usd_cents / 100;
   const variantId = `${row.id}-default`;
+
+  const gallery = [...(row.product_images ?? [])]
+    .sort((a, b) =>
+      a.is_primary === b.is_primary ? a.sort_order - b.sort_order : a.is_primary ? -1 : 1,
+    )
+    .map((image) => imageUrls.get(image.storage_path))
+    .filter((url): url is string => Boolean(url));
+
+  const specs = [...(row.product_specs ?? [])]
+    .sort((a, b) => a.sort_order - b.sort_order)
+    .map((spec) => ({ label: spec.label, value: spec.value }));
 
   return {
     id: row.id,
@@ -71,8 +104,8 @@ function mapProduct(row: DbProductRow, stock: number): Product {
     popular: false,
     region: '',
     deliveryFormat: 'Digital File (.xlsx)',
-    images: [FALLBACK_IMAGE],
-    specs: [],
+    images: gallery.length > 0 ? gallery : [FALLBACK_IMAGE],
+    specs,
     variants: [
       {
         id: variantId,
@@ -102,6 +135,26 @@ async function fetchStockCounts(): Promise<Map<string, number>> {
   return map;
 }
 
+async function signProductImages(paths: string[]): Promise<Map<string, string>> {
+  const urls = new Map<string, string>();
+  const unique = [...new Set(paths)];
+  if (unique.length === 0) return urls;
+  try {
+    const supabase = createSupabaseBrowserClient();
+    // RLS lets anonymous buyers sign only images of published storefront products.
+    const { data, error } = await supabase.storage
+      .from(PRODUCT_IMAGE_BUCKET)
+      .createSignedUrls(unique, 3600);
+    if (error || !data) return urls;
+    for (const item of data) {
+      if (item.path && item.signedUrl) urls.set(item.path, item.signedUrl);
+    }
+  } catch {
+    // Fall back to the placeholder image below.
+  }
+  return urls;
+}
+
 async function fetchAllProducts(): Promise<Product[]> {
   try {
     const supabase = createSupabaseBrowserClient();
@@ -116,9 +169,11 @@ async function fetchAllProducts(): Promise<Product[]> {
     ]);
 
     if (error || !data) return [];
-    return (data as unknown as DbProductRow[]).map((row) =>
-      mapProduct(row, stock.get(row.id) ?? 0),
+    const rows = data as unknown as DbProductRow[];
+    const imageUrls = await signProductImages(
+      rows.flatMap((row) => (row.product_images ?? []).map((image) => image.storage_path)),
     );
+    return rows.map((row) => mapProduct(row, stock.get(row.id) ?? 0, imageUrls));
   } catch {
     return [];
   }
