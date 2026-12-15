@@ -236,7 +236,7 @@ export default function CheckoutPage() {
                   <div className="min-w-0">
                     <p className="font-semibold text-sv-on-surface">{line.product.name}</p>
                     <p className="text-xs text-sv-on-surface-variant">
-                      {line.variantName} · SKU {line.sku} · Qty {line.quantity}
+                      {line.variantName} · Qty {line.quantity}
                     </p>
                   </div>
                   <span className="shrink-0 font-semibold text-sv-on-surface tabular-nums">

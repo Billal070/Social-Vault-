@@ -56,7 +56,8 @@ export interface Category {
   shortLabel: string;
   description: string;
   itemCount: number;
-  iconName: 'shield' | 'users' | 'megaphone' | 'badge-check' | 'globe' | 'layers';
+  iconName: string;
+  imageUrl?: string | null;
   isUpcoming?: boolean;
   badgeText?: string;
 }

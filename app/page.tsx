@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowRight,
@@ -183,8 +184,18 @@ export default function HomePage() {
               className="sv-card sv-card-interactive group flex items-center justify-between p-5"
             >
               <div className="flex min-w-0 items-center gap-4">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sv-primary-container/12 text-sv-primary">
-                  <CategoryIcon name={cat.iconName} />
+                <div className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-sv-primary-container/12 text-sv-primary">
+                  {cat.imageUrl ? (
+                    <Image
+                      src={cat.imageUrl}
+                      alt=""
+                      fill
+                      sizes="44px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <CategoryIcon name={cat.iconName} />
+                  )}
                 </div>
                 <div className="min-w-0">
                   <h3 className="truncate text-base font-semibold text-sv-on-surface">

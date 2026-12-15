@@ -89,7 +89,7 @@ export function CatalogFilterPanel({
             onKeyDown={(e) => {
               if (e.key === 'Enter' && filters.search.trim()) onKeywordCommit(filters.search.trim());
             }}
-            placeholder="BM5, 2018, US, SKU..."
+            placeholder="BM5, 2018, US, aged..."
             className="h-10 w-full rounded-lg border border-sv-outline-variant bg-sv-surface-lowest pl-9 pr-9 text-sm text-sv-on-surface placeholder:text-sv-outline focus:border-sv-primary focus:outline-none focus:ring-1 focus:ring-sv-primary"
           />
           {filters.search && (

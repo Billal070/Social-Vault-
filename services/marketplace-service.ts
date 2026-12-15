@@ -179,13 +179,26 @@ async function fetchAllProducts(): Promise<Product[]> {
   }
 }
 
-const CATEGORY_ICONS: Record<string, Category['iconName']> = {
-  'facebook-business-managers': 'shield',
-  'facebook-aged-profiles': 'users',
-  'facebook-ad-accounts': 'megaphone',
-  'facebook-pages': 'badge-check',
-  'facebook-reinstated-assets': 'globe',
-};
+const CATEGORY_IMAGE_BUCKET = 'category-images';
+
+async function signCategoryImages(paths: string[]): Promise<Map<string, string>> {
+  const urls = new Map<string, string>();
+  const unique = [...new Set(paths)];
+  if (unique.length === 0) return urls;
+  try {
+    const supabase = createSupabaseBrowserClient();
+    const { data, error } = await supabase.storage
+      .from(CATEGORY_IMAGE_BUCKET)
+      .createSignedUrls(unique, 3600);
+    if (error || !data) return urls;
+    for (const item of data) {
+      if (item.path && item.signedUrl) urls.set(item.path, item.signedUrl);
+    }
+  } catch {
+    // Categories fall back to their configured icon.
+  }
+  return urls;
+}
 
 export const marketplaceService = {
   async getAllProducts(): Promise<Product[]> {
@@ -198,23 +211,34 @@ export const marketplaceService = {
       const [{ data, error }, products] = await Promise.all([
         supabase
           .from('categories')
-          .select('id, name, slug, description, sort_order')
+          .select('id, name, slug, description, sort_order, icon, image_path')
           .eq('is_visible', true)
           .order('sort_order', { ascending: true }),
         fetchAllProducts(),
       ]);
 
       if (error || !data) return [];
-      return (data as Array<{ id: string; name: string; slug: string; description: string }>).map(
-        (row) => ({
-          slug: row.slug,
-          name: row.name,
-          shortLabel: row.name.replace('Facebook ', ''),
-          description: row.description,
-          itemCount: products.filter((p) => p.categorySlug === row.slug).length,
-          iconName: CATEGORY_ICONS[row.slug] ?? 'layers',
-        }),
+      const rows = data as Array<{
+        id: string;
+        name: string;
+        slug: string;
+        description: string;
+        icon: string | null;
+        image_path: string | null;
+      }>;
+      const imageUrls = await signCategoryImages(
+        rows.map((row) => row.image_path).filter((path): path is string => Boolean(path)),
       );
+
+      return rows.map((row) => ({
+        slug: row.slug,
+        name: row.name,
+        shortLabel: row.name.replace('Facebook ', ''),
+        description: row.description,
+        itemCount: products.filter((p) => p.categorySlug === row.slug).length,
+        iconName: row.icon ?? 'layers',
+        imageUrl: row.image_path ? (imageUrls.get(row.image_path) ?? null) : null,
+      }));
     } catch {
       return [];
     }

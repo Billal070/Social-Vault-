@@ -275,10 +275,6 @@ export default function ProductDetailPage() {
                 </span>
                 <span className="text-sv-outline">·</span>
                 <span className="text-sv-on-surface-variant">{product.region}</span>
-                <span className="text-sv-outline">·</span>
-                <span className="font-mono text-[11px] text-sv-on-surface-variant">
-                  SKU: {activeVariant?.sku}
-                </span>
               </div>
 
               <h1 className="font-display text-2xl font-bold text-sv-on-surface sm:text-3xl">

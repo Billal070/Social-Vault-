@@ -200,7 +200,7 @@ function OrderDetailContent() {
                       {item.productName}
                     </Link>
                     <p className="text-xs text-sv-on-surface-variant">
-                      {item.variantName} · SKU {item.sku} · Qty {item.quantity} ×{' '}
+                      {item.variantName} · Qty {item.quantity} ×{' '}
                       {formatUsd(item.unitPrice)}
                     </p>
                   </div>
