@@ -48,8 +48,8 @@ export default async function CategoryPage({
   return (
     <CatalogView
       initialCategory={category.slug}
-      pageTitle={category.name}
-      pageSubtitle={category.description}
+      pageTitle="Digital Asset Catalog"
+      pageSubtitle="Browse Facebook Business Managers, aged profiles, ad accounts, and brand pages with clear specifications and downloadable order files."
     />
   );
 }

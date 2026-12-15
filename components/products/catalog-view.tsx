@@ -73,14 +73,22 @@ export function CatalogView({
     return products.slice(start, start + ITEMS_PER_PAGE);
   }, [products, safePage]);
 
+  const syncCategoryRoute = (nextCategories: string[]) => {
+    if (!initialCategory) return;
+    if (nextCategories.includes(initialCategory)) return;
+    if (typeof window === 'undefined') return;
+    window.history.replaceState(null, '', '/catalog');
+  };
+
   const toggleCategory = (slug: string) => {
     setPage(1);
-    setFilters((prev) => ({
-      ...prev,
-      categories: prev.categories.includes(slug)
-        ? prev.categories.filter((c) => c !== slug)
-        : [...prev.categories, slug],
-    }));
+    const nextCategories = filters.categories.includes(slug)
+      ? filters.categories.filter((c) => c !== slug)
+      : [...filters.categories, slug];
+    // Leaving a /category/<slug> route? Drop the route from the URL so a
+    // refresh never restores a category the Buyer just removed.
+    syncCategoryRoute(nextCategories);
+    setFilters((prev) => ({ ...prev, categories: nextCategories }));
   };
 
   const setKeyword = (value: string) => {
@@ -100,9 +108,10 @@ export function CatalogView({
 
   const clearFilters = () => {
     setPage(1);
+    syncCategoryRoute([]);
     setFilters({
       search: '',
-      categories: initialCategory ? [initialCategory] : [],
+      categories: [],
       minPrice: 0,
       maxPrice: MAX_PRICE,
       inStockOnly: false,
@@ -112,7 +121,7 @@ export function CatalogView({
 
   const hasActiveFilters =
     filters.search.trim().length > 0 ||
-    filters.categories.length > (initialCategory ? 1 : 0) ||
+    filters.categories.length > 0 ||
     filters.maxPrice < MAX_PRICE ||
     filters.inStockOnly;
 

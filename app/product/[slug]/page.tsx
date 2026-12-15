@@ -142,6 +142,12 @@ export default function ProductDetailPage() {
   const productReviews = reviews.filter((r) => r.productId === product.id);
   const productQuestions = questions.filter((q) => q.productId === product.id);
 
+  const hasDescription = product.description.trim().length > 0;
+  const hasSpecs = product.specs.length > 0;
+  const hasDeliveryPreview = product.xlsxPreviewColumns.length > 0;
+  const hasFaqs = product.faqs.length > 0;
+  const showDescriptionTab = hasDescription || hasSpecs;
+
   const handleAddToCart = () => {
     if (currentStock <= 0) return;
     addToCart(product.id, activeVariant.id, qty);
@@ -273,8 +279,12 @@ export default function ProductDetailPage() {
                     ? `${t('in_stock')}: ${currentStock} ${t('units_available')}`
                     : t('out_of_stock')}
                 </span>
-                <span className="text-sv-outline">·</span>
-                <span className="text-sv-on-surface-variant">{product.region}</span>
+                {product.region && (
+                  <>
+                    <span className="text-sv-outline">·</span>
+                    <span className="text-sv-on-surface-variant">{product.region}</span>
+                  </>
+                )}
               </div>
 
               <h1 className="font-display text-2xl font-bold text-sv-on-surface sm:text-3xl">
@@ -429,66 +439,82 @@ export default function ProductDetailPage() {
 
       {/* Detailed Tabs Section */}
       <section className="rounded-xl border border-sv-outline-variant bg-sv-surface-container p-6 sm:p-8">
-        <Tabs defaultValue="description">
+        <Tabs defaultValue={showDescriptionTab ? 'description' : 'reviews'}>
           <TabsList className="w-full justify-start overflow-x-auto">
-            <TabsTrigger value="description">Description &amp; Specs</TabsTrigger>
-            <TabsTrigger value="delivery">Delivery Format (.xlsx)</TabsTrigger>
+            {showDescriptionTab && (
+              <TabsTrigger value="description">Description &amp; Specs</TabsTrigger>
+            )}
+            {hasDeliveryPreview && (
+              <TabsTrigger value="delivery">Delivery Format (.xlsx)</TabsTrigger>
+            )}
             <TabsTrigger value="reviews">Reviews ({productReviews.length})</TabsTrigger>
             <TabsTrigger value="qa">Q&amp;A ({productQuestions.length})</TabsTrigger>
-            <TabsTrigger value="faq">Product FAQ ({product.faqs.length})</TabsTrigger>
+            {hasFaqs && (
+              <TabsTrigger value="faq">Product FAQ ({product.faqs.length})</TabsTrigger>
+            )}
           </TabsList>
 
           {/* Description */}
-          <TabsContent value="description" className="pt-4">
-            <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-              <div
-                className={cn(
-                  'space-y-4',
-                  product.specs.length > 0 ? 'md:col-span-2' : 'md:col-span-3',
-                )}
-              >
-                <h2 className="font-display text-xl font-semibold text-sv-on-surface">
-                  Product Overview &amp; Highlights
-                </h2>
-                <p className="text-sm leading-relaxed text-sv-on-surface-variant">
-                  {product.description}
-                </p>
-                <ul className="space-y-2.5 pt-2 text-sm text-sv-on-surface-variant">
-                  <li className="flex items-center gap-2.5">
-                    <CheckCircle2 className="h-4 w-4 text-sv-secondary shrink-0" />
-                    <span>Clear specifications, region notes, and transparent USD pricing</span>
-                  </li>
-                  <li className="flex items-center gap-2.5">
-                    <CheckCircle2 className="h-4 w-4 text-sv-secondary shrink-0" />
-                    <span>Downloadable order file available in your account after purchase</span>
-                  </li>
-                  <li className="flex items-center gap-2.5">
-                    <CheckCircle2 className="h-4 w-4 text-sv-secondary shrink-0" />
-                    <span>Dedicated support tickets for order and setup assistance</span>
-                  </li>
-                </ul>
-              </div>
-
-              {product.specs.length > 0 && (
-                <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-low p-5 space-y-3">
-                  <h3 className="text-sm font-semibold text-sv-on-surface">Specifications</h3>
-                  <div className="divide-y divide-sv-outline-variant text-sm">
-                    {product.specs.map((spec) => (
-                      <div key={spec.label} className="flex justify-between gap-3 py-2">
-                        <span className="text-sv-on-surface-variant">{spec.label}</span>
-                        <span className="text-right font-medium text-sv-on-surface">
-                          {spec.value}
-                        </span>
-                      </div>
-                    ))}
+          {showDescriptionTab && (
+            <TabsContent value="description" className="pt-4">
+              <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+                {hasDescription && (
+                  <div
+                    className={cn(
+                      'space-y-4',
+                      hasSpecs ? 'md:col-span-2' : 'md:col-span-3',
+                    )}
+                  >
+                    <h2 className="font-display text-xl font-semibold text-sv-on-surface">
+                      Product Overview &amp; Highlights
+                    </h2>
+                    <p className="text-sm leading-relaxed text-sv-on-surface-variant">
+                      {product.description}
+                    </p>
+                    <ul className="space-y-2.5 pt-2 text-sm text-sv-on-surface-variant">
+                      <li className="flex items-center gap-2.5">
+                        <CheckCircle2 className="h-4 w-4 text-sv-secondary shrink-0" />
+                        <span>Clear specifications, region notes, and transparent USD pricing</span>
+                      </li>
+                      <li className="flex items-center gap-2.5">
+                        <CheckCircle2 className="h-4 w-4 text-sv-secondary shrink-0" />
+                        <span>Downloadable order file available in your account after purchase</span>
+                      </li>
+                      <li className="flex items-center gap-2.5">
+                        <CheckCircle2 className="h-4 w-4 text-sv-secondary shrink-0" />
+                        <span>Dedicated support tickets for order and setup assistance</span>
+                      </li>
+                    </ul>
                   </div>
-                </div>
-              )}
-            </div>
-          </TabsContent>
+                )}
+
+                {hasSpecs && (
+                  <div
+                    className={cn(
+                      'rounded-xl border border-sv-outline-variant bg-sv-surface-low p-5 space-y-3',
+                      hasDescription ? '' : 'md:col-span-3',
+                    )}
+                  >
+                    <h3 className="text-sm font-semibold text-sv-on-surface">Specifications</h3>
+                    <div className="divide-y divide-sv-outline-variant text-sm">
+                      {product.specs.map((spec) => (
+                        <div key={spec.label} className="flex justify-between gap-3 py-2">
+                          <span className="text-sv-on-surface-variant">{spec.label}</span>
+                          <span className="text-right font-medium text-sv-on-surface">
+                            {spec.value}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </TabsContent>
+          )}
 
           {/* Delivery Format Preview */}
-          <TabsContent value="delivery" className="pt-4 space-y-4">
+          {hasDeliveryPreview && (
+            <TabsContent value="delivery" className="pt-4 space-y-4">
             <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
               <div>
                 <h2 className="font-display text-xl font-semibold text-sv-on-surface">
@@ -526,6 +552,7 @@ export default function ProductDetailPage() {
               </table>
             </div>
           </TabsContent>
+          )}
 
           {/* Reviews */}
           <TabsContent value="reviews" className="pt-4 space-y-8">
@@ -737,16 +764,18 @@ export default function ProductDetailPage() {
           </TabsContent>
 
           {/* FAQ */}
-          <TabsContent value="faq" className="pt-2">
-            <Accordion type="single" collapsible className="w-full">
-              {product.faqs.map((faq, idx) => (
-                <AccordionItem key={idx} value={`faq-${idx}`}>
-                  <AccordionTrigger>{faq.question}</AccordionTrigger>
-                  <AccordionContent>{faq.answer}</AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
-          </TabsContent>
+          {hasFaqs && (
+            <TabsContent value="faq" className="pt-2">
+              <Accordion type="single" collapsible className="w-full">
+                {product.faqs.map((faq, idx) => (
+                  <AccordionItem key={idx} value={`faq-${idx}`}>
+                    <AccordionTrigger>{faq.question}</AccordionTrigger>
+                    <AccordionContent>{faq.answer}</AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            </TabsContent>
+          )}
         </Tabs>
       </section>
 

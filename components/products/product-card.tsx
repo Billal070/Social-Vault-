@@ -120,9 +120,11 @@ export function ProductCard({ product }: ProductCardProps) {
             </h3>
           </Link>
 
-          <p className="line-clamp-2 text-sm text-sv-on-surface-variant">
-            {product.shortDescription}
-          </p>
+          {product.shortDescription.trim() && (
+            <p className="line-clamp-2 text-sm text-sv-on-surface-variant">
+              {product.shortDescription}
+            </p>
+          )}
         </div>
 
         {/* Footer */}
