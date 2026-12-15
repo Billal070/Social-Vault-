@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import {
   Bell,
   Clock,
@@ -30,9 +31,16 @@ import { useVaultStore } from '@/store/use-vault-store';
 import { useT } from '@/hooks/use-t';
 import { useMounted } from '@/hooks/use-mounted';
 import { useWalletBalance } from '@/hooks/use-wallet-balance';
+import { useBuyerNotifications, NOTIFICATIONS_QUERY_KEY } from '@/hooks/use-buyer-notifications';
 import { LOCALES } from '@/lib/i18n';
 import { formatUsd } from '@/lib/marketplace-logic';
 import { marketplaceService } from '@/services/marketplace-service';
+import {
+  listNotifications,
+  markAllNotificationsRead,
+  markNotificationRead,
+  type BuyerNotification,
+} from '@/services/notification-service';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -51,8 +59,6 @@ export function Header() {
 
   const cart = useVaultStore((s) => s.cart);
   const { balanceUsd: walletAvailableUsd } = useWalletBalance();
-  const notifications = useVaultStore((s) => s.notifications);
-  const markAllNotificationsRead = useVaultStore((s) => s.markAllNotificationsRead);
   const isAuthenticated = useVaultStore((s) => s.isAuthenticated);
   const profile = useVaultStore((s) => s.profile);
   const privacy = useVaultStore((s) => s.privacy);
@@ -69,7 +75,18 @@ export function Header() {
   const [searchTerm, setSearchTerm] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifLimit, setNotifLimit] = useState(10);
   const searchContainerRef = useRef<HTMLDivElement>(null);
+  const notifContainerRef = useRef<HTMLDivElement>(null);
+
+  const { unreadCount, enabled: notifEnabled, queryClient } = useBuyerNotifications();
+  const notifQuery = useQuery({
+    queryKey: [NOTIFICATIONS_QUERY_KEY, 'list', notifLimit],
+    queryFn: () => listNotifications(notifLimit),
+    enabled: notifOpen && notifEnabled,
+  });
+  const notificationItems = notifQuery.data ?? [];
 
   useEffect(() => {
     const onClickOutside = (e: MouseEvent) => {
@@ -79,6 +96,12 @@ export function Header() {
       ) {
         setSearchFocused(false);
       }
+      if (
+        notifContainerRef.current &&
+        !notifContainerRef.current.contains(e.target as Node)
+      ) {
+        setNotifOpen(false);
+      }
     };
     document.addEventListener('mousedown', onClickOutside);
     return () => document.removeEventListener('mousedown', onClickOutside);
@@ -87,6 +110,7 @@ export function Header() {
   useEffect(() => {
     setMobileNavOpen(false);
     setSearchFocused(false);
+    setNotifOpen(false);
   }, [pathname]);
 
   const { data: suggestions = [] } = useQuery({
@@ -96,7 +120,19 @@ export function Header() {
   });
 
   const cartCount = mounted ? cart.reduce((acc, i) => acc + i.quantity, 0) : 0;
-  const unreadNotifs = mounted ? notifications.filter((n) => !n.read).length : 0;
+
+  const handleNotificationOpen = async (item: BuyerNotification) => {
+    if (!item.readAt) await markNotificationRead(item.id);
+    await queryClient.invalidateQueries({ queryKey: [NOTIFICATIONS_QUERY_KEY] });
+    setNotifOpen(false);
+    if (item.href) router.push(item.href);
+  };
+
+  const handleMarkAllNotifications = async () => {
+    const ok = await markAllNotificationsRead();
+    await queryClient.invalidateQueries({ queryKey: [NOTIFICATIONS_QUERY_KEY] });
+    if (ok) toast.success('All notifications marked as read');
+  };
 
   const navItems = [
     {
@@ -323,6 +359,115 @@ export function Header() {
             )}
           </Link>
 
+          {/* Notifications */}
+          {mounted && isAuthenticated && (
+            <div className="relative" ref={notifContainerRef}>
+              <button
+                type="button"
+                aria-label={`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ''}`}
+                aria-expanded={notifOpen}
+                onClick={() => setNotifOpen((open) => !open)}
+                className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl text-sv-on-surface-variant transition-colors hover:bg-sv-surface-high hover:text-sv-on-surface cursor-pointer"
+              >
+                <Bell className="h-4 w-4" />
+                {unreadCount > 0 && (
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-sv-primary px-1 text-[10px] font-bold text-sv-on-primary tabular-nums">
+                    {unreadCount > 99 ? '99+' : unreadCount}
+                  </span>
+                )}
+              </button>
+
+              {notifOpen && (
+                <div className="absolute right-0 top-11 z-50 w-[min(92vw,360px)] overflow-hidden rounded-xl border border-sv-outline-variant bg-sv-surface-container shadow-2xl">
+                  <div className="flex items-center justify-between gap-2 border-b border-sv-hairline px-4 py-3">
+                    <p className="text-sm font-semibold text-sv-on-surface">Notifications</p>
+                    <button
+                      type="button"
+                      disabled={unreadCount === 0}
+                      onClick={() => void handleMarkAllNotifications()}
+                      className="text-[11px] font-semibold text-sv-primary hover:underline disabled:opacity-40 disabled:no-underline cursor-pointer"
+                    >
+                      Mark all as read
+                    </button>
+                  </div>
+
+                  <div className="max-h-[60vh] overflow-y-auto">
+                    {notifQuery.isPending ? (
+                      <p className="px-4 py-8 text-center text-xs text-sv-on-surface-variant">
+                        Loading notifications…
+                      </p>
+                    ) : notificationItems.length === 0 ? (
+                      <div className="flex flex-col items-center gap-1 px-4 py-10 text-center">
+                        <Bell className="h-7 w-7 text-sv-on-surface-variant" />
+                        <p className="text-sm font-medium text-sv-on-surface">
+                          You&apos;re all caught up.
+                        </p>
+                        <p className="text-[11px] text-sv-on-surface-variant">
+                          Order, deposit and support updates will appear here.
+                        </p>
+                      </div>
+                    ) : (
+                      <ul className="divide-y divide-sv-hairline">
+                        {notificationItems.map((item) => (
+                          <li key={item.id}>
+                            <button
+                              type="button"
+                              onClick={() => void handleNotificationOpen(item)}
+                              className={cn(
+                                'flex w-full flex-col gap-0.5 px-4 py-3 text-left transition-colors hover:bg-sv-surface-high/60 cursor-pointer',
+                                item.readAt ? 'opacity-70' : 'bg-sv-surface-low/50',
+                              )}
+                            >
+                              <span className="flex items-center gap-2">
+                                {!item.readAt && (
+                                  <span
+                                    className="h-1.5 w-1.5 shrink-0 rounded-full bg-sv-primary"
+                                    aria-label="Unread"
+                                  />
+                                )}
+                                <span className="truncate text-xs font-semibold text-sv-on-surface">
+                                  {item.title}
+                                </span>
+                                <span className="ml-auto shrink-0 text-[10px] text-sv-on-surface-variant tabular-nums">
+                                  {new Date(item.createdAt).toLocaleDateString()}
+                                </span>
+                              </span>
+                              {item.body && (
+                                <span className="line-clamp-2 text-[11px] leading-relaxed text-sv-on-surface-variant">
+                                  {item.body}
+                                </span>
+                              )}
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+
+                  <div className="flex items-center justify-between border-t border-sv-hairline px-4 py-2.5">
+                    <Link
+                      href="/dashboard/notifications"
+                      onClick={() => setNotifOpen(false)}
+                      className="text-[11px] font-semibold text-sv-primary hover:underline"
+                    >
+                      View all
+                    </Link>
+                    {notificationItems.length >= notifLimit && (
+                      <button
+                        type="button"
+                        onClick={() => setNotifLimit((limit) => limit + 10)}
+                        disabled={notifQuery.isFetching}
+                        className="text-[11px] font-semibold text-sv-on-surface-variant hover:text-sv-on-surface cursor-pointer"
+                      >
+                        {notifQuery.isFetching ? 'Loading…' : 'Load more'}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Account (also hosts language, theme, notifications, sign in/out) */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -359,9 +504,9 @@ export function Header() {
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => router.push('/dashboard/notifications')}>
                     <Bell className="h-4 w-4" /> {t('dash_notifications')}
-                    {unreadNotifs > 0 && (
+                    {unreadCount > 0 && (
                       <span className="ml-auto rounded-full bg-sv-primary-container px-1.5 text-[10px] font-bold text-sv-on-primary-container tabular-nums">
-                        {unreadNotifs}
+                        {unreadCount}
                       </span>
                     )}
                   </DropdownMenuItem>

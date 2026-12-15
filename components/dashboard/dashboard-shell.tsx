@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { useVaultStore } from '@/store/use-vault-store';
 import { useMounted } from '@/hooks/use-mounted';
+import { useBuyerNotifications } from '@/hooks/use-buyer-notifications';
 import { listOrders } from '@/services/order-service';
 import { isTerminalTicketStatus, listMyTickets } from '@/services/support-service';
 import { cn } from '@/lib/utils';
@@ -64,7 +65,7 @@ export function DashboardShell({
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const isAuthenticated = useVaultStore((s) => s.isAuthenticated);
-  const unreadNotifs = useVaultStore((s) => s.notifications.filter((n) => !n.read).length);
+  const { unreadCount: unreadNotifs } = useBuyerNotifications();
   const wishlistCount = useVaultStore((s) => s.wishlist.length);
 
   const ordersQuery = useQuery({
