@@ -34,6 +34,7 @@ import {
   computeDepositFeeUsd,
   depositMethodLabel,
   depositStatusMeta,
+  formatCoinRate,
   formatCountdown,
   formatDepositDateTime,
   formatProcessingTime,
@@ -170,7 +171,7 @@ function StatusBadge({ status }: { status: DepositStatus }) {
         meta.tone === 'success' && 'border-sv-secondary/40 bg-sv-secondary/10 text-sv-secondary',
         meta.tone === 'danger' && 'border-sv-error/40 bg-sv-error/10 text-sv-error',
         meta.tone === 'warning' && 'border-sv-tertiary/40 bg-sv-tertiary/10 text-sv-tertiary',
-        meta.tone === 'pending' && 'border-sv-primary/40 bg-sv-primary/10 text-sv-primary',
+        meta.tone === 'pending' && 'border-sv-tertiary/40 bg-sv-tertiary/10 text-sv-tertiary',
       )}
     >
       <Icon className="h-3 w-3" />
@@ -229,6 +230,7 @@ function MethodCard({
   onSelect: () => void;
 }) {
   const processing = formatProcessingTime(method.avgProcessingMinutes);
+  const rateUnavailable = method.activeRateUsd === null;
   const feeLabel =
     method.feeType === 'fixed' && method.feeFixedUsd > 0
       ? `Fee ${formatUsd(method.feeFixedUsd)}`
@@ -241,8 +243,9 @@ function MethodCard({
       type="button"
       onClick={onSelect}
       aria-pressed={selected}
+      disabled={rateUnavailable}
       className={cn(
-        'flex w-full flex-col rounded-xl border p-4 text-left transition-colors',
+        'flex w-full flex-col rounded-xl border p-4 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60',
         selected
           ? 'border-sv-primary bg-sv-primary/5'
           : 'border-sv-outline-variant bg-sv-surface-low hover:border-sv-primary/60 hover:bg-sv-surface-high/40',
@@ -278,9 +281,28 @@ function MethodCard({
         </span>
       </span>
 
-      <span className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-sv-on-surface-variant">
+      <span className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]">
+        <span className="font-semibold tabular-nums text-sv-on-surface">
+          1 {method.asset} = ${formatCoinRate(method.activeRateUsd)}
+        </span>
+        <span
+          className={cn(
+            'rounded border px-1.5 py-0.5 text-[10px] font-semibold',
+            method.rateSource === 'live'
+              ? 'border-sv-secondary/40 bg-sv-secondary/10 text-sv-secondary'
+              : 'border-sv-outline-variant bg-sv-surface-container text-sv-on-surface-variant',
+          )}
+        >
+          {method.rateSource === 'live' ? 'Live rate' : 'Fixed rate'}
+        </span>
+        {rateUnavailable && (
+          <span className="text-sv-tertiary">Live rate unavailable - try again later</span>
+        )}
+      </span>
+
+      <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-sv-on-surface-variant">
         {processing && (
-          <span className="inline-flex items-center gap-1">
+          <span className="inline-flex items-center gap-1 font-medium text-sv-secondary">
             <Clock className="h-3 w-3" />
             {processing}
           </span>
@@ -307,21 +329,21 @@ function DepositTimeline({
   const entries: { title: string; detail: string; state: TimelineState }[] = [
     {
       title: 'Deposit request created',
-      detail: 'Your quote was validated and locked on the server.',
+      detail: 'Your deposit details were recorded securely.',
       state: 'done',
     },
     {
       title: 'Payment reference submitted',
-      detail: 'The transaction reference was recorded for review.',
+      detail: 'The transaction reference was recorded.',
       state: 'done',
     },
     {
-      title: 'Owner review',
+      title: 'Processing',
       detail: approved
-        ? 'Approved by the Owner.'
+        ? 'Processing completed.'
         : rejected
-          ? 'Rejected by the Owner.'
-          : 'Manual review by the Social Vault Owner.',
+          ? 'This deposit was rejected.'
+          : 'We are checking your payment.',
       state: approved ? 'done' : rejected ? 'failed' : 'current',
     },
     {
@@ -329,7 +351,7 @@ function DepositTimeline({
       detail:
         approved && approvedUsd !== null
           ? `${formatUsd(approvedUsd)} credited to your USD wallet.`
-          : 'Credited only after Owner approval.',
+          : 'Your wallet is credited when processing completes.',
       state: approved ? 'done' : 'upcoming',
     },
   ];
@@ -459,7 +481,8 @@ export function DepositWizard({
   const selectedMethod: PublicDepositMethod | null =
     methods.find((method) => method.id === selectedMethodId) ?? null;
 
-  const rate = config?.rate ?? 1;
+  const rate = selectedMethod?.activeRateUsd ?? 0;
+  const rateAvailable = rate > 0;
   const minAmount = Math.max(config?.minUsd ?? 0, selectedMethod?.minUsd ?? 0);
   const maxAmount = Math.min(
     config?.maxUsd ?? Number.POSITIVE_INFINITY,
@@ -482,7 +505,7 @@ export function DepositWizard({
       ? computeDepositFeeUsd(selectedMethod, amountNumber)
       : 0;
   const previewTotal = amountValid ? amountNumber + previewFee : 0;
-  const previewUsdt = previewTotal / rate;
+  const previewUsdt = rateAvailable ? previewTotal / rate : 0;
 
   const secondsLeft =
     quoteDeadline === null ? 0 : Math.max(0, Math.ceil((quoteDeadline - now) / 1000));
@@ -579,7 +602,7 @@ export function DepositWizard({
   };
 
   const handleCreateQuote = async () => {
-    if (!selectedMethod || !amountValid || standingBlocked) return;
+    if (!selectedMethod || !amountValid || standingBlocked || !rateAvailable) return;
     setCreatingQuote(true);
     setQuoteError(null);
     const result = await createDepositQuote(selectedMethod.id, amountNumber);
@@ -688,7 +711,7 @@ export function DepositWizard({
               </div>
               <span className="inline-flex items-center gap-1.5 rounded-lg border border-sv-secondary/40 bg-sv-secondary/10 px-2.5 py-1.5 text-[11px] font-semibold text-sv-secondary">
                 <ShieldCheck className="h-3.5 w-3.5" />
-                Manual Owner verification
+                Secure payment details
               </span>
             </div>
 
@@ -799,7 +822,7 @@ export function DepositWizard({
                       <div>
                         <p className="text-sv-on-surface-variant">Rate</p>
                         <p className="mt-0.5 font-semibold tabular-nums text-sv-on-surface">
-                          1 USDT = {formatUsd(rate)}
+                          1 {selectedMethod.asset} = ${formatCoinRate(rate)}
                         </p>
                       </div>
                       <div>
@@ -819,7 +842,7 @@ export function DepositWizard({
                       <div>
                         <p className="text-sv-on-surface-variant">You pay</p>
                         <p className="mt-0.5 font-semibold tabular-nums text-sv-secondary">
-                          {formatUsdt(previewUsdt)} USDT
+                          {formatUsdt(previewUsdt)} {selectedMethod.asset}
                         </p>
                       </div>
                     </div>
@@ -850,7 +873,7 @@ export function DepositWizard({
                     type="button"
                     onClick={() => void handleCreateQuote()}
                     disabled={
-                      !selectedMethod || !amountValid || standingBlocked || creatingQuote
+                      !selectedMethod || !amountValid || standingBlocked || creatingQuote || !rateAvailable
                     }
                     className="sm:min-w-52"
                   >
@@ -939,7 +962,10 @@ export function DepositWizard({
                   {depositMethodLabel(quote.method)}
                 </span>
                 <span className="text-[11px] text-sv-on-surface-variant">
-                  Rate 1 USDT = {formatUsd(quote.rate)}
+                  Rate 1 {quote.method.asset} = ${formatCoinRate(quote.rate)}
+                  <span className="ml-1.5 rounded border border-sv-outline-variant bg-sv-surface-container px-1.5 py-0.5 text-[10px] font-semibold">
+                    {quote.rateSource === 'binance_live' ? 'Live rate' : 'Fixed rate'}
+                  </span>
                 </span>
               </div>
 
@@ -949,7 +975,7 @@ export function DepositWizard({
                     Pay exactly
                   </p>
                   <p className="mt-0.5 font-display text-2xl font-bold tabular-nums text-sv-on-surface">
-                    {formatUsdt(quote.usdtAmount)} USDT
+                    {formatUsdt(quote.usdtAmount)} {quote.method.asset}
                   </p>
                 </div>
                 <CopyButton
@@ -1099,7 +1125,7 @@ export function DepositWizard({
                 {quote.method.instructions || 'Send the exact amount to the payment details above.'}
               </p>
               {quote.method.avgProcessingMinutes && (
-                <p className="mt-2 flex items-center gap-1.5 border-t border-sv-hairline pt-2 text-[11px] text-sv-on-surface-variant">
+                <p className="mt-2 flex items-center gap-1.5 border-t border-sv-hairline pt-2 text-[11px] font-medium text-sv-secondary">
                   <Clock className="h-3 w-3" />
                   Usually takes {formatProcessingTime(quote.method.avgProcessingMinutes)}
                 </p>
@@ -1200,7 +1226,7 @@ export function DepositWizard({
                     PNG, JPG, WebP or PDF · up to 10 MB
                   </span>
                   <span className="mt-0.5 text-[11px] text-sv-on-surface-variant">
-                    Stored privately and only visible to you and the Owner.
+                    Stored privately and never shared publicly.
                   </span>
                   <input
                     ref={proofInputRef}
@@ -1286,8 +1312,8 @@ export function DepositWizard({
                         Deposit status
                       </h2>
                       <p className="mt-1 max-w-xl text-sm text-sv-on-surface-variant">
-                        Your request stays pending until the Owner approves or rejects it. There
-                        is no further expiry after submission.
+                        Your deposit stays open until processing finishes. There is no further
+                        expiry after submission.
                       </p>
                     </div>
                     <StatusBadge status={status} />
@@ -1323,7 +1349,7 @@ export function DepositWizard({
                       <div className="flex items-center justify-between gap-2 border-b border-sv-hairline pb-2.5">
                         <h3 className="text-sm font-semibold text-sv-on-surface">Progress</h3>
                         <span className="text-[10px] font-bold uppercase tracking-wide text-sv-on-surface-variant">
-                          Owner review
+                          Processing
                         </span>
                       </div>
                       <DepositTimeline status={status} approvedUsd={creditedUsd} />
@@ -1345,8 +1371,8 @@ export function DepositWizard({
                       )}
                       {usdtAmount !== null && (
                         <ReceiptRow
-                          label="USDT amount"
-                          value={`${formatUsdt(usdtAmount)} USDT`}
+                          label={`${methodSnapshot?.asset ?? 'Coin'} amount`}
+                          value={`${formatUsdt(usdtAmount)} ${methodSnapshot?.asset ?? ''}`}
                           accent
                         />
                       )}
@@ -1396,7 +1422,7 @@ export function DepositWizard({
                         ) : (
                           <AlertTriangle className="h-4 w-4" />
                         )}
-                        Owner review note
+                        Deposit note
                       </p>
                       <p className="mt-1.5 text-xs leading-relaxed text-sv-on-surface-variant">
                         {requestDetail.ownerReviewNote}
@@ -1416,7 +1442,7 @@ export function DepositWizard({
                       <RefreshCw
                         className={cn('h-3.5 w-3.5', requestQuery.isFetching && 'animate-spin')}
                       />
-                      Status refreshes automatically every 15 seconds while under review.
+                      Status refreshes automatically every 15 seconds while processing.
                     </p>
                   )}
 

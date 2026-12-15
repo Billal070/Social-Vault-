@@ -34,7 +34,7 @@ export default function CryptoDepositPage() {
         </h1>
         <p className="mt-2 max-w-md text-sm text-sv-on-surface-variant">
           Your USD wallet is tied to your account. Sign in to choose a payment method, get a
-          secure quote and submit your deposit for Owner review.
+          secure quote and submit your deposit.
         </p>
         <Button asChild className="mt-6">
           <Link href="/auth/sign-in?next=/wallet/deposit">Sign in to Continue</Link>
@@ -61,12 +61,12 @@ export default function CryptoDepositPage() {
             </h1>
             <p className="mt-1 max-w-2xl text-sm text-sv-on-surface-variant">
               Fund your USD wallet with a crypto transfer or Binance Pay. Every deposit is
-              reviewed manually before it is credited.
+              confirmed before it is credited.
             </p>
           </div>
           <span className="inline-flex items-center gap-1.5 self-start rounded-lg border border-sv-outline-variant bg-sv-surface-low px-2.5 py-1.5 text-[11px] font-semibold text-sv-on-surface-variant sm:self-auto">
             <ShieldCheck className="h-3.5 w-3.5 text-sv-secondary" />
-            Owner-verified deposits
+            Secure deposits
           </span>
         </div>
       </div>

@@ -71,29 +71,34 @@ export function depositStatusMeta(status: DepositStatus): DepositStatusMeta {
   switch (status) {
     case 'approved':
       return {
-        label: 'Approved',
-        description: 'The Owner approved this deposit and credited your USD wallet.',
+        label: 'Completed',
+        description: 'Your deposit was completed and the amount was credited to your USD wallet.',
         tone: 'success',
       };
     case 'rejected':
       return {
         label: 'Rejected',
-        description: 'The Owner rejected this deposit. No funds were credited.',
+        description: 'This deposit was rejected. No funds were credited.',
         tone: 'danger',
       };
     case 'flagged':
       return {
-        label: 'Flagged for review',
-        description: 'The Owner flagged this deposit for a closer look. It is still under review.',
+        label: 'Processing',
+        description: 'We are taking a closer look at your payment. No action is needed right now.',
         tone: 'warning',
       };
     default:
       return {
-        label: 'Pending review',
-        description: 'The Owner is reviewing your payment. Your balance is credited only after approval.',
+        label: 'Processing',
+        description: 'Your payment was received and is being processed.',
         tone: 'pending',
       };
   }
+}
+
+export function formatCoinRate(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return '—';
+  return value.toLocaleString('en-US', { maximumFractionDigits: 8 });
 }
 
 export function depositMethodLabel(method: {

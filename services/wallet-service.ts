@@ -361,6 +361,13 @@ export interface PublicDepositMethod {
   proofRequired: boolean;
   instructions: string;
   sortOrder: number;
+  rateSource: 'manual' | 'live';
+  manualRateUsd: number;
+  activeRateUsd: number | null;
+  rateAsOf: string | null;
+  rateStale: boolean;
+  binanceSymbol: string | null;
+  liveRateEnabled: boolean;
 }
 
 export interface PublicDepositConfig {
@@ -393,6 +400,8 @@ export interface DepositQuote {
   createdAt: string;
   expiresAt: string;
   rate: number;
+  rateSource: string | null;
+  rateAsOf: string | null;
   usd: number;
   feeUsd: number;
   totalUsd: number;
@@ -480,6 +489,13 @@ function parsePublicMethod(value: unknown): PublicDepositMethod | null {
     proofRequired: raw.proofRequired === true,
     instructions: asString(raw.instructions) ?? '',
     sortOrder: asNumber(raw.sortOrder) ?? 0,
+    rateSource: raw.rateSource === 'live' ? 'live' : 'manual',
+    manualRateUsd: asNumber(raw.manualRateUsd) ?? 1,
+    activeRateUsd: asNumber(raw.activeRateUsd),
+    rateAsOf: asString(raw.rateAsOf),
+    rateStale: raw.rateStale === true,
+    binanceSymbol: asString(raw.binanceSymbol),
+    liveRateEnabled: raw.liveRateEnabled === true,
   };
 }
 
@@ -590,6 +606,8 @@ export async function createDepositQuote(
       createdAt,
       expiresAt,
       rate: asNumber(raw.rate) ?? 1,
+      rateSource: asString(raw.rateSource),
+      rateAsOf: asString(raw.rateAsOf),
       usd: centsToUsd(raw.usdCents),
       feeUsd: centsToUsd(raw.feeUsdCents),
       totalUsd: centsToUsd(raw.totalUsdCents),
