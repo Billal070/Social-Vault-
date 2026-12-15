@@ -73,6 +73,7 @@ export interface DepositSubmitInput {
 
 const PROOF_BUCKET = 'deposit-proofs';
 const QR_BUCKET = 'deposit-qr';
+const LOGO_BUCKET = 'deposit-logos';
 const MAX_PROOF_BYTES = 10 * 1024 * 1024;
 const ALLOWED_PROOF_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'application/pdf'];
 
@@ -417,6 +418,20 @@ export async function createDepositQrSignedUrl(
   return data.signedUrl;
 }
 
+/** Short-lived URL for an Owner-uploaded token logo stored in the private bucket. */
+export async function createDepositLogoSignedUrl(
+  path: string,
+  expiresInSeconds = 3600,
+): Promise<string | null> {
+  if (!path.trim()) return null;
+  const supabase = createSupabaseBrowserClient();
+  const { data, error } = await supabase.storage
+    .from(LOGO_BUCKET)
+    .createSignedUrl(path, expiresInSeconds);
+  if (error || !data?.signedUrl) return null;
+  return data.signedUrl;
+}
+
 /* ------------------------------------------------------------------------- */
 /* Deposit wizard: public config, secure quotes and submission               */
 /* ------------------------------------------------------------------------- */
@@ -430,6 +445,7 @@ export interface PublicDepositMethod {
   asset: string;
   network: string;
   networkDisplayName: string;
+  logoImagePath: string | null;
   minUsd: number;
   maxUsd: number;
   avgProcessingMinutes: number | null;
@@ -473,6 +489,7 @@ export interface DepositMethodSnapshot {
   qrPayload: string | null;
   qrMode: 'auto' | 'custom';
   qrImagePath: string | null;
+  logoImagePath: string | null;
   feeType: DepositFeeType;
   proofRequired: boolean;
 }
@@ -560,6 +577,7 @@ function parsePublicMethod(value: unknown): PublicDepositMethod | null {
     asset: asString(raw.asset) ?? 'USDT',
     network: asString(raw.network) ?? '',
     networkDisplayName: asString(raw.networkDisplayName) ?? '',
+    logoImagePath: asString(raw.logoImagePath),
     minUsd: centsToUsd(raw.minUsdCents),
     maxUsd: centsToUsd(raw.maxUsdCents),
     avgProcessingMinutes: asNumber(raw.avgProcessingMinutes),
@@ -600,6 +618,7 @@ function parseMethodSnapshot(value: unknown): DepositMethodSnapshot | null {
     qrPayload: asString(raw.qrPayload),
     qrMode: raw.qrMode === 'custom' ? 'custom' : 'auto',
     qrImagePath: asString(raw.qrImagePath),
+    logoImagePath: asString(raw.logoImagePath),
     feeType: parseFeeType(raw.feeType),
     proofRequired: raw.proofRequired === true,
   };

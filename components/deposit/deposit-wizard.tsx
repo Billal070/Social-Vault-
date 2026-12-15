@@ -50,6 +50,7 @@ import {
 } from '@/lib/deposit-logic';
 import {
   cancelDepositQuote,
+  createDepositLogoSignedUrl,
   createDepositQrSignedUrl,
   createDepositQuote,
   getDepositRequest,
@@ -192,6 +193,50 @@ function StatusBadge({ status }: { status: DepositStatus }) {
 
 type CopyState = { key: string; ok: boolean } | null;
 
+function TokenLogo({
+  path,
+  asset,
+  fallback,
+  size = 'md',
+}: {
+  path: string | null;
+  asset: string;
+  fallback?: string;
+  size?: 'sm' | 'md';
+}) {
+  const { data: url } = useQuery({
+    queryKey: ['deposit-logo-url', path],
+    queryFn: async () => (path ? createDepositLogoSignedUrl(path) : null),
+    enabled: Boolean(path),
+    staleTime: 10 * 60 * 1000,
+    retry: 0,
+  });
+
+  return (
+    <span
+      className={cn(
+        'flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-sv-outline-variant',
+        url ? 'bg-white' : 'bg-sv-surface-high',
+        size === 'md' ? 'h-10 w-10' : 'h-5 w-5',
+      )}
+    >
+      {url ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={url} alt={`${asset} logo`} className="h-full w-full object-contain" />
+      ) : (
+        <span
+          className={cn(
+            'font-display font-bold text-sv-on-surface',
+            size === 'md' ? 'text-base' : 'text-[9px]',
+          )}
+        >
+          {fallback ?? (asset.slice(0, 1) || '?')}
+        </span>
+      )}
+    </span>
+  );
+}
+
 function CopyButton({
   copyKey,
   value,
@@ -265,9 +310,11 @@ function MethodCard({
     >
       <span className="flex items-start justify-between gap-3">
         <span className="flex min-w-0 items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-sv-outline-variant bg-sv-surface-high font-display text-base font-bold text-sv-on-surface">
-            {method.methodType === 'binance_pay' ? 'B' : '₮'}
-          </span>
+          <TokenLogo
+            path={method.logoImagePath}
+            asset={method.asset}
+            fallback={method.methodType === 'binance_pay' ? 'B' : '₮'}
+          />
           <span className="min-w-0">
             <span className="block truncate text-sm font-semibold text-sv-on-surface">
               {method.methodType === 'binance_pay'
@@ -1011,6 +1058,11 @@ export function DepositWizard({
             <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-low p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-2 rounded-md border border-sv-primary/40 bg-sv-primary/5 px-2 py-1 text-[11px] font-bold text-sv-primary">
+                  <TokenLogo
+                    path={quote.method.logoImagePath}
+                    asset={quote.method.asset}
+                    size="sm"
+                  />
                   {depositMethodLabel(quote.method)}
                 </span>
               </div>
