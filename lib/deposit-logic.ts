@@ -87,6 +87,13 @@ export function depositStatusMeta(status: DepositStatus): DepositStatusMeta {
         description: 'We are taking a closer look at your payment. No action is needed right now.',
         tone: 'warning',
       };
+    case 'cancelled':
+      return {
+        label: 'Cancelled',
+        description:
+          'This deposit quote was cancelled and can no longer be paid or submitted. No funds were credited.',
+        tone: 'danger',
+      };
     default:
       return {
         label: 'Processing',

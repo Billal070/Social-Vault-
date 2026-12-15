@@ -36,6 +36,8 @@ function statusTone(status: FinalizedHistoryEntry['status']): string {
       return 'border-sv-outline-variant bg-sv-surface-low text-sv-on-surface-variant';
     case 'Partially Refunded':
       return 'border-sv-primary/40 bg-sv-primary-container/15 text-sv-primary';
+    case 'Cancelled':
+      return 'border-sv-outline-variant bg-sv-surface-low text-sv-on-surface-variant';
     default:
       return 'border-sv-outline-variant bg-sv-surface-low text-sv-on-surface-variant';
   }
@@ -185,11 +187,13 @@ export default function WalletTransactionsPage() {
                             : 'text-sv-on-surface'
                       }`}
                     >
-                      {entry.kind === 'purchase'
-                        ? formatUsd(entry.netChargeUsd)
-                        : `${entry.netChargeUsd >= 0 ? '+' : '-'}${formatUsd(
-                            Math.abs(entry.netChargeUsd)
-                          )}`}
+                      {entry.status === 'Cancelled'
+                        ? '—'
+                        : entry.kind === 'purchase'
+                          ? formatUsd(entry.netChargeUsd)
+                          : `${entry.netChargeUsd >= 0 ? '+' : '-'}${formatUsd(
+                              Math.abs(entry.netChargeUsd)
+                            )}`}
                     </td>
                   </tr>
                 ))}

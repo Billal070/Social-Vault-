@@ -27,6 +27,7 @@ const STATUS_FILTERS: { label: string; value: 'all' | DepositStatus }[] = [
   { label: 'Flagged', value: 'flagged' },
   { label: 'Approved', value: 'approved' },
   { label: 'Rejected', value: 'rejected' },
+  { label: 'Cancelled', value: 'cancelled' },
 ];
 
 function statusLabel(status: DepositStatus): string {
@@ -39,6 +40,8 @@ function statusLabel(status: DepositStatus): string {
       return 'Approved';
     case 'rejected':
       return 'Rejected';
+    case 'cancelled':
+      return 'Cancelled';
     default:
       return status;
   }
@@ -52,9 +55,16 @@ function statusStyle(status: DepositStatus): string {
       return 'border-sv-error/40 bg-sv-error-container/25 text-sv-error';
     case 'flagged':
       return 'border-sv-tertiary/40 bg-sv-tertiary-container/15 text-sv-tertiary';
+    case 'cancelled':
+      return 'border-sv-outline-variant bg-sv-surface-low text-sv-on-surface-variant';
     default:
       return 'border-sv-primary/40 bg-sv-primary-container/15 text-sv-primary';
   }
+}
+
+function depositDisplayId(dep: DepositRequest): string {
+  if (dep.reference) return dep.reference.toUpperCase();
+  return dep.id.slice(0, 8).toUpperCase();
 }
 
 export default function DepositHistoryPage() {
@@ -161,17 +171,33 @@ export default function DepositHistoryPage() {
                 {filtered.map((dep) => (
                   <tr key={dep.id} className="hover:bg-sv-surface-high/40 transition-colors">
                     <td className="px-5 py-4 font-mono text-xs font-semibold text-sv-primary whitespace-nowrap">
-                      {dep.id.slice(0, 8).toUpperCase()}
+                      {depositDisplayId(dep)}
+                      <span className="mt-0.5 block font-sans text-[11px] font-normal text-sv-on-surface-variant">
+                        {new Date(dep.submittedAt).toLocaleDateString('en-US', {
+                          dateStyle: 'medium',
+                        })}
+                      </span>
                     </td>
                     <td className="px-5 py-4 text-xs text-sv-on-surface">
                       {dep.cryptoAsset} · {dep.network}
                     </td>
                     <td className="px-5 py-4 font-mono text-xs text-sv-on-surface-variant">
-                      {dep.txHash.slice(0, 22)}
-                      {dep.txHash.length > 22 ? '…' : ''}
+                      {dep.txHash ? (
+                        <>
+                          {dep.txHash.slice(0, 22)}
+                          {dep.txHash.length > 22 ? '…' : ''}
+                        </>
+                      ) : (
+                        '—'
+                      )}
                     </td>
                     <td className="px-5 py-4 text-right tabular-nums whitespace-nowrap">
                       {formatUsd(dep.expectedUsd)}
+                      {dep.coinAmount !== null && (
+                        <span className="mt-0.5 block text-[11px] text-sv-on-surface-variant">
+                          {dep.coinAmount} {dep.cryptoAsset}
+                        </span>
+                      )}
                     </td>
                     <td className="px-5 py-4 text-right font-semibold text-sv-secondary tabular-nums whitespace-nowrap">
                       {dep.approvedUsd !== null ? formatUsd(dep.approvedUsd) : '—'}
@@ -210,7 +236,7 @@ export default function DepositHistoryPage() {
           {selected && (
             <>
               <DialogHeader>
-                <DialogTitle>Deposit {selected.id.slice(0, 8).toUpperCase()}</DialogTitle>
+                <DialogTitle>Deposit {depositDisplayId(selected)}</DialogTitle>
                 <DialogDescription>
                   {selected.cryptoAsset} · {selected.network}
                 </DialogDescription>
@@ -227,6 +253,14 @@ export default function DepositHistoryPage() {
                     <span className="text-sv-on-surface-variant">Amount Requested</span>
                     <span className="tabular-nums">{formatUsd(selected.expectedUsd)}</span>
                   </div>
+                  {selected.coinAmount !== null && (
+                    <div className="flex justify-between">
+                      <span className="text-sv-on-surface-variant">Coin Amount</span>
+                      <span className="tabular-nums">
+                        {selected.coinAmount} {selected.cryptoAsset}
+                      </span>
+                    </div>
+                  )}
                   <div className="flex justify-between font-bold text-sv-secondary">
                     <span>Credited USD</span>
                     <span className="tabular-nums">
@@ -234,23 +268,37 @@ export default function DepositHistoryPage() {
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-sv-on-surface-variant">Submitted</span>
+                    <span className="text-sv-on-surface-variant">
+                      {selected.status === 'cancelled' ? 'Cancelled' : 'Submitted'}
+                    </span>
                     <span className="tabular-nums">
                       {new Date(selected.submittedAt).toLocaleString()}
                     </span>
                   </div>
-                  <div className="border-t border-sv-outline-variant pt-2">
-                    <p className="text-sv-on-surface-variant">TxID / Hash</p>
-                    <p className="mt-0.5 break-all font-mono text-sv-on-surface">
-                      {selected.txHash}
+                  {selected.status === 'cancelled' && (
+                    <p className="rounded-lg border border-sv-outline-variant bg-sv-surface-container p-2.5 text-[11px] leading-relaxed text-sv-on-surface-variant">
+                      This deposit quote was cancelled before a payment was submitted. No
+                      funds were charged or credited. If you already sent crypto outside the
+                      platform, the payment is not reversed by cancelling the quote — contact
+                      support.
                     </p>
-                  </div>
-                  <div>
-                    <p className="text-sv-on-surface-variant">Destination Address</p>
-                    <p className="mt-0.5 break-all font-mono text-sv-on-surface">
-                      {selected.destinationAddress}
-                    </p>
-                  </div>
+                  )}
+                  {selected.txHash && (
+                    <div className="border-t border-sv-outline-variant pt-2">
+                      <p className="text-sv-on-surface-variant">TxID / Hash</p>
+                      <p className="mt-0.5 break-all font-mono text-sv-on-surface">
+                        {selected.txHash}
+                      </p>
+                    </div>
+                  )}
+                  {selected.destinationAddress && (
+                    <div>
+                      <p className="text-sv-on-surface-variant">Destination Address</p>
+                      <p className="mt-0.5 break-all font-mono text-sv-on-surface">
+                        {selected.destinationAddress}
+                      </p>
+                    </div>
+                  )}
                   {selected.proofStoragePath && (
                     <div>
                       <p className="text-sv-on-surface-variant">Payment Proof</p>

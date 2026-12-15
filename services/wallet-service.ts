@@ -32,18 +32,28 @@ export interface WalletLedgerEntry {
 
 export type { FinalizedHistoryEntry };
 
-export type DepositStatus = 'pending_review' | 'approved' | 'rejected' | 'flagged';
+export type DepositStatus =
+  | 'pending_review'
+  | 'approved'
+  | 'rejected'
+  | 'flagged'
+  | 'cancelled';
 
 export interface DepositRequest {
   id: string;
+  /** Provider reference for a request, cancellation reference for a cancelled quote. */
+  reference: string | null;
   cryptoAsset: string;
   network: string;
   txHash: string;
   destinationAddress: string;
   expectedUsd: number;
+  coinAmount: number | null;
   approvedUsd: number | null;
   status: DepositStatus;
+  /** Submission time, or the cancellation time for a cancelled quote. */
   submittedAt: string;
+  cancelledAt: string | null;
   ownerReviewNote: string | null;
   proofStoragePath: string | null;
 }
@@ -62,6 +72,7 @@ export interface DepositSubmitInput {
 }
 
 const PROOF_BUCKET = 'deposit-proofs';
+const QR_BUCKET = 'deposit-qr';
 const MAX_PROOF_BYTES = 10 * 1024 * 1024;
 const ALLOWED_PROOF_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'application/pdf'];
 
@@ -121,7 +132,7 @@ export async function listFinalizedTransactionHistory(): Promise<FinalizedHistor
   const userId = userData.user?.id;
   if (!userId) return [];
 
-  const [{ data: txRows }, { data: orderRows }] = await Promise.all([
+  const [{ data: txRows }, { data: orderRows }, { data: cancelRows }] = await Promise.all([
     supabase
       .from('wallet_transactions')
       .select(
@@ -137,6 +148,12 @@ export async function listFinalizedTransactionHistory(): Promise<FinalizedHistor
       )
       .eq('user_id', userId)
       .order('created_at', { ascending: false })
+      .limit(100),
+    supabase
+      .from('deposit_cancellations')
+      .select('id, public_reference, usd_cents, asset, network, method_snapshot, cancelled_at')
+      .eq('user_id', userId)
+      .order('cancelled_at', { ascending: false })
       .limit(100),
   ]);
 
@@ -165,6 +182,18 @@ export async function listFinalizedTransactionHistory(): Promise<FinalizedHistor
       createdAt: row.created_at as string,
     })),
     orders,
+    depositCancellations: (cancelRows ?? []).map((row) => {
+      const snapshot = asRecord(row.method_snapshot);
+      return {
+        id: row.id as string,
+        publicReference: (row.public_reference as string) ?? '',
+        usd: Number(row.usd_cents) / 100,
+        asset: (row.asset as string) ?? 'USDT',
+        network: (row.network as string) ?? '',
+        methodType: parseMethodType(snapshot?.methodType),
+        cancelledAt: row.cancelled_at as string,
+      };
+    }),
   });
 }
 
@@ -174,33 +203,70 @@ export async function listDepositRequests(limit = 50): Promise<DepositRequest[]>
   const userId = userData.user?.id;
   if (!userId) return [];
 
-  const { data, error } = await supabase
-    .from('crypto_deposit_requests')
-    .select(
-      'id, crypto_asset, network, tx_hash, destination_address, expected_usd_cents, approved_usd_cents, status, submitted_at, owner_review_note, proof_storage_path',
-    )
-    .eq('user_id', userId)
-    .order('submitted_at', { ascending: false })
-    .limit(limit);
+  const [{ data: requestRows, error: requestError }, { data: cancelRows }] = await Promise.all([
+    supabase
+      .from('crypto_deposit_requests')
+      .select(
+        'id, public_deposit_reference, crypto_asset, network, tx_hash, destination_address, expected_usd_cents, approved_usd_cents, expected_usdt_amount, status, submitted_at, owner_review_note, proof_storage_path',
+      )
+      .eq('user_id', userId)
+      .order('submitted_at', { ascending: false })
+      .limit(limit),
+    supabase
+      .from('deposit_cancellations')
+      .select('id, public_reference, usd_cents, coin_amount, asset, network, cancelled_at')
+      .eq('user_id', userId)
+      .order('cancelled_at', { ascending: false })
+      .limit(limit),
+  ]);
 
-  if (error || !data) return [];
+  if (requestError) return [];
 
-  return data.map((row) => ({
+  const requests: DepositRequest[] = (requestRows ?? []).map((row) => ({
     id: row.id as string,
+    reference: (row.public_deposit_reference as string | null) ?? null,
     cryptoAsset: row.crypto_asset as string,
     network: row.network as string,
     txHash: row.tx_hash as string,
     destinationAddress: row.destination_address as string,
     expectedUsd: Number(row.expected_usd_cents) / 100,
+    coinAmount:
+      row.expected_usdt_amount === null || row.expected_usdt_amount === undefined
+        ? null
+        : Number(row.expected_usdt_amount),
     approvedUsd:
       row.approved_usd_cents === null || row.approved_usd_cents === undefined
         ? null
         : Number(row.approved_usd_cents) / 100,
     status: row.status as DepositStatus,
     submittedAt: row.submitted_at as string,
+    cancelledAt: null,
     ownerReviewNote: (row.owner_review_note as string | null) ?? null,
     proofStoragePath: (row.proof_storage_path as string | null) ?? null,
   }));
+
+  // Cancelled quotes never reach crypto_deposit_requests: they are recorded in
+  // deposit_cancellations. Merge them so both live in one history list.
+  const cancellations: DepositRequest[] = (cancelRows ?? []).map((row) => ({
+    id: row.id as string,
+    reference: (row.public_reference as string | null) ?? null,
+    cryptoAsset: row.asset as string,
+    network: row.network as string,
+    txHash: '',
+    destinationAddress: '',
+    expectedUsd: Number(row.usd_cents) / 100,
+    coinAmount: row.coin_amount === null ? null : Number(row.coin_amount),
+    approvedUsd: null,
+    status: 'cancelled',
+    submittedAt: row.cancelled_at as string,
+    cancelledAt: row.cancelled_at as string,
+    ownerReviewNote: null,
+    proofStoragePath: null,
+  }));
+
+  return [...requests, ...cancellations]
+    .sort((a, b) => Date.parse(b.submittedAt) - Date.parse(a.submittedAt))
+    .slice(0, limit);
 }
 
 export async function getEffectiveUsdtRate(): Promise<{
@@ -337,6 +403,20 @@ export async function createDepositProofSignedUrl(
   return data.signedUrl;
 }
 
+/** Short-lived URL for an Owner-uploaded QR image stored in the private bucket. */
+export async function createDepositQrSignedUrl(
+  path: string,
+  expiresInSeconds = 3600,
+): Promise<string | null> {
+  if (!path.trim()) return null;
+  const supabase = createSupabaseBrowserClient();
+  const { data, error } = await supabase.storage
+    .from(QR_BUCKET)
+    .createSignedUrl(path, expiresInSeconds);
+  if (error || !data?.signedUrl) return null;
+  return data.signedUrl;
+}
+
 /* ------------------------------------------------------------------------- */
 /* Deposit wizard: public config, secure quotes and submission               */
 /* ------------------------------------------------------------------------- */
@@ -391,6 +471,8 @@ export interface DepositMethodSnapshot {
   instructions: string;
   avgProcessingMinutes: number | null;
   qrPayload: string | null;
+  qrMode: 'auto' | 'custom';
+  qrImagePath: string | null;
   feeType: DepositFeeType;
   proofRequired: boolean;
 }
@@ -516,6 +598,8 @@ function parseMethodSnapshot(value: unknown): DepositMethodSnapshot | null {
     instructions: asString(raw.instructions) ?? '',
     avgProcessingMinutes: asNumber(raw.avgProcessingMinutes),
     qrPayload: asString(raw.qrPayload),
+    qrMode: raw.qrMode === 'custom' ? 'custom' : 'auto',
+    qrImagePath: asString(raw.qrImagePath),
     feeType: parseFeeType(raw.feeType),
     proofRequired: raw.proofRequired === true,
   };
@@ -691,6 +775,72 @@ export async function submitDepositPayment(
     },
   };
 }
+
+export interface DepositCancellation {
+  quoteId: string;
+  cancellationId: string;
+  reference: string;
+  cancelledAt: string;
+  alreadyCancelled: boolean;
+  usd: number;
+  coinAmount: number;
+  asset: string;
+  network: string;
+}
+
+function friendlyCancelError(message: string): string {
+  const normalized = message.toLowerCase();
+  if (normalized.includes('under review') || normalized.includes('already submitted')) {
+    return 'This deposit payment was already submitted and is under review. It cannot be cancelled.';
+  }
+  if (normalized.includes('not found')) {
+    return 'This deposit quote could not be found. Start a new deposit.';
+  }
+  if (normalized.includes('sign in')) {
+    return 'Please sign in again to cancel this deposit.';
+  }
+  return message;
+}
+
+/**
+ * Cancels an unpaid deposit quote. The database records the cancellation
+ * permanently and invalidates the quote; wallet balances are never touched.
+ */
+export async function cancelDepositQuote(quoteId: string): Promise<
+  { ok: true; cancellation: DepositCancellation } | { ok: false; message: string }
+> {
+  const supabase = createSupabaseBrowserClient();
+  const { data, error } = await supabase.rpc('cancel_deposit_quote', {
+    p_quote_id: quoteId,
+  });
+
+  if (error) return { ok: false, message: friendlyCancelError(error.message) };
+
+  const raw = asRecord(data);
+  const cancellationId = asString(raw?.cancellationId);
+  const reference = asString(raw?.reference);
+  const cancelledAt = asString(raw?.cancelledAt);
+
+  if (!raw || !cancellationId || !reference || !cancelledAt) {
+    return { ok: false, message: 'The quote was cancelled, but the response was unreadable.' };
+  }
+
+  return {
+    ok: true,
+    cancellation: {
+      quoteId: asString(raw.quoteId) ?? quoteId,
+      cancellationId,
+      reference,
+      cancelledAt,
+      alreadyCancelled: raw.alreadyCancelled === true,
+      usd: centsToUsd(raw.usdCents),
+      coinAmount: asNumber(raw.coinAmount) ?? 0,
+      asset: asString(raw.asset) ?? 'USDT',
+      network: asString(raw.network) ?? '',
+    },
+  };
+}
+
 
 export async function getDepositRequest(id: string): Promise<DepositRequestDetail | null> {
   const supabase = createSupabaseBrowserClient();

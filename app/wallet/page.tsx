@@ -35,6 +35,8 @@ function depositStatusLabel(status: string): string {
       return 'Rejected';
     case 'flagged':
       return 'Flagged';
+    case 'cancelled':
+      return 'Cancelled';
     default:
       return status.replace('_', ' ');
   }
@@ -182,31 +184,46 @@ export default function WalletOverviewPage() {
             </div>
           ) : (
             <div className="divide-y divide-sv-outline-variant">
-              {deposits.slice(0, 4).map((dep) => (
-                <div key={dep.id} className="flex items-center justify-between gap-4 px-6 py-4">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-semibold text-sv-on-surface">
-                        {dep.id.slice(0, 8).toUpperCase()}
-                      </span>
-                      <span className="text-xs font-medium text-sv-primary">
-                        {depositStatusLabel(dep.status)}
-                      </span>
+              {deposits.slice(0, 4).map((dep) => {
+                const isCancelled = dep.status === 'cancelled';
+                return (
+                  <div key={dep.id} className="flex items-center justify-between gap-4 px-6 py-4">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-xs font-semibold text-sv-on-surface">
+                          {(dep.reference ?? dep.id.slice(0, 8)).toUpperCase().slice(0, 12)}
+                        </span>
+                        <span
+                          className={`text-xs font-medium ${
+                            isCancelled ? 'text-sv-on-surface-variant' : 'text-sv-primary'
+                          }`}
+                        >
+                          {depositStatusLabel(dep.status)}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 truncate text-xs text-sv-on-surface-variant">
+                        {dep.cryptoAsset} · {dep.network}
+                      </p>
                     </div>
-                    <p className="mt-0.5 truncate text-xs text-sv-on-surface-variant">
-                      {dep.cryptoAsset} · {dep.network}
-                    </p>
+                    <div className="text-right shrink-0">
+                      <p
+                        className={`text-sm font-semibold tabular-nums ${
+                          isCancelled ? 'text-sv-on-surface-variant' : 'text-sv-secondary'
+                        }`}
+                      >
+                        {isCancelled
+                          ? '—'
+                          : `+${formatUsd(dep.approvedUsd ?? dep.expectedUsd)}`}
+                      </p>
+                      <p className="text-[11px] text-sv-on-surface-variant tabular-nums">
+                        {isCancelled
+                          ? `${formatUsd(dep.expectedUsd)} not charged`
+                          : `Sent ${formatUsd(dep.expectedUsd)}`}
+                      </p>
+                    </div>
                   </div>
-                  <div className="text-right shrink-0">
-                    <p className="text-sm font-semibold text-sv-secondary tabular-nums">
-                      +{formatUsd(dep.approvedUsd ?? dep.expectedUsd)}
-                    </p>
-                    <p className="text-[11px] text-sv-on-surface-variant tabular-nums">
-                      Sent {formatUsd(dep.expectedUsd)}
-                    </p>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

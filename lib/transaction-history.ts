@@ -5,6 +5,8 @@
  * helper groups them by checkout and shows ONE final entry per purchase.
  */
 
+import { formatUsd } from '@/lib/marketplace-logic';
+
 export type LedgerType =
   | 'crypto_deposit'
   | 'order_purchase'
@@ -34,7 +36,17 @@ export interface HistoryOrderInput {
   }>;
 }
 
-export type HistoryStatus = 'Completed' | 'Refunded' | 'Partially Refunded';
+export interface DepositCancellationInput {
+  id: string;
+  publicReference: string;
+  usd: number;
+  asset: string;
+  network: string;
+  methodType: 'crypto' | 'binance_pay';
+  cancelledAt: string;
+}
+
+export type HistoryStatus = 'Completed' | 'Refunded' | 'Partially Refunded' | 'Cancelled';
 
 export interface FinalizedHistoryEntry {
   key: string;
@@ -64,6 +76,7 @@ function uniqueProductLabels(
 export function buildFinalizedTransactionHistory(input: {
   walletTransactions: LedgerTxInput[];
   orders: HistoryOrderInput[];
+  depositCancellations?: DepositCancellationInput[];
 }): FinalizedHistoryEntry[] {
   const ordersById = new Map(input.orders.map((order) => [order.id, order]));
   const purchaseGroups = new Map<string, LedgerTxInput[]>();
@@ -92,6 +105,25 @@ export function buildFinalizedTransactionHistory(input: {
   }
 
   const purchases: FinalizedHistoryEntry[] = [];
+
+  for (const cancellation of input.depositCancellations ?? []) {
+    const methodLabel =
+      cancellation.methodType === 'binance_pay'
+        ? 'Binance Pay'
+        : [cancellation.asset, cancellation.network].filter(Boolean).join(' · ');
+    standalone.push({
+      key: `deposit-cancellation-${cancellation.id}`,
+      publicReference: cancellation.publicReference,
+      kind: 'deposit',
+      status: 'Cancelled',
+      description: `Deposit Cancelled · ${methodLabel} · ${formatUsd(cancellation.usd)}`,
+      originalPaidUsd: 0,
+      returnedUsd: 0,
+      netChargeUsd: 0,
+      orderReference: null,
+      createdAt: cancellation.cancelledAt,
+    });
+  }
 
   for (const [orderId, group] of purchaseGroups.entries()) {
     const purchase = group.find((tx) => tx.type === 'order_purchase');

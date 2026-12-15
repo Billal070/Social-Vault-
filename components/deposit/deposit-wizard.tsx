@@ -6,7 +6,6 @@ import { useQuery } from '@tanstack/react-query';
 import { QRCodeSVG } from 'qrcode.react';
 import {
   AlertTriangle,
-  ArrowLeft,
   ArrowRight,
   Check,
   CheckCircle2,
@@ -28,6 +27,14 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { formatUsd } from '@/lib/marketplace-logic';
 import { cn } from '@/lib/utils';
 import {
@@ -42,10 +49,13 @@ import {
   validateTransactionReference,
 } from '@/lib/deposit-logic';
 import {
+  cancelDepositQuote,
+  createDepositQrSignedUrl,
   createDepositQuote,
   getDepositRequest,
   getPublicDepositConfig,
   submitDepositPayment,
+  type DepositCancellation,
   type DepositPaymentResult,
   type DepositQuote,
   type DepositRequestDetail,
@@ -451,6 +461,11 @@ export function DepositWizard({
   const [submitted, setSubmitted] = useState<DepositPaymentResult | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [copyState, setCopyState] = useState<CopyState>(null);
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState<string | null>(null);
+  const [cancellation, setCancellation] = useState<DepositCancellation | null>(null);
+  const [failedQrPath, setFailedQrPath] = useState<string | null>(null);
 
   const proofInputRef = useRef<HTMLInputElement | null>(null);
   const proofUrlRef = useRef<string | null>(null);
@@ -526,6 +541,25 @@ export function DepositWizard({
   });
   const requestDetail = requestQuery.data ?? null;
 
+  // Owner-uploaded QR images live in a private bucket; Buyers receive a
+  // short-lived signed URL tied to the quote snapshot.
+  const qrImagePath =
+    quote?.method.qrMode === 'custom' ? quote.method.qrImagePath : null;
+  const qrImageQuery = useQuery({
+    queryKey: ['deposit-qr-url', qrImagePath],
+    queryFn: async () => (qrImagePath ? createDepositQrSignedUrl(qrImagePath) : null),
+    enabled: Boolean(qrImagePath),
+    staleTime: 10 * 60 * 1000,
+    retry: 0,
+  });
+  const qrImageUrl = qrImagePath ? (qrImageQuery.data ?? null) : null;
+  const qrImagePending = Boolean(qrImagePath) && qrImageQuery.isPending;
+  const qrImageFailed =
+    Boolean(qrImagePath) &&
+    (qrImageQuery.isError ||
+      failedQrPath === qrImagePath ||
+      (!qrImageQuery.isPending && qrImageQuery.data === null));
+
   const txLiveError = txTouched ? validateTransactionReference(txReference) : null;
   const txError = txSubmitError ?? txLiveError;
 
@@ -577,6 +611,7 @@ export function DepositWizard({
     setQuoteDeadline(Date.now() + lifetime);
     // eslint-disable-next-line react-hooks/purity
     setNow(Date.now());
+    setCancellation(null);
     setTxReference('');
     setTxTouched(false);
     setTxSubmitError(null);
@@ -613,8 +648,22 @@ export function DepositWizard({
     applyQuote(result.quote);
   };
 
-  const handleBackToMethod = () => {
-    setStep(1);
+  const handleConfirmCancel = async () => {
+    if (!quote || cancelling) return;
+    setCancelling(true);
+    setCancelError(null);
+    const result = await cancelDepositQuote(quote.quoteId);
+    setCancelling(false);
+
+    if (!result.ok) {
+      setCancelError(result.message);
+      return;
+    }
+
+    // Invalidate locally: the quote is cancelled server-side and can never be
+    // submitted, so stop the countdown and return to method selection.
+    setCancellation(result.cancellation);
+    setCancelOpen(false);
     setQuote(null);
     setQuoteDeadline(null);
     setQuoteError(null);
@@ -623,6 +672,7 @@ export function DepositWizard({
     setTxTouched(false);
     setTxSubmitError(null);
     removeProof();
+    setStep(1);
   };
 
   const handleSubmit = async () => {
@@ -684,6 +734,36 @@ export function DepositWizard({
         {/* ------------------------------ step 1 ------------------------------ */}
         {step === 1 && (
           <div key="step-1" className={cn('space-y-6', stepTransition)}>
+            {cancellation && (
+              <div
+                role="status"
+                className="flex items-start gap-2.5 rounded-xl border border-sv-outline-variant bg-sv-surface-low p-3.5 text-xs"
+              >
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-sv-secondary" />
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold text-sv-on-surface">Deposit cancelled</p>
+                  <p className="mt-0.5 leading-relaxed text-sv-on-surface-variant">
+                    Your deposit quote of {formatUsd(cancellation.usd)} was cancelled and can no
+                    longer be paid or submitted. No funds were charged or credited. If you already
+                    sent crypto outside the platform, that payment is not reversed by cancelling
+                    the quote.
+                  </p>
+                  <p className="mt-1 font-mono text-[11px] text-sv-on-surface-variant">
+                    Reference {cancellation.reference}
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Dismiss cancellation message"
+                  onClick={() => setCancellation(null)}
+                  className="shrink-0"
+                >
+                  <XCircle className="h-4 w-4" />
+                </Button>
+              </div>
+            )}
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p className="sv-eyebrow">Step 1</p>
@@ -987,22 +1067,51 @@ export function DepositWizard({
 
             <div className="rounded-xl border border-sv-outline-variant bg-sv-surface-lowest p-4">
               <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
-                {quote.method.qrPayload ? (
+                {qrImagePath && !qrImageFailed ? (
+                  <div className="flex h-[196px] w-[196px] shrink-0 items-center justify-center rounded-xl border border-sv-outline-variant bg-white p-2.5 sm:h-[212px] sm:w-[212px]">
+                    {qrImageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={qrImageUrl}
+                        alt="Scan this QR code to pay your deposit"
+                        className="h-full w-full object-contain"
+                        onError={() => setFailedQrPath(qrImagePath)}
+                      />
+                    ) : (
+                      <span className="flex flex-col items-center gap-2 text-center text-[10px] text-sv-on-surface-variant">
+                        {qrImagePending ? (
+                          <>
+                            <Loader2 className="h-5 w-5 animate-spin" />
+                            Loading QR…
+                          </>
+                        ) : (
+                          <>
+                            <AlertTriangle className="h-5 w-5 text-sv-tertiary" />
+                            QR unavailable — use the address below
+                          </>
+                        )}
+                      </span>
+                    )}
+                  </div>
+                ) : quote.method.qrPayload ? (
                   <div className="shrink-0 rounded-xl border border-sv-outline-variant bg-white p-2.5">
                     <QRCodeSVG
                       value={quote.method.qrPayload}
-                      size={160}
+                      size={184}
                       level="M"
                       bgColor="#ffffff"
                       fgColor="#0b0e15"
                       marginSize={2}
+                      className="h-auto w-[184px] max-w-full"
                     />
                   </div>
                 ) : (
-                  <div className="flex h-[180px] w-[180px] shrink-0 flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-sv-outline-variant bg-sv-surface-low text-center">
+                  <div className="flex h-[196px] w-[196px] shrink-0 flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-sv-outline-variant bg-sv-surface-low px-3 text-center">
                     <Wallet className="h-7 w-7 text-sv-on-surface-variant" />
-                    <span className="px-3 text-[10px] text-sv-on-surface-variant">
-                      QR not configured for this method
+                    <span className="text-[10px] text-sv-on-surface-variant">
+                      {qrImagePath
+                        ? 'QR unavailable — copy the address below'
+                        : 'QR not configured — copy the address below'}
                     </span>
                   </div>
                 )}
@@ -1230,14 +1339,22 @@ export function DepositWizard({
             )}
 
             <div className="flex flex-col-reverse gap-2 border-t border-sv-hairline pt-5 sm:flex-row sm:items-center sm:justify-between">
-              <Button type="button" variant="outline" onClick={handleBackToMethod}>
-                <ArrowLeft className="h-4 w-4" />
-                Back
+              <Button
+                type="button"
+                variant="destructive"
+                onClick={() => {
+                  setCancelError(null);
+                  setCancelOpen(true);
+                }}
+                disabled={submitting}
+              >
+                <XCircle className="h-4 w-4" />
+                Cancel
               </Button>
               <Button
                 type="button"
                 onClick={() => void handleSubmit()}
-                disabled={submitting || quoteExpired}
+                disabled={submitting || quoteExpired || cancelling}
                 className="sm:min-w-56"
               >
                 {submitting ? (
@@ -1459,6 +1576,78 @@ export function DepositWizard({
           </div>
         )}
       </div>
+
+      <Dialog
+        open={cancelOpen}
+        onOpenChange={(open) => {
+          if (!open && !cancelling) {
+            setCancelOpen(false);
+            setCancelError(null);
+          }
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Cancel this deposit?</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to cancel this deposit? Your current payment quote will be
+              cancelled and cannot be used again.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-2 rounded-xl border border-sv-tertiary/40 bg-sv-tertiary/10 p-3 text-[11px] leading-relaxed text-sv-on-surface-variant">
+            <p className="flex items-start gap-2">
+              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sv-tertiary" />
+              Cancelling the quote does not reverse an external blockchain payment. If you already
+              sent funds, contact support instead.
+            </p>
+            {quote && (
+              <p className="border-t border-sv-hairline pt-2 text-sv-on-surface">
+                {formatUsdt(quote.usdtAmount)} {quote.method.asset} · {formatUsd(quote.usd)}
+              </p>
+            )}
+          </div>
+
+          {cancelError && (
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-lg border border-sv-error/40 bg-sv-error/5 p-3 text-xs"
+            >
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-sv-error" />
+              <span className="text-sv-on-surface-variant">{cancelError}</span>
+            </div>
+          )}
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setCancelOpen(false);
+                setCancelError(null);
+              }}
+              disabled={cancelling}
+            >
+              Keep Deposit
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={() => void handleConfirmCancel()}
+              disabled={cancelling}
+            >
+              {cancelling ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Cancelling…
+                </>
+              ) : (
+                'Yes, Cancel Deposit'
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }
